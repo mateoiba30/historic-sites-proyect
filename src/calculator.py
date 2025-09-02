@@ -1,13 +1,16 @@
-from src import operations
+from .add import add
+from .substract import substract
+from .multiply import multiply
+from .division import dividir
 
 def calculate(operation,a,b):
     if operation == "+":
-        return operations.add(a,b)
+        return add(a,b)
     elif operation == "-":
-        return operations.subtract(a,b)
+        return substract(a,b)
     elif operation == "*":
-        return operations.multiply(a,b)
+        return multiply(a,b)
     elif operation == "/":
-        return operations.divide(a,b)
+        return dividir(a,b)
     else:
         return "Invalid operation"
