@@ -1,10 +1,10 @@
-from flask import Flask
+from flask import Flask, render_template
 
 def create_app():
     app = Flask(__name__)
 
     @app.route("/")
     def home():
-        return "Hello, world!"
+        return render_template('home.html')
 
     return app
