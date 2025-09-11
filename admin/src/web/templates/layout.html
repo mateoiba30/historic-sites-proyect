@@ -3,26 +3,24 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
     <title>{% block title %}Mi Aplicación{% endblock %}</title>
-    {% block head %}
-    <!--acá podemos agregar el css adicional-->
+
     <link
       rel="stylesheet"
       href="{{ url_for('static', filename='style.css') }}"
     />
-    {% endblock %}
   </head>
 
   <body>
     <header>
-      {% block header %}
       <h1>Mi Aplicación</h1>
-      {% endblock %}
     </header>
-    <nav>{% block nav %} {% endblock %}</nav>
+
     <main>{% block content %} {% endblock %}</main>
+
     <footer>
-      {% block footer %} &copy; {{ current_year }} Mi Aplicación {% endblock %}
+      &copy; {{ current_year }} Mi Aplicación
     </footer>
   </body>
 </html>
