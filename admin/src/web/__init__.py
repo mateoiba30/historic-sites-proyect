@@ -10,6 +10,8 @@ def create_app():
     def home():
         return render_template('home.html', current_year=datetime.now().year)
 
+    app.register_error_handler(401, http_error.unauthorized)
     app.register_error_handler(404, http_error.not_found)
+    app.register_error_handler(500, http_error.internal_server_error)
 
     return app
