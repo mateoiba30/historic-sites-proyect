@@ -6,7 +6,7 @@ authors = [
     {name = "Facundo Silva",email = "facundosilva407@gmail.com"}
 ]
 readme = "README.md"
-requires-python = "=3.12.3"
+requires-python = ">=3.12.3,<4.0.0"
 dependencies = [
     "flask (>=3.1.2,<4.0.0)"
 ]
@@ -17,6 +17,10 @@ packages = [{include = "web", from = "src"}]
 
 [tool.poetry.group.test.dependencies]
 pytest = "^8.4.2"
+
+
+[tool.poetry.group.dev.dependencies]
+flask-shell-ipython = "^0.5.3"
 
 [build-system]
 requires = ["poetry-core>=2.0.0,<3.0.0"]
