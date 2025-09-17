@@ -1,0 +1,23 @@
+## Estructura del proyecto
+
+- `src/`
+  - `core/`: toda la lógica de negocio. Independiente de la aplicación web de administración.
+    - `utils/`: functiones y utilidades genéricas varias.
+      - `db.py`: instancia única con la conexión a la base de datos.
+    - `models/`: modelos que representan las entidades de la base de datos.
+    - `services/`: implementa la lógica de negocio de la aplicación. Define operaciones y reglas sobre los modelos (validaciones, cálculos, etc.).
+  - `web/`: lógica de la aplicación web de administración.
+    - `controllers/`: contiene los blueprints que definen las rutas.
+    - `handlers/`: manejadores de errores.
+    - `templates/`:
+      - `components/`: componentes genéricos y atómicos.
+      - `layouts/`: layouts principales de la aplicación.
+      - `pages/`: vistas que son llamadas directamente por los controladores mediante `render_template`.
+        - _`«module»/`_: cada una de estas subcarpetas debería representar a un controlador (`Blueprint`). Además, vamos a intentar que cada uno de los archivos tenga el mismo nombre que la función del controlador que lo llama.
+          - `create.jinja`: representa la vista para crear un recurso.
+          - `edit.jinja`: representa la vista para editar un recurso.
+          - `index.jinja`: representa la vista para listar todos los elementos de un recurso.
+          - `view.jinja`: represnta la vista para ver a un elemento específico de un recurso.
+    - `__init__.py`: inicializa el servidor web.
+- `static/`: contiene archivos estáticos como podrían ser hojas de estilo CSS o scripts de JavaScript.
+- `tests/`: contiene los tests de la aplicación.
