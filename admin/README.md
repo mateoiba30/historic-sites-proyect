@@ -21,3 +21,28 @@
     - `__init__.py`: inicializa el servidor web.
 - `static/`: contiene archivos estáticos como podrían ser hojas de estilo CSS o scripts de JavaScript.
 - `tests/`: contiene los tests de la aplicación.
+
+## Comandos Utiles
+
+Tirar poetry install
+
+Activar el entorno virtual con: source .venv/bin/activate
+
+docker-compose up --build la primera vez para que se generen los contenedores de la bd y pdgadmin
+crear el .env a la altura del docker-compose.yml con los datos necesarios
+
+Para conectarse al contenedor de la db hacemos
+
+- docker ps
+- buscamos el id del contenedor
+- ejecutamos 'psql -h localhost -p 5432 -U postgres -d "proyecto-db"'
+- hacemos \dt para ver las tablas que hay
+- operamos normalmente con select \* from tabla, por ejemplo
+
+Para correr el main.py ejecutamos python main.py
+
+Para hacer una operacion de prueba, nos dirijimos a
+
+- http://localhost:5000/prueba/
+- llenamos el form y le damos a save
+- Nos dirijimos a http://localhost:5000/prueba/get-pruebas y comprobamos
