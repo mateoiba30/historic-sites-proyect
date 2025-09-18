@@ -6,6 +6,7 @@ import os
 
 from core.utils.db import db
 from web.controllers.prueba import prueba
+from web.controllers.login import login_bp
 
 load_dotenv()
 
@@ -27,4 +28,6 @@ def create_app(env="development", static_folder="../../static"):
     app.register_error_handler(500, http_error.internal_server_error)
 
     app.register_blueprint(prueba)
+    app.register_blueprint(login_bp)
+
     return app

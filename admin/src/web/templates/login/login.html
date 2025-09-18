@@ -1,12 +1,12 @@
 {% extends "layout.html" %}
 
-{% block title %}Iniciar Sesión - Mi Aplicación{% endblock %}
+{% block title %} Login {% endblock %}
 
 {% block content %}
 <div class="login-container">
   <h2>Iniciar Sesión</h2>
   
-  <form class="login-form" method="POST" action="{{ url_for('login') }}">
+  <form class="login-form" method="POST" action="{{ url_for('login.login_page') }}">
     <div class="form-group">
       <label for="username">Usuario:</label>
       <input 
