@@ -2,6 +2,7 @@ from datetime import datetime
 from flask import Flask, render_template
 from web.handlers import http_error
 from dotenv import load_dotenv
+from flask_bcrypt import Bcrypt
 import os
 
 from core.utils.db import db
@@ -9,6 +10,7 @@ from web.controllers.prueba import prueba
 from web.controllers.login import login_bp
 
 load_dotenv()
+bcrypt = Bcrypt()
 
 
 def create_app(env="development", static_folder="../../static"):
@@ -18,6 +20,7 @@ def create_app(env="development", static_folder="../../static"):
 
     # Inicializar db con la app
     db.init_app(app)
+    bcrypt.init_app(app)  # inicializamos bcrypt
 
     @app.route("/")
     def home():

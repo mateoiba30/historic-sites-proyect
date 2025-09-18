@@ -1,4 +1,5 @@
 from flask import Blueprint, render_template, request, redirect, url_for, session, flash
+from core.services.login import validate_user, create_user
 
 login_bp = Blueprint("login", __name__, url_prefix="/login")
 
@@ -14,13 +15,34 @@ def login_post():
     username = request.form.get("username")
     password = request.form.get("password")
 
-    if check_credentials(username, password):
+    if validate_user(username, password):
         # Si el login es exitoso, redirigir a otra página
+        print("exito")
         return redirect(url_for("home"))  # O la ruta que tengas para home
     else:
         # Si falla, mostrar error
         error = "Usuario o contraseña incorrectos"
         return render_template("login/login.html", error=error)
 
-def check_credentials(username, password):
-    return username == "admin" and password == "admin"
+
+# Este metodo no hay que prestarle atencion
+
+
+@login_bp.route("/fake-create-user", methods=["POST"])
+def login_create():
+    username = request.form.get("username")
+    password = request.form.get("password")
+
+    if not validate_user(username, password):
+        create_user(username, password)
+        print("usuario creado")
+        return
+    else:
+        # Si falla, mostrar error
+        error = "Usuario o contraseña incorrectos"
+        return render_template("login/login.html", error=error)
+
+
+@login_bp.route("/fake-create-user")
+def login_create_show():
+    return render_template("login/login_create.html")
