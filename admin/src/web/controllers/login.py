@@ -1,5 +1,6 @@
 from flask import Blueprint, render_template, request, redirect, url_for, session, flash
 from core.services.login import validate_user, create_user
+from flask import session, jsonify
 
 login_bp = Blueprint("login", __name__, url_prefix="/login")
 
@@ -17,7 +18,9 @@ def login_post():
 
     if validate_user(username, password):
         # Si el login es exitoso, redirigir a otra página
-        print("exito")
+        session["user_id"] = username
+        session["authenticated"] = True
+        session.permanent = True  # 🔑 habilita la expiración configurada
         return redirect(url_for("home"))  # O la ruta que tengas para home
     else:
         # Si falla, mostrar error
@@ -46,3 +49,14 @@ def login_create():
 @login_bp.route("/fake-create-user")
 def login_create_show():
     return render_template("login/login_create.html")
+
+
+@login_bp.route("/check", methods=["GET"])
+def check_session():
+    """
+    Endpoint para verificar si la cookie de sesión es válida.
+    Devuelve el user_id si la sesión sigue activa.
+    """
+    if session.get("authenticated"):
+        return jsonify({"authenticated": True, "user_id": session.get("user_id")}), 200
+    return jsonify({"authenticated": False}), 401
