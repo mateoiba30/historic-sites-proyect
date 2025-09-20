@@ -1,5 +1,5 @@
 from flask import Blueprint, render_template, request, redirect, url_for, session, flash
-from core.services.login import validate_user, create_user
+from src.core.services.login import validate_user, create_user
 from flask import session, jsonify
 
 login_bp = Blueprint("login", __name__, url_prefix="/login")

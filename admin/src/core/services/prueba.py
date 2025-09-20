@@ -1,5 +1,5 @@
-from core.utils.db import db
-from core.models.prueba import Prueba
+from src.core.utils.db import db
+from src.core.models.prueba import Prueba
 
 
 def agregar_prueba(new_prueba: Prueba):

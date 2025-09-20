@@ -1,13 +1,13 @@
 from datetime import datetime
 from flask import Flask, render_template
-from web.handlers import http_error
+from src.web.handlers import http_error
 from dotenv import load_dotenv
 from flask_bcrypt import Bcrypt
 import os
 from flask_session import Session
-from core.utils.db import db
-from web.controllers.prueba import prueba
-from web.controllers.login import login_bp
+from src.core.utils.db import db
+from src.web.controllers.prueba import prueba
+from src.web.controllers.login import login_bp
 from datetime import timedelta
 
 load_dotenv()
@@ -16,11 +16,13 @@ sess = Session()
 
 
 def create_app(env="development", static_folder="../../static"):
+    app = Flask(__name__, static_folder=static_folder)
+
     # carpeta dentro de instance/ para archivos de sesión
     session_dir = os.path.join(app.instance_path, "flask_session")
     os.makedirs(session_dir, exist_ok=True)
     # Config generales
-    app = Flask(__name__, static_folder=static_folder)
+
     app.config["SQLALCHEMY_DATABASE_URI"] = os.getenv("DB_URI")
     app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
     # secret key para firmar las sessions

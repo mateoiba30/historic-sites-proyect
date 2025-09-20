@@ -1,4 +1,4 @@
-from core.utils.db import db
+from src.core.utils.db import db
 
 
 class Prueba(db.Model):

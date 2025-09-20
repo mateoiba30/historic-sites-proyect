@@ -1,6 +1,6 @@
 from typing import Optional
-from core.utils.db import db
-from core.models.users import Users
+from src.core.utils.db import db
+from src.core.models.users import Users
 
 
 # Las funciones create_user y get_by_name son de prueba

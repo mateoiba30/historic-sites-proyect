@@ -1,7 +1,6 @@
 from flask import Blueprint, render_template, request
-from core.models.prueba import Prueba
-from core.utils.db import db
-from core.services.prueba import agregar_prueba, obtener_pruebas
+from src.core.models.prueba import Prueba
+from src.core.services.prueba import agregar_prueba, obtener_pruebas
 
 prueba = Blueprint("prueba", __name__, url_prefix="/prueba")
 
