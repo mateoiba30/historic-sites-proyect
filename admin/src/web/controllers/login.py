@@ -2,13 +2,18 @@ from flask import Blueprint, render_template, request, redirect, url_for, sessio
 from src.core.services.login import validate_user, create_user
 from flask import session, jsonify
 
-login_bp = Blueprint("login", __name__, url_prefix="/login")
+login_bp = Blueprint(
+    "login",
+    __name__,
+    url_prefix="/login",
+    template_folder="../templates/pages/login",
+)
 
 
 @login_bp.route("/")
 def login_page():
     # Si ya está autenticado, redirigir al home
-    return render_template("login/login.html")
+    return render_template("login.html")
 
 
 @login_bp.route("/", methods=["POST"])
@@ -25,7 +30,7 @@ def login_post():
     else:
         # Si falla, mostrar error
         error = "Usuario o contraseña incorrectos"
-        return render_template("login/login.html", error=error)
+        return render_template("login.html", error=error)
 
 
 # Este metodo no hay que prestarle atencion
@@ -43,12 +48,12 @@ def login_create():
     else:
         # Si falla, mostrar error
         error = "Usuario o contraseña incorrectos"
-        return render_template("login/login.html", error=error)
+        return render_template("login.html", error=error)
 
 
 @login_bp.route("/fake-create-user")
 def login_create_show():
-    return render_template("login/login_create.html")
+    return render_template("login_create.html")
 
 
 @login_bp.route("/check", methods=["GET"])

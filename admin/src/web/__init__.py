@@ -39,7 +39,7 @@ def create_app(env="development", static_folder="../../static"):
 
     @app.route("/")
     def home():
-        return render_template("home.html", current_year=datetime.now().year)
+        return render_template("pages/home.html")
 
     app.register_error_handler(401, http_error.unauthorized)
     app.register_error_handler(404, http_error.not_found)
