@@ -2,9 +2,11 @@
 
 {% block __base_content %}
 
-<h1 class="text-center mt-5 mb-4 h3">nombre de la app</h1>
-<div class="shadow p-4 mx-auto mb-5 bg-body-tertiary rounded" style="width: 25rem">
-    {% block content %} {% endblock %}
+<div class="container container-fluid">
+    <h1 class="text-center mt-5 mb-4 h3">nombre de la app</h1>
+    <div class="shadow p-4 mx-auto mb-5 bg-body-tertiary rounded" style="max-width: 25rem">
+        {% block content %} {% endblock %}
+    </div>
 </div>
 
 {% endblock %}
