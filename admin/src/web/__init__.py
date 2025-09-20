@@ -9,6 +9,8 @@ from src.core.utils.db import db
 from src.web.controllers.login import login_bp
 from datetime import timedelta
 
+from src.web.jinja_filters import register_custom_jinja_filters
+
 load_dotenv()
 bcrypt = Bcrypt()
 sess = Session()
@@ -36,6 +38,8 @@ def create_app(env="development", static_folder="../../static"):
     db.init_app(app)
     bcrypt.init_app(app)  # inicializamos bcrypt
     sess.init_app(app)
+
+    register_custom_jinja_filters(app)
 
     @app.route("/")
     def home():
