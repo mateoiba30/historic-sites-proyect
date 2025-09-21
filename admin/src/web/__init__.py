@@ -5,10 +5,11 @@ from dotenv import load_dotenv
 from flask_bcrypt import Bcrypt
 import os
 from flask_session import Session
-from src.core.utils.db import db
+from src.core.utils.db import *
+from src.core.utils import seeder
 from src.web.controllers.login import login_bp
-from datetime import timedelta
-
+from src.core.utils.config import config
+from src.cli.cli_actions import register_cli_commands
 from src.web.jinja_filters import register_custom_jinja_filters
 
 load_dotenv()
@@ -18,22 +19,12 @@ sess = Session()
 
 def create_app(env="development", static_folder="../../static"):
     app = Flask(__name__, static_folder=static_folder)
-
     # carpeta dentro de instance/ para archivos de sesión
     session_dir = os.path.join(app.instance_path, "flask_session")
     os.makedirs(session_dir, exist_ok=True)
     # Config generales
-
-    app.config["SQLALCHEMY_DATABASE_URI"] = os.getenv("DB_URI")
-    app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
-    # secret key para firmar las sessions
-    app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "clave-secreta")
-    # -------- CONFIGURACIÓN DE SESSION EN FILESYSTEM --------
-    app.config["SESSION_TYPE"] = "filesystem"
     app.config["SESSION_FILE_DIR"] = session_dir
-    app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(minutes=30)
-    app.config["SESSION_FILE_THRESHOLD"] = 500  # opcional
-
+    app.config.from_object(config[env])
     # Inicializar db con la app
     db.init_app(app)
     bcrypt.init_app(app)  # inicializamos bcrypt
@@ -50,5 +41,7 @@ def create_app(env="development", static_folder="../../static"):
     app.register_error_handler(500, http_error.internal_server_error)
 
     app.register_blueprint(login_bp)
+
+    register_cli_commands(app)
 
     return app
