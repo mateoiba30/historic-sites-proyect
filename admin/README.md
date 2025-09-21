@@ -46,3 +46,5 @@ Para hacer una operacion de prueba, nos dirijimos a
 - http://localhost:5000/prueba/
 - llenamos el form y le damos a save
 - Nos dirijimos a http://localhost:5000/prueba/get-pruebas y comprobamos
+
+Para correr cualquier comando CLI definido en readme.md flask --app src.web {comando}

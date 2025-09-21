@@ -9,3 +9,12 @@ def init_app(app):
         db.create_all()
 
     return db
+
+
+def seed_db():
+    from core.utils.seeder import seed_prueba
+
+    print("Seeding database...")
+    seed_prueba()
+
+    print("Database seed completed!")
