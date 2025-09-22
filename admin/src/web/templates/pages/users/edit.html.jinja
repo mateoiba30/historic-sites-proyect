@@ -1,5 +1,8 @@
 {% extends 'layouts/app.html.jinja'%}
+{% from 'components/breadcrumb.html.jinja' import breadcrumb%}
+
 
 {% block content %}
+    {{breadcrumb([{'value':'Usuarios', 'href': url_for('users.index')},{'value':'John Doe', 'href' : url_for('users.show', user_id=1)}, {'value':'Editar Usuario'}])}}
     <h2 class="m-0">Editar usuario</h2>
 {% endblock %}

@@ -1,0 +1,21 @@
+{% macro breadcrumb(links) -%}
+
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb">
+    {% for link in links%}
+        {{breadcrumbItem(**link)}}
+    {% endfor%}
+  </ol>
+</nav>
+
+{%- endmacro %}
+
+{% macro breadcrumbItem(value, href=None) -%}
+
+    {% if href==None %}
+        <li class="breadcrumb-item active" aria-current="page">{{value}}</li>
+    {% else %}
+        <li class="breadcrumb-item"><a href="{{href}}">{{value}}</a></li>
+    {% endif%}
+
+{%- endmacro%}
