@@ -1,0 +1,45 @@
+{% from 'components/forms/input.html.jinja' import input %}
+{% from 'components/forms/select.html.jinja' import select %}
+
+{% macro users_filters() -%}
+    <button class="btn btn-sm btn-outline-secondary d-block ms-auto" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFilters" aria-expanded="false" aria-controls="collapseFilters">
+        Filtros
+        <i class="fa-solid fa-filter"></i>
+    </button>
+
+    <form class="collapse row mt-2 g-3" id="collapseFilters">
+        <div class="col-lg-4">
+            {{ input("email", "Correo", type="email", placeholder="Correo") }}
+        </div>
+
+        <div class="col-sm-4 col-lg-3">
+            {{ select("status", "Estado", [
+                { "value": "all", "displayValue": "Todos", "selected": true  },
+                { "value": "true", "displayValue": "Activos" },
+                { "value": "false", "displayValue": "Inactivos"}
+            ]) }}
+        </div>
+
+        <div class="col-sm-4 col-lg-3">
+        {{ select("role", "Rol", [
+            { "value": "all", "displayValue": "Todos", "selected": true  },
+            { "value": "admin", "displayValue": "Administradores" },
+            { "value": "editor", "displayValue": "Editores"}
+        ]) }}
+        </div>
+
+        <div class="col-sm-4 col-lg-2">
+        {{ select("order", "Ordenar por", [
+            { "value": "date:asc", "displayValue": "Recientes ", "selected": true  },
+            { "value": "date:desc", "displayValue": "Antiguos" },
+        ]) }}
+        </div>
+
+        <div class="col-12">
+            <button class="btn btn-secondary d-block ms-auto">
+                Aplicar filtros
+                <i class="fa-solid fa-magnifying-glass"></i>
+            </button>
+        </div>
+    </form>
+{%- endmacro %}

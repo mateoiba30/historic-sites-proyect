@@ -1,0 +1,38 @@
+{% macro user_item(id, first_name, last_name, email, is_active, role_id) -%}
+    <a
+        href="{{ url_for('users.show', user_id=id) }}"
+        class="bg-body-tertiary p-3 rounded shadow d-block text-decoration-none text-reset h-100"
+    >
+        <h3 class="h4 mb-1 text-truncate">{{ first_name }} {{ last_name }}</h3>
+        <p class="text-secondary mb-2">{{ email }}</p>
+        <div class="d-flex gap-2">
+            {{ role_badge(role_id) }}
+            {{ status_badge(is_active) }}
+        </div>
+    </a>
+{%- endmacro %}
+
+
+{% macro role_badge(role_id) -%}
+    {% if role_id == 1 %}
+        <span class="badge bg-primary-subtle text-primary-emphasis">Admin</span>
+    {% elif role_id == 2 %}
+        <span class="badge bg-warning-subtle text-warning-emphasis">Editor</span>
+    {% endif %}
+{%- endmacro %}
+
+{% macro status_badge(is_active) -%}
+    {% if is_active %}
+        <span class="badge bg-success-subtle text-success-emphasis">Activo</span>
+    {% else %}
+        <span class="badge bg-danger-subtle text-danger-emphasis">Inactivo</span>
+    {% endif %}
+{%- endmacro %}
+
+{#
+    - first name
+    - last name
+    - email
+    - is_active
+    - role
+#}

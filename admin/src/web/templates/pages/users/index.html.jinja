@@ -1,3 +1,47 @@
-{% extends 'layouts/app.html.jinja'%}
+{% from 'features/users/users_filters.html.jinja' import users_filters %}
+{% from 'features/users/user_item.html.jinja' import user_item %}
 
-{%block content%} hola {%endblock%}
+{% extends 'layouts/app.html.jinja' %}
+
+{% block content %}
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <h2 class="m-0">Usuarios</h2>
+        <a href="{{ url_for('users.create') }}" class="btn btn-primary">
+            Crear usuario
+            <i class="fa-solid fa-plus"></i>
+        </a>
+    </div>
+
+    {{ users_filters() }}
+
+    <div class="row g-4 mt-2">
+        <div class="col-sm-6 col-lg-4 h-100">
+            {{ user_item(1, "Manuel José Joaquín del Corazón de Jesús", "Belgrano", "jdoe@example.com", true, 1) }}
+        </div>
+        <div class="col-sm-6 col-lg-4">
+            {{ user_item(1, "John", "Doe", "jdoe@example.com", true, 1) }}
+        </div>
+        <div class="col-sm-6 col-lg-4">
+            {{ user_item(1, "John", "Doe", "jdoe@example.com", false, 1) }}
+        </div>
+        <div class="col-sm-6 col-lg-4">
+            {{ user_item(1, "John", "Doe", "jdoe@example.com", true, 2) }}
+        </div>
+            <div class="col-sm-6 col-lg-4">
+            {{ user_item(1, "John", "Doe", "jdoe@example.com", false, 2) }}
+        </div>
+
+    </div>
+
+    {#
+        <div class="row g-4 mt-2">
+            {% for user in users %}
+                <div class="col-sm-6 col-lg-4">
+                    {{ user_item(**user) }}
+                </div>
+            {% endfor %}
+        </div>
+     #}
+
+
+{% endblock %}
