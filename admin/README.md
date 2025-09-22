@@ -48,3 +48,5 @@ Para hacer una operacion de prueba, nos dirijimos a
 - Nos dirijimos a http://localhost:5000/prueba/get-pruebas y comprobamos
 
 Para correr cualquier comando CLI definido en readme.md flask --app src.web {comando}
+
+flask --app main.py --debug run
