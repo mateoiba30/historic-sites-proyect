@@ -32,14 +32,14 @@ def edit(user_id):
 
 @users_bp.route("/store", methods=["POST"])
 def store():
-    return f"Actualizar usuario con id {id}"
+    return "Crear usuario"
 
 
-@users_bp.route("/update/<int:id>", methods=["PATCH", "PUT"])
-def update():
-    return f"Actualizar usuario con id {id}"
+@users_bp.route("/update/<int:user_id>", methods=["PATCH", "PUT"])
+def update(user_id):
+    return f"Actualizar usuario con id {user_id}"
 
 
-@users_bp.route("/<int:id>", methods=["DELETE"])
-def destroy():
-    return f"Eliminar usuario con id {id}"
+@users_bp.route("/<int:user_id>", methods=["DELETE"])
+def destroy(user_id):
+    return f"Eliminar usuario con id {user_id}"

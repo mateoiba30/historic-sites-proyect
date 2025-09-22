@@ -1,8 +1,80 @@
 {% extends 'layouts/app.html.jinja'%}
 {% from 'components/breadcrumb.html.jinja' import breadcrumb%}
+{% from 'components/forms/input.html.jinja' import input %}
+{% from 'components/forms/select.html.jinja' import select %}
 
 
 {% block content %}
     {{breadcrumb([{'value':'Usuarios', 'href': url_for('users.index')},{'value':'John Doe', 'href' : url_for('users.show', user_id=1)}, {'value':'Editar Usuario'}])}}
     <h2 class="m-0">Editar usuario</h2>
+
+    <form class="me-auto flex-column gap-3" style="max-width:60ch" method="POST" action="{{ url_for('users.update', user_id=1)}}">
+        <div class="row g-4 mt-2">
+            <div class="col-12" >
+                {{ input(
+                    "email",
+                    "Correo",
+                    type="text",
+                    required=true,
+                    autocomplete="email",
+                    placeholder="Ingresa tu correo"
+                ) }}
+            </div>
+
+            <div class="col-sm-6" >
+                {{ input(
+                    "name",
+                    "Nombre",
+                    type="text",
+                    required=true,
+                    autocomplete="name",
+                    placeholder="Ingresa tu nombre"
+                ) }}
+            </div>
+
+            <div class="col-sm-6" >
+                {{ input(
+                    "last-name",
+                    "Apellido",
+                    type="text",
+                    required=true,
+                    autocomplete="last-name",
+                    placeholder="Ingresa tu apellido"
+                ) }}
+            </div>
+
+            <div class="col-sm-6" >
+                {{ input(
+                    "password",
+                    "Contraseña",
+                    type="password",
+                    required=true,
+                    autocomplete="new-password",
+                    placeholder="Ingresa tu contraseña"
+                ) }}
+            </div>
+
+            <div class="col-sm-6" >
+                {{ input(
+                    "password-confirmation",
+                    "Confirmar contraseña",
+                    type="password",
+                    required=true,
+                    autocomplete="new-password",
+                    placeholder="Confirme su contraseña"
+                ) }}
+            </div>
+
+            <div class="col" >
+                {{ select("role", "Rol", [
+                        { "value": "", "displayValue": "-- seleccione una opcion --", 'disabled':'false', 'selected':'true'},
+                        { "value": "admin", "displayValue": "Administrador"},
+                        { "value": "editor", "displayValue": "Editor"}
+                    ]) }}
+            </div>
+    </div>
+    <button type="submit" class="btn btn-primary w-100 w-sm-auto d-inline-block mt-3">
+        Editar Usuario
+    </button>
+</form>
 {% endblock %}
