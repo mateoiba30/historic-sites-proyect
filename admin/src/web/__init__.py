@@ -8,6 +8,7 @@ from flask_session import Session
 from src.core.utils.db import *
 from src.core.utils import seeder
 from src.web.controllers.login import login_bp
+from src.web.controllers.users import users_bp
 from src.core.utils.config import config
 from src.cli.cli_actions import register_cli_commands
 from src.web.jinja_filters import register_custom_jinja_filters
@@ -41,6 +42,7 @@ def create_app(env="development", static_folder="../../static"):
     app.register_error_handler(500, http_error.internal_server_error)
 
     app.register_blueprint(login_bp)
+    app.register_blueprint(users_bp)
 
     register_cli_commands(app)
 
