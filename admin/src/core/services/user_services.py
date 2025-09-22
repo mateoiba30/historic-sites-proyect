@@ -57,7 +57,6 @@ def unblock_user(user, current_user):
     logging.info("El usuario %s desbloqueó a %s",
                  current_user.username, user.username)
     
-    
 # Función para listar los usuarios registrados
 def user_index(current_user):
     if not user_has_permission(current_user, "user_index"):
