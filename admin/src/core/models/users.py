@@ -1,9 +1,10 @@
 from sqlalchemy.orm import relationship
 from src.core.utils.bcrypt import bcrypt
-from src.core.utils.db import db
+from src.core.utils.db import db, BaseModel
+from sqlalchemy.orm import mapped_column, Mapped
 
 
-class User(db.Model):
+class User(BaseModel):
     __tablename__ = "users"
 
     id = db.Column(db.BigInteger, primary_key=True)
