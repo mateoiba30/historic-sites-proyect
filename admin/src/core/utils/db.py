@@ -3,7 +3,20 @@ from sqlalchemy.orm import DeclarativeBase
 
 
 class BaseModel(DeclarativeBase):
-    pass
+    __abstract__ = True
+    __repr_hidden__ = []
+
+    def __repr__(self) -> str:
+        """Retorna un string con una representación del modelo, ignorando los campos incluidos en `__repr_hidden__`"""
+        columns = self.__table__.columns.keys()
+        hidden = set(getattr(self, "__repr_hidden__", []))
+
+        # armar pares campo=valor
+        values = ", ".join(
+            f"{col}={getattr(self, col)!r}" for col in columns if col not in hidden
+        )
+
+        return f"<{self.__class__.__name__} {values}>"
 
 
 db = SQLAlchemy(model_class=BaseModel)
@@ -25,6 +38,7 @@ def db_init_app(app):
 
         db.create_all()
     return db
+
 
 def reset_db():
     from src.core.models import (

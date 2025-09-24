@@ -9,8 +9,10 @@ if TYPE_CHECKING:
     from .roles import Role
     from .site_events import SiteEvent
 
+
 class User(BaseModel):
     __tablename__ = "users"
+    __repr_hidden__ = ["password"]
 
     id: Mapped[int] = mapped_column(db.BigInteger, primary_key=True)
     email: Mapped[str] = mapped_column(db.String(200), unique=True, nullable=False)
