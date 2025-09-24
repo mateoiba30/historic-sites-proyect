@@ -1,14 +1,48 @@
 from typing import List
-from sqlalchemy import BigInteger
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-
+from src.core.utils.db import db
 from src.core.utils.db import BaseModel
+import enum
+from datetime import datetime, UTC
+
+
+class ConservationStatus(enum.Enum):
+    GOOD = "Good"
+    REGULAR = "Regular"
+    POOR = "Poor"
 
 
 class Site(BaseModel):
     __tablename__ = "sites"
 
-    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    id: Mapped[int] = mapped_column(db.BigInteger, primary_key=True, autoincrement=True)
+    name: Mapped[str] = mapped_column(db.String(128), nullable=False)
+
+    short_description: Mapped[str] = mapped_column(db.String(255), nullable=False)
+    full_description: Mapped[str] = mapped_column(db.Text, nullable=False)
+    city: Mapped[str] = mapped_column(db.String(128), nullable=False)
+    province: Mapped[str] = mapped_column(db.String(128), nullable=False)
+    latitude: Mapped[float] = mapped_column(db.Decimal(9, 6), nullable=False)
+    longitude: Mapped[float] = mapped_column(db.Decimal(9, 6), nullable=False)
+
+    ConservationStatus: Mapped[ConservationStatus] = mapped_column(
+        db.Enum(ConservationStatus, name="conservation_status"), nullable=False
+    )
+
+    inauguration_date: Mapped[int] = mapped_column(db.BigInteger, nullable=False)
+    category_id: Mapped[int] = mapped_column(db.BigInteger, nullable=False)
+    is_visible: Mapped[bool] = mapped_column(db.Boolean, nullable=False, default=False)
+
+    created_at: Mapped[datetime] = mapped_column(
+        db.DateTime(timezone=True), default=lambda: datetime.now(UTC), nullable=False
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        db.DateTime(timezone=True),
+        default=lambda: datetime.now(UTC),
+        onupdate=lambda: datetime.now(UTC),
+        nullable=False,
+    )
 
     # Relaciones:
     events: Mapped[List["SiteEvent"]] = relationship(back_populates="site")
+    category: Mapped["SiteCategory"] = relationship(back_populates="sites")
