@@ -1,8 +1,11 @@
+from typing import TYPE_CHECKING
 from sqlalchemy.orm import Mapped, relationship, mapped_column
 from datetime import datetime
 
 from src.core.utils.db import BaseModel, db
 
+if TYPE_CHECKING:
+    from .users import User
 
 class FeatureFlag(BaseModel):
     __tablename__ = "feature_flags"
@@ -20,8 +23,3 @@ class FeatureFlag(BaseModel):
     updated_by: Mapped[int] = mapped_column(db.BigInteger, db.ForeignKey("users.id"))
 
     updater: Mapped["User"] = relationship("User")
-
-    # status: boolean
-    # created_at
-    # updated_at
-    # updated_by: user

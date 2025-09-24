@@ -1,10 +1,12 @@
-from typing import List
+from typing import List, TYPE_CHECKING
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from src.core.utils.db import db
 from src.core.utils.db import BaseModel
 from datetime import datetime, UTC
 from src.core.models.sites_tags import sites_tags
 
+if TYPE_CHECKING:
+    from .sites import Site
 
 class Tag(BaseModel):
     __tablename__ = "tags"

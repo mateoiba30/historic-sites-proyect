@@ -4,9 +4,13 @@ from src.core.utils.db import db
 
 from src.core.utils.db import BaseModel
 import enum
+from typing import TYPE_CHECKING
 from datetime import datetime, UTC
 from src.core.models.sites_tags import sites_tags
 
+if TYPE_CHECKING:
+    from .site_events import SiteEvent
+    from .site_categories import SiteCategory
 
 class ConservationStatus(enum.Enum):
     GOOD = "Good"

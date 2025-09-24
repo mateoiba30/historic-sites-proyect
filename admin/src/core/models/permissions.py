@@ -1,10 +1,12 @@
-from typing import List
+from typing import List, TYPE_CHECKING
 from src.core.models.permissions_roles import permissions_roles
 from src.core.utils.db import db
 from sqlalchemy.orm import relationship
 from sqlalchemy.orm import mapped_column, Mapped
 from src.core.utils.db import BaseModel
 
+if TYPE_CHECKING:
+    from .roles import Role
 
 class Permission(BaseModel):
     __tablename__ = "permissions"

@@ -1,8 +1,12 @@
 import enum
+from typing import TYPE_CHECKING
 from datetime import datetime, UTC
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from src.core.utils.db import BaseModel, db
 
+if TYPE_CHECKING:
+    from .sites import Site
+    from .users import User
 
 class SiteEventTypes(enum.Enum):
     CREATE = "Create"
