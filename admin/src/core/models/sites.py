@@ -11,6 +11,8 @@ from src.core.models.sites_tags import sites_tags
 if TYPE_CHECKING:
     from .site_events import SiteEvent
     from .site_categories import SiteCategory
+    from .tags import Tag
+
 
 class ConservationStatus(enum.Enum):
     GOOD = "Good"
@@ -36,11 +38,13 @@ class Site(BaseModel):
     )
 
     inauguration_date: Mapped[int] = mapped_column(db.BigInteger, nullable=False)
-    category_id: Mapped[int] = mapped_column(db.BigInteger,
-                                             db.ForeignKey("site_categories.id", ondelete="RESTRICT", onupdate="RESTRICT"),
-                                             nullable=False)
+    category_id: Mapped[int] = mapped_column(
+        db.BigInteger,
+        db.ForeignKey("site_categories.id", ondelete="RESTRICT", onupdate="RESTRICT"),
+        nullable=False,
+    )
     is_visible: Mapped[bool] = mapped_column(db.Boolean, nullable=False, default=False)
-
+    is_active: Mapped[bool] = mapped_column(db.Boolean, nullable=False, default=True)
     created_at: Mapped[datetime] = mapped_column(
         db.DateTime(timezone=True), default=lambda: datetime.now(UTC), nullable=False
     )
@@ -53,7 +57,9 @@ class Site(BaseModel):
 
     # Relaciones:
     events: Mapped[List["SiteEvent"]] = relationship(back_populates="site")
-    category: Mapped["SiteCategory"] = relationship("SiteCategory", back_populates="sites")
+    category: Mapped["SiteCategory"] = relationship(
+        "SiteCategory", back_populates="sites"
+    )
 
     # relación hacia Permission a través de la tabla role_permissions
     tags: Mapped[List["Tag"]] = relationship(

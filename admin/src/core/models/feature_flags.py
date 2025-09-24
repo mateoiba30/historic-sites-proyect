@@ -7,13 +7,14 @@ from src.core.utils.db import BaseModel, db
 if TYPE_CHECKING:
     from .users import User
 
+
 class FeatureFlag(BaseModel):
     __tablename__ = "feature_flags"
 
     id: Mapped[int] = mapped_column(db.BigInteger, primary_key=True, autoincrement=True)
     name: Mapped[str] = mapped_column(db.String(128), nullable=False, unique=True)
     description: Mapped[str] = mapped_column(db.Text, nullable=False)
-    is_active: Mapped[bool] = mapped_column(db.Boolean, nullable=False, default=False)
+    is_active: Mapped[bool] = mapped_column(db.Boolean, nullable=False, default=True)
     created_at: Mapped[datetime] = mapped_column(
         db.DateTime, server_default=db.func.current_timestamp(), nullable=False
     )

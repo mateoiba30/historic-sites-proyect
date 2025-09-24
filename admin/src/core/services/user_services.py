@@ -8,17 +8,19 @@ from src.core.models.permissions import Permission
 logging.basicConfig(filename="app.log", level=logging.INFO)
 
 
-# Función verificar si un usuario posee cierto permiso
-def user_has_permission(user, permission):
-    if not user.role:
-        return False
-    return any(p.name == permission for p in user.role.permissions)
+def can(user: User, permission: str) -> bool:
+    """Función verificar si un usuario posee cierto permiso"""
+    return (
+        user.is_active
+        and user.is_sysadmin
+        or any(p.name == permission for p in user.role.permissions)
+    )
 
 
 # Función para asignar o modificar el rol de un usuario
 def assign_role(user, role_name, current_user):
     # Solo alguien con permiso específico puede asignar roles
-    if not user_has_permission(current_user, "user_update"):
+    if not can(current_user, "user_update"):
         logging.warning(
             "%s %s intentó asignar rol '%s' a %s %s sin permiso",
             current_user.first_name,
@@ -52,7 +54,7 @@ def assign_role(user, role_name, current_user):
 # Función para el desbloqueo del usuario especificado
 def block_user(current_user, user):
     # Solo alguien con permiso puede bloquear usuarios
-    if not user_has_permission(current_user, "user_update"):
+    if not can(current_user, "user_update"):
         logging.warning(
             "%s %s intentó bloquear a %s %s sin permiso",
             current_user.first_name,
@@ -85,7 +87,7 @@ def block_user(current_user, user):
 # Función para el desbloqueo del usuario especificado
 def unblock_user(user, current_user):
     # Solo alguien con permiso puede desbloquear usuarios
-    if not user_has_permission(current_user, "user_update"):
+    if not can(current_user, "user_update"):
         logging.warning(
             "%s %s intentó desbloquear a %s %s sin permiso",
             current_user.first_name,
@@ -105,9 +107,12 @@ def unblock_user(user, current_user):
     )
 
 
+############################-------------------#########################
+
+
 # Función para listar los usuarios registrados
 def user_index(current_user):
-    if not user_has_permission(current_user, "user_index"):
+    if not can(current_user, "user_index"):
         logging.warning(
             "%s %s intentó listar usuarios sin permiso",
             current_user.first_name,
@@ -127,7 +132,7 @@ def user_index(current_user):
 
 # Función para crear usuario
 def create_user(current_user, data):
-    if not user_has_permission(current_user, "user_new"):
+    if not can(current_user, "user_new"):
         logging.warning(
             "%s %s intentó crear un usuario pero no tiene permisos",
             current_user.first_name,
@@ -162,7 +167,7 @@ def create_user(current_user, data):
 
 # Función para eliminar usuario
 def delete_user(current_user, user_id):
-    if not user_has_permission(current_user, "user_destroy"):
+    if not can(current_user, "user_destroy"):
         logging.warning(
             "%s %s intentó eliminar un usuario sin permisos",
             current_user.first_name,
@@ -205,7 +210,7 @@ def delete_user(current_user, user_id):
 
 # Función para mostrar detalle de usuario
 def show_user(current_user, user_id):
-    if not user_has_permission(current_user, "user_show"):
+    if not can(current_user, "user_show"):
         logging.warning(
             "%s %s intentó ver detalles de un usuario sin permisos",
             current_user.first_name,
