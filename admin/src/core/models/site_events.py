@@ -1,8 +1,7 @@
 import enum
 from datetime import datetime, UTC
-from sqlalchemy import BigInteger, ForeignKey, Enum, DateTime
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from src.core.utils.db import BaseModel
+from src.core.utils.db import BaseModel, db
 
 
 class SiteEventTypes(enum.Enum):
@@ -17,20 +16,20 @@ class SiteEventTypes(enum.Enum):
 class SiteEvent(BaseModel):
     __tablename__ = "site_events"
 
-    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
-    site_id: Mapped[int] = mapped_column(ForeignKey("sites.id"), nullable=False)
-    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False)
+    id: Mapped[int] = mapped_column(db.BigInteger, primary_key=True, autoincrement=True)
+    site_id: Mapped[int] = mapped_column(db.ForeignKey("sites.id"), nullable=False)
+    user_id: Mapped[int] = mapped_column(db.ForeignKey("users.id"), nullable=False)
     event_type: Mapped[SiteEventTypes] = mapped_column(
-        Enum(SiteEventTypes, name="site_event_types"),
+        db.Enum(SiteEventTypes, name="site_event_types"),
         nullable=False
     )
     created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True),
+        db.DateTime(timezone=True),
         default=lambda: datetime.now(UTC),
         nullable=False
     )
     updated_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True),
+        db.DateTime(timezone=True),
         default=lambda: datetime.now(UTC),
         onupdate=lambda: datetime.now(UTC),
         nullable=False

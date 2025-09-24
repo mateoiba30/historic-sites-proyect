@@ -2,7 +2,6 @@ from typing import List
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from src.core.utils.db import db
 from src.core.utils.db import BaseModel
-import enum
 from datetime import datetime, UTC
 from src.core.models.sites_tags import sites_tags
 
