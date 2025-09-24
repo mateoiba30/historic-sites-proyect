@@ -1,3 +1,4 @@
+from typing import List
 from sqlalchemy.orm import relationship
 from src.core.utils.bcrypt import bcrypt
 from src.core.utils.db import db, BaseModel
@@ -25,8 +26,9 @@ class User(BaseModel):
         db.DateTime, server_default=db.func.current_timestamp(), nullable=False
     )
 
-    # Relación con Role
-    role = relationship("Role", back_populates="users")
+    # Relaciones:
+    role: Mapped["Role"] = relationship("Role", back_populates="user")
+    events: Mapped[List["SiteEvent"]] = relationship(back_populates="user")
 
     def __init__(self, **kwargs):
         kwargs["password"] = bcrypt.generate_password_hash(kwargs["password"]).decode(

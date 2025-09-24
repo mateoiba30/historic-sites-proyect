@@ -1,6 +1,8 @@
-from core.utils.db import db
+from typing import List
+from src.core.models.roles_permissions import roles_permissions
+from src.core.utils.db import db
 from sqlalchemy.orm import relationship, mapped_column, Mapped
-from core.utils.db import BaseModel
+from src.core.utils.db import BaseModel
 
 
 class Role(BaseModel):
@@ -11,9 +13,9 @@ class Role(BaseModel):
     name: Mapped[str] = mapped_column(db.String, unique=True, nullable=False)
 
     # relación inversa a User.role
-    users = relationship("User", back_populates="role")
+    users: Mapped[List["User"]] = relationship("User", back_populates="role_id")
 
     # relación hacia Permission a través de la tabla role_permissions
-    permissions = relationship(
-        "Permission", secondary="role_permissions", back_populates="roles"
+    permissions: Mapped[List["Permission"]] = relationship(
+        "Permission", secondary=roles_permissions, back_populates="roles"
     )

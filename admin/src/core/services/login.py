@@ -1,19 +1,21 @@
 from typing import Optional
 from src.core.utils.db import db
-from src.core.models.users import Users
+from src.core.models.users import User
 
 
 # Las funciones create_user y get_by_name son de prueba
-def create_user(name: str, raw_password: str) -> Users:
+def create_user(name: str, raw_password: str) -> User:
     """Crea un usuario con contraseña hasheada."""
-    user = Users(name=name, password=raw_password)
+    user = User(name=name, password=raw_password)
     db.session.add(user)
     db.session.commit()
     return user
 
 
-def get_by_name(name: str) -> Optional[Users]:
-    return Users.query.filter_by(name=name).first()
+def get_by_name(name: str) -> Optional[User]:
+    # TODO: revisar
+    pass
+    # return User. query.filter_by(name=name).first()
 
 
 # aca va a contener la logica para el manejo de sesiones
