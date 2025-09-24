@@ -13,13 +13,14 @@ def db_init_app(app):
     db.init_app(app)
     with app.app_context():
         from src.core.models import (
-            sites,
-            site_events,
-            roles,
-            users,
+            feature_flags,
             permissions,
+            roles,
             site_categories,
+            site_events,
+            sites,
             tags,
+            users
         )
 
         db.create_all()
