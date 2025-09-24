@@ -12,7 +12,16 @@ db = SQLAlchemy(model_class=BaseModel)
 def db_init_app(app):
     db.init_app(app)
     with app.app_context():
-        from src.core.models import sites, site_events, roles, users, permissions
+        from src.core.models import (
+            sites,
+            site_events,
+            roles,
+            users,
+            permissions,
+            site_categories,
+            tags,
+        )
+
         db.create_all()
     return db
 

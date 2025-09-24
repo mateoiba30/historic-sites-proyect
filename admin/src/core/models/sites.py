@@ -4,6 +4,7 @@ from src.core.utils.db import db
 from src.core.utils.db import BaseModel
 import enum
 from datetime import datetime, UTC
+from src.core.models.sites_tags import sites_tags
 
 
 class ConservationStatus(enum.Enum):
@@ -22,8 +23,8 @@ class Site(BaseModel):
     full_description: Mapped[str] = mapped_column(db.Text, nullable=False)
     city: Mapped[str] = mapped_column(db.String(128), nullable=False)
     province: Mapped[str] = mapped_column(db.String(128), nullable=False)
-    latitude: Mapped[float] = mapped_column(db.Decimal(9, 6), nullable=False)
-    longitude: Mapped[float] = mapped_column(db.Decimal(9, 6), nullable=False)
+    latitude: Mapped[float] = mapped_column(db.Numeric(9, 6), nullable=False)
+    longitude: Mapped[float] = mapped_column(db.Numeric(9, 6), nullable=False)
 
     ConservationStatus: Mapped[ConservationStatus] = mapped_column(
         db.Enum(ConservationStatus, name="conservation_status"), nullable=False
@@ -46,3 +47,8 @@ class Site(BaseModel):
     # Relaciones:
     events: Mapped[List["SiteEvent"]] = relationship(back_populates="site")
     category: Mapped["SiteCategory"] = relationship(back_populates="sites")
+
+    # relación hacia Permission a través de la tabla role_permissions
+    tags: Mapped[List["Tag"]] = relationship(
+        "Tag", secondary=sites_tags, back_populates="sites"
+    )
