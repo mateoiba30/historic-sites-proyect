@@ -1,6 +1,7 @@
 from typing import List
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from src.core.utils.db import db
+
 from src.core.utils.db import BaseModel
 import enum
 from datetime import datetime, UTC
@@ -31,7 +32,9 @@ class Site(BaseModel):
     )
 
     inauguration_date: Mapped[int] = mapped_column(db.BigInteger, nullable=False)
-    category_id: Mapped[int] = mapped_column(db.BigInteger, nullable=False)
+    category_id: Mapped[int] = mapped_column(db.BigInteger,
+                                             db.ForeignKey("site_categories.id", ondelete="RESTRICT", onupdate="RESTRICT"),
+                                             nullable=False)
     is_visible: Mapped[bool] = mapped_column(db.Boolean, nullable=False, default=False)
 
     created_at: Mapped[datetime] = mapped_column(
@@ -46,7 +49,7 @@ class Site(BaseModel):
 
     # Relaciones:
     events: Mapped[List["SiteEvent"]] = relationship(back_populates="site")
-    category: Mapped["SiteCategory"] = relationship(back_populates="sites")
+    category: Mapped["SiteCategory"] = relationship("SiteCategory", back_populates="sites")
 
     # relación hacia Permission a través de la tabla role_permissions
     tags: Mapped[List["Tag"]] = relationship(
