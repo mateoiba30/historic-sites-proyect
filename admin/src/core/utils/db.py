@@ -20,11 +20,33 @@ def db_init_app(app):
             site_events,
             sites,
             tags,
-            users
+            users,
         )
 
         db.create_all()
     return db
+
+def reset_db():
+    from src.core.models import (
+        feature_flags,
+        permissions,
+        roles,
+        site_categories,
+        site_events,
+        sites,
+        tags,
+        users,
+    )
+
+    print("\n🧹 Iniciando limpieza de la base de datos...")
+    BaseModel.metadata.drop_all(bind=db.engine)
+    print("✅ Limpieza completada.", end="\n\n")
+
+    print("🔧 Iniciando reconstrucción de la base de datos...")
+    BaseModel.metadata.create_all(bind=db.engine)
+    print("✅ Reconstrucción finalizada.", end="\n\n")
+
+    print("🎉 La base de datos ha sido reiniciada con éxito.")
 
 
 def seed_db():

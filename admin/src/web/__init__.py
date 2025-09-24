@@ -1,10 +1,8 @@
-from datetime import datetime
 from flask import Flask, render_template
 from src.web.handlers import http_error
 from dotenv import load_dotenv
 import os
 from src.core.utils.db import db_init_app
-from src.core.utils import seeder
 from src.web.controllers.login import login_bp
 from src.web.controllers.users import users_bp
 from src.core.utils.config import config
