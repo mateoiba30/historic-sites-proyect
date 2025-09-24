@@ -2,21 +2,18 @@ from datetime import datetime
 from flask import Flask, render_template
 from src.web.handlers import http_error
 from dotenv import load_dotenv
-from flask_bcrypt import Bcrypt
 import os
-from flask_session import Session
-from src.core.utils.db import *
+from src.core.utils.db import db_init_app
 from src.core.utils import seeder
 from src.web.controllers.login import login_bp
 from src.web.controllers.users import users_bp
 from src.core.utils.config import config
 from src.cli.cli_actions import register_cli_commands
 from src.web.jinja_filters import register_custom_jinja_filters
+from src.core.utils.bcrypt import bcrypt_init_app
+from src.core.utils.session import session_init_app
 
 load_dotenv()
-bcrypt = Bcrypt()
-sess = Session()
-
 
 def create_app(env="development", static_folder="../../static"):
     app = Flask(__name__, static_folder=static_folder)
@@ -27,9 +24,9 @@ def create_app(env="development", static_folder="../../static"):
     app.config["SESSION_FILE_DIR"] = session_dir
     app.config.from_object(config[env])
     # Inicializar db con la app
-    db.init_app(app)
-    bcrypt.init_app(app)  # inicializamos bcrypt
-    sess.init_app(app)
+    db_init_app(app)
+    bcrypt_init_app(app)  # inicializamos bcrypt
+    session_init_app(app)
 
     register_custom_jinja_filters(app)
 
