@@ -8,6 +8,7 @@ from src.core.models.sites_tags import sites_tags
 if TYPE_CHECKING:
     from .sites import Site
 
+
 class Tag(BaseModel):
     __tablename__ = "tags"
 
@@ -24,7 +25,7 @@ class Tag(BaseModel):
         onupdate=lambda: datetime.now(UTC),
         nullable=False,
     )
-
+    is_active: Mapped[bool] = mapped_column(db.Boolean, nullable=False, default=True)
     # relación hacia Permission a través de la tabla role_permissions
     sites: Mapped[List["Site"]] = relationship(
         "Site", secondary=sites_tags, back_populates="tags"

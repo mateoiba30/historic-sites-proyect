@@ -15,7 +15,7 @@ class Role(BaseModel):
     id: Mapped[int] = mapped_column(db.Integer, primary_key=True)
 
     name: Mapped[str] = mapped_column(db.String, unique=True, nullable=False)
-
+    display_name: Mapped[str] = mapped_column(db.String, nullable=False)
     # relación inversa a User.role
     users: Mapped[List["User"]] = relationship("User", back_populates="role")
 

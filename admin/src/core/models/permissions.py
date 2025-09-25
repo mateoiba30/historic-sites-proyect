@@ -8,6 +8,7 @@ from src.core.utils.db import BaseModel
 if TYPE_CHECKING:
     from .roles import Role
 
+
 class Permission(BaseModel):
     __tablename__ = "permissions"
 

@@ -8,6 +8,7 @@ if TYPE_CHECKING:
     from .sites import Site
     from .users import User
 
+
 class SiteEventTypes(enum.Enum):
     CREATE = "Create"
     UPDATE = "Update"
@@ -24,21 +25,18 @@ class SiteEvent(BaseModel):
     site_id: Mapped[int] = mapped_column(db.ForeignKey("sites.id"), nullable=False)
     user_id: Mapped[int] = mapped_column(db.ForeignKey("users.id"), nullable=False)
     event_type: Mapped[SiteEventTypes] = mapped_column(
-        db.Enum(SiteEventTypes, name="site_event_types"),
-        nullable=False
+        db.Enum(SiteEventTypes, name="site_event_types"), nullable=False
     )
     created_at: Mapped[datetime] = mapped_column(
-        db.DateTime(timezone=True),
-        default=lambda: datetime.now(UTC),
-        nullable=False
+        db.DateTime(timezone=True), default=lambda: datetime.now(UTC), nullable=False
     )
     updated_at: Mapped[datetime] = mapped_column(
         db.DateTime(timezone=True),
         default=lambda: datetime.now(UTC),
         onupdate=lambda: datetime.now(UTC),
-        nullable=False
+        nullable=False,
     )
-
+    is_active: Mapped[bool] = mapped_column(db.Boolean, nullable=False, default=True)
     # Relaciones:
     site: Mapped["Site"] = relationship(back_populates="events")
     user: Mapped["User"] = relationship(back_populates="events")
