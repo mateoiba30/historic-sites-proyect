@@ -15,35 +15,15 @@
     </div>
 
     {{ users_filters() }}
-
+    
     <div class="row g-4 mt-2">
-        <div class="col-sm-6 col-lg-4 h-100">
-            {{ user_item(1, "Manuel José Joaquín del Corazón de Jesús", "Belgrano", "jdoe@example.com", true, 1) }}
-        </div>
-        <div class="col-sm-6 col-lg-4">
-            {{ user_item(1, "John", "Doe", "jdoe@example.com", true, 1) }}
-        </div>
-        <div class="col-sm-6 col-lg-4">
-            {{ user_item(1, "John", "Doe", "jdoe@example.com", false, 1) }}
-        </div>
-        <div class="col-sm-6 col-lg-4">
-            {{ user_item(1, "John", "Doe", "jdoe@example.com", true, 2) }}
-        </div>
+        {% for user in users %}
             <div class="col-sm-6 col-lg-4">
-            {{ user_item(1, "John", "Doe", "jdoe@example.com", false, 2) }}
-        </div>
-
+                {{ user_item(**user) }}
+            </div>
+        {% endfor %}
     </div>
 
-    {#
-        <div class="row g-4 mt-2">
-            {% for user in users %}
-                <div class="col-sm-6 col-lg-4">
-                    {{ user_item(**user) }}
-                </div>
-            {% endfor %}
-        </div>
-     #}
 
 
 {% endblock %}

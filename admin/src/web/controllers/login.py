@@ -19,12 +19,12 @@ def login_page():
 
 @login_bp.route("/", methods=["POST"])
 def login_post():
-    username = request.form.get("email")
+    email = request.form.get("email")
     password = request.form.get("password")
 
-    if validate_user(username, password):
+    if validate_user(email, password):
         # Si el login es exitoso, redirigir a otra página
-        fetched_user_id = get_id_by_email(username)
+        fetched_user_id = get_id_by_email(email)
         session["user_id"] = fetched_user_id
         session["authenticated"] = True
         session.permanent = True  # 🔑 habilita la expiración configurada
