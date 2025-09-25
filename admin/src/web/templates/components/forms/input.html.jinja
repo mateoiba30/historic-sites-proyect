@@ -1,16 +1,7 @@
-{% macro input(name, label="", type="text") -%}
+{% from 'components/forms/field_errors.html.jinja' import field_errors %}
 
-<div>
-    {% if label != "" %}
-        <label for="{{ name }}" class="form-label">{{ label }}</label>
-    {% endif %}
-
-    <input
-        type="{{ type }}"
-        name="{{ name }}"
-        id="{{ name }}"
-        class="form-control"
-        {{ kwargs|extract }}
-    />
-</div>
+{% macro input(field) -%}
+    {{ field.label(class="form-label") }}
+    {{ field(class=(kwargs.get('class', 'form-control'), field.errors and 'is-invalid')|clsx) }}
+    {{ field_errors(field) }}
 {%- endmacro %}
