@@ -1,5 +1,6 @@
 from flask import Blueprint, render_template, request, redirect, url_for, session, flash
 from src.core.services.login import validate_user
+from src.core.services.user_services import get_id_by_email
 from flask import session, jsonify
 
 login_bp = Blueprint(
@@ -23,7 +24,8 @@ def login_post():
 
     if validate_user(username, password):
         # Si el login es exitoso, redirigir a otra página
-        session["user_id"] = username
+        fetched_user_id = get_id_by_email(username)
+        session["user_id"] = fetched_user_id
         session["authenticated"] = True
         session.permanent = True  # 🔑 habilita la expiración configurada
         return redirect(url_for("home"))  # O la ruta que tengas para home

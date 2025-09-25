@@ -5,9 +5,19 @@ from src.core.models.roles import Role
 from src.core.models.permissions import Permission
 from src.core.models.permissions_roles import permissions_roles
 from src.core.services.authorization import can
+from typing import Optional
+
 
 # Configurar logging
 logging.basicConfig(filename="app.log", level=logging.INFO)
+
+
+def get_by_email(email: str) -> Optional[User]:
+    return User.query.filter_by(email=email).first()
+
+
+def get_id_by_email(email: str) -> Optional[int]:
+    return User.query.filter_by(email=email).first().id
 
 
 def assign_role(user, role_name, current_user):
