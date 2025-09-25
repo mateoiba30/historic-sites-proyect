@@ -8,68 +8,31 @@
     {{ breadcrumb([{'value':'Usuarios', 'href': url_for('users.index')},{'value':'Crear Usuario'}]) }}
     <h2>Crear usuario</h2>
 
-    <form class="me-auto row gy-3 gx-4 mt-2" style="max-width:60ch" method="POST" action="{{ url_for('users.store') }}">
+    <form class="me-auto row gy-3 gx-4 mt-2" style="max-width:60ch" method="POST" action="{{ url_for('users.store') }}" novalidate>
+        {{ form.csrf_token }}
+
         <div class="col-12">
-            {{ input(
-                "email",
-                "Correo",
-                type="text",
-                required=true,
-                autocomplete="email",
-                placeholder="Ingresa tu correo"
-            ) }}
+            {{ input(form.email) }}
         </div>
 
         <div class="col-sm-6">
-            {{ input(
-                "name",
-                "Nombre",
-                type="text",
-                required=true,
-                autocomplete="name",
-                placeholder="Ingresa tu nombre"
-            ) }}
+            {{ input(form.first_name) }}
         </div>
 
         <div class="col-sm-6">
-            {{ input(
-                "last-name",
-                "Apellido",
-                type="text",
-                required=true,
-                autocomplete="last-name",
-                placeholder="Ingresa tu apellido"
-            ) }}
+            {{ input(form.last_name) }}
         </div>
 
         <div class="col-sm-6">
-            {{ input(
-                "password",
-                "Contraseña",
-                type="password",
-                required=true,
-                autocomplete="new-password",
-                placeholder="Ingresa tu contraseña"
-            ) }}
+            {{ input(form.password) }}
         </div>
 
         <div class="col-sm-6">
-            {{ input(
-                "password-confirmation",
-                "Confirmar contraseña",
-                type="password",
-                required=true,
-                autocomplete="new-password",
-                placeholder="Confirme su contraseña"
-            ) }}
+             {{ input(form.confirm_password) }}
         </div>
 
         <div class="col-12">
-            {{ select("role", "Rol", [
-            { "value": "", "displayValue": "-- seleccione una opcion --", 'disabled':'false', 'selected':'true'},
-            { "value": "admin", "displayValue": "Administrador"},
-            { "value": "editor", "displayValue": "Editor"}
-        ]) }}
+            {{ select(form.role) }}
         </div>
 
         <div class="col-12 d-flex justify-content-end">

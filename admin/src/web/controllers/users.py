@@ -1,5 +1,6 @@
-from flask import Blueprint, render_template, request
+from flask import Blueprint, render_template, request, flash, redirect, url_for
 from src.core.services.user_services import create_user, get_all_users
+from src.web.forms.users.create import CreateUserForm
 
 users_bp = Blueprint(
     "users",
@@ -11,8 +12,8 @@ users_bp = Blueprint(
 
 @users_bp.route("/")
 def index():
-    users = get_all_users()
     """Listar todos los usuarios"""
+    users = get_all_users()
     return render_template("index.html.jinja", users=users)
 
 
@@ -25,7 +26,8 @@ def show(user_id):
 @users_bp.route("/create")
 def create():
     """Mostrar vista para crear un usuario"""
-    return render_template("create.html.jinja")
+
+    return render_template("create.html.jinja", form=CreateUserForm())
 
 
 @users_bp.route("/edit/<int:user_id>")
@@ -37,39 +39,22 @@ def edit(user_id):
 @users_bp.route("/store", methods=["POST"])
 def store():
     """Crear un nuevo usuario"""
-    # Extraer datos del formulario
-    email = request.form.get("email")
-    first_name = request.form.get("name")
-    last_name = request.form.get("last-name")
-    password = request.form.get("password")
-    role = request.form.get("role")
+    form = CreateUserForm()
 
-    if email == None or first_name == None or last_name == None or password == None:
-        return {
-            "success": False,
-            "message": "Todos los campos son requeridos",
-        }
+    if not form.validate_on_submit():
+        return render_template("create.html.jinja", form=form)
 
-    # Procesar el rol
-    if role == None:
-        role = 1
-    elif role == "admin":
-        role = 2
-    elif role == "editor":
-        role = 3
+    create_user({
+        "email": form.email.data,
+        "first_name": form.first_name.data,
+        "last_name": form.last_name.data,
+        "password": form.password.data,
+        "role_id": form.role.role_obj.id,
+    })
 
-    # Crear diccionario con los datos del usuario
-    user_data = {
-        "email": email,
-        "first_name": first_name,
-        "last_name": last_name,
-        "password": password,
-        "role_id": role,
-    }
+    flash("Usuario creado con éxito", "success")
+    return redirect(url_for("users.create"))
 
-    # Crear el usuario
-    response = create_user(user_data)
-    return response
 
 
 @users_bp.route("/update/<int:user_id>", methods=["PATCH", "PUT"])
