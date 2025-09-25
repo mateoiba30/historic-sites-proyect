@@ -5,7 +5,7 @@ from src.core.models.roles import Role
 from src.core.models.permissions import Permission
 from src.core.models.permissions_roles import permissions_roles
 from src.core.services.authorization import can
-from typing import Optional
+from typing import Optional, List
 
 
 # Configurar logging
@@ -13,11 +13,34 @@ logging.basicConfig(filename="app.log", level=logging.INFO)
 
 
 def get_by_email(email: str) -> Optional[User]:
-    return User.query.filter_by(email=email).first()
+    return db.session.query(User).filter_by(email=email).first()
 
 
 def get_id_by_email(email: str) -> Optional[int]:
-    return User.query.filter_by(email=email).first().id
+    return db.session.query(User).filter_by(email=email).first().id
+
+
+def get_all_users() -> Optional[List[dict]]:
+    """Obtener todos los usuarios como diccionarios para Jinja"""
+    users = db.session.query(User).limit(24).all()
+
+    if not users:
+        return []
+
+    # Convertir objetos User a diccionarios con solo los campos necesarios
+    users_dict = []
+    for user in users:
+        user_dict = {
+            "id": user.id,
+            "first_name": user.first_name,
+            "last_name": user.last_name,
+            "email": user.email,
+            "is_active": user.is_active,
+            "role_id": user.role_id,
+        }
+        users_dict.append(user_dict)
+
+    return users_dict
 
 
 def assign_role(user, role_name, current_user):
@@ -134,39 +157,41 @@ def user_index(current_user):
     return usuarios
 
 
-# Función para crear usuario
-def create_user(current_user, data):
-    if not can(current_user, "user_new"):
-        logging.warning(
-            "%s %s intentó crear un usuario pero no tiene permisos",
-            current_user.first_name,
-            current_user.last_name,
-        )
-        return "No tiene permisos para crear usuarios"
+# Función para crear usuario //poner current user despues
+def create_user(data):
+    # if not can(current_user, "user_new"):
+    #     logging.warning(
+    #         "%s %s intentó crear un usuario pero no tiene permisos",
+    #         current_user.first_name,
+    #         current_user.last_name,
+    #     )
+    #     return "No tiene permisos para crear usuarios"
 
-    # Verificar unicidad del email
-    if User.query.filter_by(email=data.get("email")).first():
-        logging.error(
-            "Intento de crear usuario fallido: el email '%s' ya está registrado (solicitado por %s %s)",
-            data.get("email"),
-            current_user.first_name,
-            current_user.last_name,
-        )
-        return f"El email '{data.get('email')}' ya está registrado"
+    print(data)
+    print(data.get("email"))  # Verificar unicidad del email
+    if db.session.query(User).filter_by(email=data["email"]).first():
+
+        return {
+            "success": False,
+            "message": f"El email '{data.get('email')}' ya está registrado",
+        }
 
     user = User(
         **data
     )  # Desempaqueta un diccionario y lo pasa como argumentos nombrados
     db.session.add(user)
     db.session.commit()
-    logging.info(
-        "Usuario '%s %s' creado por %s %s",
-        user.first_name,
-        user.last_name,
-        current_user.first_name,
-        current_user.last_name,
-    )
-    return f"Usuario '{user.first_name} {user.last_name}' creado correctamente"
+    # logging.info(
+    #     "Usuario '%s %s' creado por %s %s",
+    #     user.first_name,
+    #     user.last_name,
+    #     current_user.first_name,
+    #     current_user.last_name,
+    # )
+    return {
+        "success": True,
+        "message": f"Usuario '{user.first_name} {user.last_name}' creado correctamente",
+    }
 
 
 # Función para eliminar usuario
