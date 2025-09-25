@@ -15,7 +15,7 @@ class UserFactory(factory.alchemy.SQLAlchemyModelFactory):
     last_name = factory.Faker('last_name')
     email = factory.LazyAttributeSequence(
         lambda obj, n: (
-            f"{obj.first_name.lower()}.{obj.last_name.lower()}.{n}@{factory.Faker('free_email_domain')}"
+            f"{obj.first_name.lower()}.{obj.last_name.lower()}.{n}@example.com"
         ).replace(" ", "")
     )
     is_active = factory.Faker('boolean', chance_of_getting_true=80)

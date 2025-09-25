@@ -12,8 +12,9 @@ def run():
             email="sysadmin@admin.com",
             first_name="System",
             last_name="Admin",
-            is_sysadmin=True,
             role_id=db.session.query(Role).filter_by(name="admin").first(),
+            is_sysadmin=True,
+            is_active=True,
         )
         db.session.add(sysadmin)
 
