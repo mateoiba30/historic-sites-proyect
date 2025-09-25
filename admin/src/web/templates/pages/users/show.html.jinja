@@ -4,12 +4,18 @@
 
 {% block content %}
     {{breadcrumb([{'value':'Usuarios', 'href': url_for('users.index')},{'value':'John Doe'}])}} {#Tenemos que reemplazar para que reciba el id de usuario#}
-    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-4">
         <h2 class="m-0">Ver usuario</h2>
-        <a href="{{ url_for('users.edit', user_id=1) }}" class="btn btn-primary">
-            Editar usuario
-            <i class="fa-solid fa-pen"></i>
-        </a>
+        <div class="d-flex gap-3">
+            <a href="{{ url_for('users.edit', user_id=1) }}" class="btn btn-outline-danger">
+                Bloquear
+                <i class="fa-solid fa-user-xmark"></i>
+            </a>
+            <a href="{{ url_for('users.edit', user_id=1) }}" class="btn btn-primary">
+                Editar usuario
+                <i class="fa-solid fa-pen"></i>
+            </a>
+        </div>
     </div>
 
 {% endblock %}
