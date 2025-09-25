@@ -3,22 +3,15 @@ from src.core.utils.db import db
 from src.core.models.users import User
 from src.core.models.roles import Role
 from src.core.models.permissions import Permission
+from src.core.models.permissions_roles import permissions_roles
+from src.core.services.authorization import can
 
 # Configurar logging
 logging.basicConfig(filename="app.log", level=logging.INFO)
 
 
-def can(user: User, permission: str) -> bool:
-    """Función verificar si un usuario posee cierto permiso"""
-    return (
-        user.is_active
-        and user.is_sysadmin
-        or any(p.name == permission for p in user.role.permissions)
-    )
-
-
-# Función para asignar o modificar el rol de un usuario
 def assign_role(user, role_name, current_user):
+    """Función para asignar o modificar el rol de un usuario"""
     # Solo alguien con permiso específico puede asignar roles
     if not can(current_user, "user_update"):
         logging.warning(
@@ -51,8 +44,8 @@ def assign_role(user, role_name, current_user):
     )
 
 
-# Función para el desbloqueo del usuario especificado
 def block_user(current_user, user):
+    """Función para bloquear a un usuario"""
     # Solo alguien con permiso puede bloquear usuarios
     if not can(current_user, "user_update"):
         logging.warning(
@@ -63,7 +56,7 @@ def block_user(current_user, user):
             user.last_name,
         )
         raise PermissionError("No tiene permisos para bloquear usuarios")
-    elif user.is_sysadmin:
+    elif user.is_sysadmin or user.role.name == "admin":
         logging.warning(
             "%s %s intentó bloquear a un admin (%s %s)",
             current_user.first_name,
@@ -84,8 +77,8 @@ def block_user(current_user, user):
         )
 
 
-# Función para el desbloqueo del usuario especificado
 def unblock_user(user, current_user):
+    """Función para desbloquear a un usuario"""
     # Solo alguien con permiso puede desbloquear usuarios
     if not can(current_user, "user_update"):
         logging.warning(
@@ -96,6 +89,7 @@ def unblock_user(user, current_user):
             user.last_name,
         )
         raise PermissionError("No tiene permisos para desbloquear usuarios")
+
     user.is_active = True
     db.session.commit()
     logging.info(
