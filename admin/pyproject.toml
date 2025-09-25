@@ -26,6 +26,7 @@ pytest = "^8.4.2"
 
 [tool.poetry.group.dev.dependencies]
 flask-shell-ipython = "^0.5.3"
+factory-boy = "^3.3.3"
 
 [build-system]
 requires = ["poetry-core>=2.0.0,<3.0.0"]
