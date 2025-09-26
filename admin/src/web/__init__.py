@@ -1,6 +1,7 @@
 from dotenv import load_dotenv
 from flask import Flask, render_template
 
+from src.core.utils.csrf import csrf_init
 from src.core.utils.config import config
 
 from src.core.utils.bcrypt import bcrypt_init
@@ -21,6 +22,7 @@ def create_app(env="development", static_folder="../../static"):
 
     # Initializers:
     bcrypt_init(app)
+    csrf_init(app)
     db_init(app)
     session_init(app)
 
