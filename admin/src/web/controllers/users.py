@@ -2,7 +2,7 @@ from flask import Blueprint, render_template, request, flash, redirect, url_for
 from src.core.services.user_services import create_user, get_all_users
 from src.web.forms.users.create import CreateUserForm
 from src.web.forms.users.index import FilterUsersForm
-from src.core.services.user_services import get_by_email
+from src.core.services.user_services import get_by_email, get_users_filtered
 
 users_bp = Blueprint(
     "users",
@@ -15,7 +15,13 @@ users_bp = Blueprint(
 @users_bp.route("/")
 def index():
     """Listar todos los usuarios"""
-    users = get_all_users()
+    filter_params = {
+        "email": request.args.get("email"),
+        "is_active": request.args.get("is_active"),
+        "role_id": request.args.get("role_id"),
+        "order_by": request.args.get("order_by"),
+    }
+    users = get_users_filtered(filter_params=filter_params)
     return render_template("index.html.jinja", users=users, form=FilterUsersForm())
 
 
@@ -45,7 +51,7 @@ def store():
 
     if not form.validate_on_submit():
         return render_template("create.html.jinja", form=form)
-    
+
     if get_by_email(form.email.data):
         flash("Este email ya existe", "danger")
         return redirect(url_for("users.create"))
