@@ -4,13 +4,9 @@ from src.web.forms.users.create import CreateUserForm
 from src.web.forms.users.index import FilterUsersForm
 from src.core.services.user_services import get_by_email, get_users_filtered
 
-users_bp = Blueprint(
-    "users",
-    __name__,
-    url_prefix="/users",
-    template_folder="../templates/pages/users",
-)
+users_bp = Blueprint("users", __name__, url_prefix="/users")
 
+TEMPLATE_FOLDER = '/pages/users/'
 
 @users_bp.route("/")
 def index():
@@ -22,26 +18,26 @@ def index():
         "order_by": request.args.get("order_by"),
     }
     users = get_users_filtered(filter_params=filter_params)
-    return render_template("index.html.jinja", users=users, form=FilterUsersForm())
+    return render_template(TEMPLATE_FOLDER + "index.html.jinja", users=users, form=FilterUsersForm())
 
 
 @users_bp.route("/<int:user_id>")
 def show(user_id):
     """Mostrar vista del usuario con id"""
-    return render_template("show.html.jinja")
+    return render_template(TEMPLATE_FOLDER + "show.html.jinja")
 
 
 @users_bp.route("/create")
 def create():
     """Mostrar vista para crear un usuario"""
 
-    return render_template("create.html.jinja", form=CreateUserForm())
+    return render_template(TEMPLATE_FOLDER + "create.html.jinja", form=CreateUserForm())
 
 
 @users_bp.route("/edit/<int:user_id>")
 def edit(user_id):
     """Mostrar vista para editar usuario con id"""
-    return render_template("edit.html.jinja")
+    return render_template(TEMPLATE_FOLDER + "edit.html.jinja")
 
 
 @users_bp.route("/store", methods=["POST"])
@@ -50,7 +46,7 @@ def store():
     form = CreateUserForm()
 
     if not form.validate_on_submit():
-        return render_template("create.html.jinja", form=form)
+        return render_template(TEMPLATE_FOLDER + "create.html.jinja", form=form)
 
     if get_by_email(form.email.data):
         flash("Este email ya existe", "danger")
