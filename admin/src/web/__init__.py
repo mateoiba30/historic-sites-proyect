@@ -1,10 +1,10 @@
 from dotenv import load_dotenv
 from flask import Flask, render_template
 
-from src.core.utils.csrf import csrf_init
 from src.core.utils.config import config
 
 from src.core.utils.bcrypt import bcrypt_init
+from src.core.utils.csrf import csrf_init
 from src.core.utils.db import db_init
 from src.core.utils.session import session_init
 

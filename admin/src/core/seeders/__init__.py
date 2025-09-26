@@ -1,4 +1,9 @@
-from src.core.seeders import permissions_seeder, roles_seeder, user_seeder
+from src.core.seeders import (
+    permissions_seeder,
+    roles_seeder,
+    user_seeder,
+    site_categories_seeder
+)
 
 
 def seed():
@@ -12,5 +17,8 @@ def seed():
 
     print("🌱 Sembrando usuarios...")
     user_seeder.run()
+
+    print("🌱 Sembrando categorías...")
+    site_categories_seeder.run()
 
     print("🌳 Base de datos sembrada con éxito.")
