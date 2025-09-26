@@ -1,0 +1,23 @@
+{% from 'components/breadcrumb.html.jinja' import breadcrumb %}
+{% from 'components/forms/input.html.jinja' import input %}
+
+{% extends 'layouts/app.html.jinja' %}
+
+{% block content %}
+    {{ breadcrumb([{'value':'Tags', 'href': url_for('tags.index')},{'value':'Editar tag'}]) }}
+    <h2>Editar tag</h2>
+
+    <form class="me-auto row gy-3 gx-4 mt-2" style="max-width:60ch" method="POST" action="{{ url_for('tags.update', tag_id=1) }}">
+        {# { form.csrf_token } #}
+
+        <div class="col-12">
+            {# { input(form.name) } #}
+        </div>
+
+        <div class="col-12 d-flex justify-content-end">
+            <button type="submit" class="btn btn-primary mt-3 flex-grow-1 flex-sm-grow-0">
+                Crear tag
+            </button>
+        </div>
+    </form>
+{% endblock %}
