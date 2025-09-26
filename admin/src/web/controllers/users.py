@@ -1,6 +1,7 @@
 from flask import Blueprint, render_template, request, flash, redirect, url_for
 from src.core.services.user_services import create_user, get_all_users
 from src.web.forms.users.create import CreateUserForm
+from src.web.forms.users.index import FilterUsersForm
 
 users_bp = Blueprint(
     "users",
@@ -14,7 +15,7 @@ users_bp = Blueprint(
 def index():
     """Listar todos los usuarios"""
     users = get_all_users()
-    return render_template("index.html.jinja", users=users)
+    return render_template("index.html.jinja", users=users, form=FilterUsersForm())
 
 
 @users_bp.route("/<int:user_id>")
