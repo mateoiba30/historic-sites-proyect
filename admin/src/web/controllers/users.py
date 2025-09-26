@@ -2,6 +2,7 @@ from flask import Blueprint, render_template, request, flash, redirect, url_for
 from src.core.services.user_services import create_user, get_all_users
 from src.web.forms.users.create import CreateUserForm
 from src.web.forms.users.index import FilterUsersForm
+from src.core.services.user_services import get_by_email
 
 users_bp = Blueprint(
     "users",
@@ -44,7 +45,10 @@ def store():
 
     if not form.validate_on_submit():
         return render_template("create.html.jinja", form=form)
-
+    
+    if get_by_email(form.email.data):
+        flash("Este email ya existe", "danger")
+        return redirect(url_for("users.create"))
     create_user(
         {
             "email": form.email.data,
@@ -56,7 +60,6 @@ def store():
     )
 
     flash("Usuario creado con éxito", "success")
-    flash("error", "danger")
     return redirect(url_for("users.create"))
 
 
