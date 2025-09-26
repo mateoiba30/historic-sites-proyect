@@ -20,7 +20,9 @@ class CreateUserForm(FlaskForm):
         "Nombre",
         validators=[
             DataRequired(message="El nombre es obligatorio"),
-            Length(min=2, max=200, message="El nombre debe tener entre 2 y 200 caracteres"),
+            Length(
+                min=2, max=200, message="El nombre debe tener entre 2 y 200 caracteres"
+            ),
         ],
     )
 
@@ -28,7 +30,11 @@ class CreateUserForm(FlaskForm):
         "Apellido",
         validators=[
             DataRequired(message="El apellido es obligatorio"),
-            Length(min=2, max=200, message="El apellido debe tener entre 2 y 200 caracteres"),
+            Length(
+                min=2,
+                max=200,
+                message="El apellido debe tener entre 2 y 200 caracteres",
+            ),
         ],
     )
 
@@ -36,7 +42,11 @@ class CreateUserForm(FlaskForm):
         "Contraseña",
         validators=[
             DataRequired(message="La contraseña es obligatoria"),
-            Length(min=8, max=128, message="La contraseña debe tener entre 8 y 128 caracteres"),
+            Length(
+                min=8,
+                max=128,
+                message="La contraseña debe tener entre 8 y 128 caracteres",
+            ),
         ],
     )
 
@@ -60,7 +70,6 @@ class CreateUserForm(FlaskForm):
             DataRequired(message="El rol es obligatorio"),
         ],
     )
-
 
     def validate_email(self, field):
         """Verifica que el email no exista ya en la base de datos"""

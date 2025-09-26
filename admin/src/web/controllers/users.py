@@ -45,17 +45,19 @@ def store():
     if not form.validate_on_submit():
         return render_template("create.html.jinja", form=form)
 
-    create_user({
-        "email": form.email.data,
-        "first_name": form.first_name.data,
-        "last_name": form.last_name.data,
-        "password": form.password.data,
-        "role_id": form.role.role_obj.id,
-    })
+    create_user(
+        {
+            "email": form.email.data,
+            "first_name": form.first_name.data,
+            "last_name": form.last_name.data,
+            "password": form.password.data,
+            "role_id": form.role.role_obj.id,
+        }
+    )
 
     flash("Usuario creado con éxito", "success")
+    flash("error", "danger")
     return redirect(url_for("users.create"))
-
 
 
 @users_bp.route("/update/<int:user_id>", methods=["PATCH", "PUT"])
