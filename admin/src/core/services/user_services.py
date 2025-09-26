@@ -26,8 +26,10 @@ def get_users_filtered(filter_params: dict) -> List[User]:
     query = db.session.query(User)
     if filter_params.get("email"):
         query = query.filter(User.email.ilike(f"%{filter_params['email']}%"))
-    if filter_params.get("is_active") is True:
+    if filter_params.get("is_active") == "true":
         query = query.filter_by(is_active=True)
+    elif filter_params.get("is_active") == "false":
+        query = query.filter_by(is_active=False)
     if filter_params.get("role_id") != "all":
         query = query.filter_by(role_id=filter_params["role_id"])
     if filter_params.get("order_by") == "created_at:desc":
