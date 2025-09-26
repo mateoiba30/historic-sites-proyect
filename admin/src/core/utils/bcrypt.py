@@ -3,5 +3,5 @@ from flask_bcrypt import Bcrypt
 bcrypt = Bcrypt()
 
 
-def bcrypt_init_app(app):
+def bcrypt_init(app):
     bcrypt.init_app(app)
