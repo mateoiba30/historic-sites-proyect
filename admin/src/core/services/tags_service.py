@@ -15,7 +15,7 @@ def generate_slug(name: str) -> str:
 
 
 def slug_exists(slug: str) -> bool:
-    return db.session.query(Tag).filter_by(slug=slug).exists()
+    return db.session.query(Tag.id).filter_by(slug=slug).first() is not None
 
 
 def name_exists(name: str) -> bool:
