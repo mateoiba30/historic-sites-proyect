@@ -9,7 +9,7 @@
                 <i class="fa-solid fa-pen"></i>
             </a>
 
-            {% if site_usage_count == 0 %}
+            {% if site_usage_count != 0 %}
                 <span
                     class="d-inline-block"
                     tabindex="0"
@@ -20,11 +20,11 @@
             {% endif %}
                 <form method="post" action="{{ url_for('tags.destroy', tag_id=id) }}" >
                     {{ csrf() }}
-                    <button class="btn btn-sm btn-outline-danger" type="submit"  {% if site_usage_count == 0 %} disabled {% endif %}>
+                    <button class="btn btn-sm btn-outline-danger" type="submit"  {% if site_usage_count != 0 %} disabled {% endif %}>
                         <i class="fa-solid fa-trash"></i>
                     </button>
                 </form>
-            {% if site_usage_count == 0 %}
+            {% if site_usage_count != 0 %}
                 </span>
             {% endif %}
         </div>
