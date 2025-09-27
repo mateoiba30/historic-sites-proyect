@@ -7,11 +7,16 @@
     {{ breadcrumb([{'value':'Tags', 'href': url_for('tags.index')},{'value':'Crear tag'}]) }}
     <h2>Crear tag</h2>
 
-    <form class="me-auto row gy-3 gx-4 mt-2" style="max-width:60ch" method="POST" action="{{ url_for('tags.store') }}">
-        {# { form.csrf_token } #}
+    <form
+        method="POST"
+        action="{{ url_for('tags.store') }}"
+        class="me-auto row gy-3 gx-4 mt-2"
+        style="max-width:60ch"
+    >
+        {{ form.csrf_token }}
 
         <div class="col-12">
-            {# { input(form.name) } #}
+            {{ input(form.name) }}
         </div>
 
         <div class="col-12 d-flex justify-content-end">
