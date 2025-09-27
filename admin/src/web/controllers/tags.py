@@ -1,5 +1,5 @@
-from flask import Blueprint, render_template, request, flash, redirect, url_for
-from src.core.services.tags_service import get_tags_filtered, create_tag
+from flask import Blueprint, render_template, request, flash, redirect, url_for, abort
+from src.core.services.tags_service import get_tags_filtered, create_tag, find_by_id, update_tag
 from web.forms.tags.create import CreateTagForm
 from web.forms.tags.index import FilterTagsForm
 
@@ -38,7 +38,13 @@ def create():
 @tags_bp.route('/edit/<int:tag_id>')
 def edit(tag_id):
     """Mostrar vista para editar un tag"""
-    return render_template(TEMPLATE_FOLDER + 'edit.html.jinja')
+    tag = find_by_id(tag_id)
+
+    if not tag:
+        return abort(404)
+
+    form = CreateTagForm(name=tag.name)
+    return render_template(TEMPLATE_FOLDER + 'edit.html.jinja', form=form, tag=tag)
 
 
 @tags_bp.route('/store', methods=['POST'])
@@ -58,7 +64,18 @@ def store():
 @tags_bp.route('/update/<int:tag_id>', methods=['POST'])
 def update(tag_id):
     """Editar un tag"""
-    return f'Actualizar tag con id {tag_id}'
+    tag = find_by_id(tag_id)
+    if not tag:
+        abort(404)
+
+    form = CreateTagForm()
+    if not form.validate_on_submit():
+        return render_template(TEMPLATE_FOLDER + 'edit.html.jinja', form=form, tag=tag)
+
+    update_tag(tag_id, form.name.data)
+
+    flash("Tag actualizado con éxito", "success")
+    return redirect(url_for("tags.index"))
 
 
 @tags_bp.route('/destroy/<int:tag_id>', methods=['POST'])

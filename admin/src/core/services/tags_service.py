@@ -22,9 +22,6 @@ def name_exists(name: str) -> bool:
     return slug_exists(generate_slug(name))
 
 
-###############################################################################
-
-
 def create_tag(name: str):
     db.session.add(Tag(
         name=name,
@@ -32,9 +29,16 @@ def create_tag(name: str):
     ))
     db.session.commit()
 
+def update_tag(tag_id: int, name: str):
+    tag = find_by_id(tag_id)
 
-def find_all(tag_id: int):
-    return db.session.query(Tag).filter_by(id=tag_id).first()
+    if not tag:
+        return None
+
+    tag.name = name
+    tag.slug = generate_slug(name)
+    db.session.commit()
+    return tag
 
 
 def get_tags_filtered(name: str = "", order_by: str = "name:asc", page: int = 1):
@@ -49,3 +53,6 @@ def get_tags_filtered(name: str = "", order_by: str = "name:asc", page: int = 1)
         query = query.order_by(getattr(column, direction, column.asc)())
 
     return query.paginate(page=page, per_page=int(getenv('PAGINATION_SIZE')))
+
+def find_by_id(tag_id: int):
+    return db.session.query(Tag).filter_by(id=tag_id).first()
