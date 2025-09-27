@@ -18,5 +18,5 @@ class FilterTagsForm(FlaskForm):
             ("name:asc", "Alfabético (A-Z)"),
             ("name:desc", "Alfabético inverso (Z-A)"),
         ],
-        default="created_at:desc"
+        default="name:asc"
     )

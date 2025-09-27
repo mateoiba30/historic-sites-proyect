@@ -11,18 +11,20 @@ TEMPLATE_FOLDER = '/pages/tags/'
 def index():
     """Mostrar vista con un listado de tags"""
 
-    tags = get_tags_filtered(
+    tags_pagination = get_tags_filtered(
         name=request.args.get('name'),
         order_by=request.args.get('order_by', 'name:asc'),
         page=int(request.args.get('page', '1')),
     )
 
+    args = request.args.to_dict()
+    args.pop("page", None)
+
     return render_template(
         TEMPLATE_FOLDER + 'index.html.jinja',
         form=FilterTagsForm(request.args),
-        tags=tags.items,
-        current_page=tags.page,
-        total_pages=tags.total,
+        pagination=tags_pagination,
+        args=args
     )
 
 

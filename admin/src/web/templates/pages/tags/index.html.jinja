@@ -1,6 +1,7 @@
+{% from 'components/breadcrumb.html.jinja' import breadcrumb %}
+{% from 'components/paginator.html.jinja' import paginator %}
 {% from 'features/tags/tag_item.html.jinja' import tag_item %}
 {% from 'features/tags/tags_filters.html.jinja' import tags_filters %}
-{% from 'components/breadcrumb.html.jinja' import breadcrumb %}
 
 {% extends 'layouts/app.html.jinja' %}
 
@@ -17,8 +18,10 @@
     {{ tags_filters(form) }}
 
     <div class="mt-2">
-        {% for tag in tags %}
+        {% for tag in pagination.items %}
             {{ tag_item(tag.id, tag.name, tag.sites|length) }}
         {% endfor %}
     </div>
+
+    {{ paginator(pagination, 'tags.index', args) }}
 {% endblock %}
