@@ -1,0 +1,32 @@
+{% from 'components/forms/csrf.input.jinja' import csrf %}
+
+{% macro tag_item(id, name, site_usage_count, tag) -%}
+
+    <div class="tag__item py-3 px-3 d-block w-100 border-bottom border-muted d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <p class="m-0">{{ name }} - {{ site_usage_count }}</p>
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <a href="{{ url_for('tags.edit', tag_id=id) }}" class="btn btn-sm btn-outline-primary me-2">
+                <i class="fa-solid fa-pen"></i>
+            </a>
+
+            {% if site_usage_count == 0 %}
+                <span
+                    class="d-inline-block"
+                    tabindex="0"
+                    data-bs-toggle="popover"
+                    data-bs-trigger="hover focus"
+                    data-bs-content="No podés eliminar este tag porque está en uso."
+                >
+            {% endif %}
+                <form method="post" action="{{ url_for('tags.destroy', tag_id=id) }}" >
+                    {{ csrf() }}
+                    <button class="btn btn-sm btn-outline-danger" type="submit"  {% if site_usage_count == 0 %} disabled {% endif %}>
+                        <i class="fa-solid fa-trash"></i>
+                    </button>
+                </form>
+            {% if site_usage_count == 0 %}
+                </span>
+            {% endif %}
+        </div>
+    </div>
+{%- endmacro %}

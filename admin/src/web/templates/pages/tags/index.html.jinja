@@ -1,4 +1,6 @@
-{% from 'components/breadcrumb.html.jinja' import breadcrumb%}
+{% from 'features/tags/tag_item.html.jinja' import tag_item %}
+{% from 'features/tags/tags_filters.html.jinja' import tags_filters %}
+{% from 'components/breadcrumb.html.jinja' import breadcrumb %}
 
 {% extends 'layouts/app.html.jinja' %}
 
@@ -12,5 +14,11 @@
         </a>
     </div>
 
-    <p>Listado de tags</p>
+    {{ tags_filters(form) }}
+
+    <div class="mt-2">
+        {% for tag in tags %}
+            {{ tag_item(tag.id, tag.name, tag.sites|length) }}
+        {% endfor %}
+    </div>
 {% endblock %}
