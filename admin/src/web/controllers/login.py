@@ -15,7 +15,7 @@ def login_page():
     # Si ya está autenticado, redirigir al home
     if session.get("user"):
         flash("Ya has iniciado sesión.", "info")
-        return redirect(url_for("home"))
+        return redirect('/')
     return render_template("login.html")
 
 
