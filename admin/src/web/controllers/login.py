@@ -36,17 +36,6 @@ def login_post():
         return render_template("login.html", error=error)
 
 
-@login_bp.route("/check", methods=["GET"])
-def check_session():
-    """
-    Endpoint para verificar si la cookie de sesión es válida.
-    Devuelve el user_id si la sesión sigue activa.
-    """
-    if session.get("user"):
-        return jsonify({"authenticated": True, "user_id": session.get("user")}), 200
-    return jsonify({"authenticated": False}), 401
-
-
 @login_bp.route("/logout")
 def logout():
     if session.get("user"):
