@@ -6,19 +6,30 @@ from src.core.services.user_services import get_by_email, get_users_filtered
 
 users_bp = Blueprint("users", __name__, url_prefix="/users")
 
-TEMPLATE_FOLDER = '/pages/users/'
+TEMPLATE_FOLDER = "/pages/users/"
+
 
 @users_bp.route("/")
 def index():
     """Listar todos los usuarios"""
-    filter_params = {
-        "email": request.args.get("email"),
-        "is_active": request.args.get("is_active"),
-        "role_id": request.args.get("role_id"),
-        "order_by": request.args.get("order_by"),
-    }
-    users = get_users_filtered(filter_params=filter_params)
-    return render_template(TEMPLATE_FOLDER + "index.html.jinja", users=users, form=FilterUsersForm())
+
+    users_pagination = get_users_filtered(
+        email=request.args.get("email"),
+        is_active=request.args.get("is_active", "all"),
+        role_id=request.args.get("role_id", "all"),
+        order_by=request.args.get("order_by"),
+        page=int(request.args.get("page", "1")),
+    )
+
+    args = request.args.to_dict()
+    args.pop("page", None)
+
+    return render_template(
+        TEMPLATE_FOLDER + "index.html.jinja",
+        pagination=users_pagination,
+        form=FilterUsersForm(request.args),
+        args=args,
+    )
 
 
 @users_bp.route("/<int:user_id>")
