@@ -1,11 +1,17 @@
-{% extends 'layouts/app.html.jinja'%}
 {% from 'components/breadcrumb.html.jinja' import breadcrumb%}
 {% from 'components/forms/input.html.jinja' import input %}
 {% from 'components/forms/select.html.jinja' import select %}
 
+{% extends 'layouts/app.html.jinja'%}
+
 
 {% block content %}
-    {{breadcrumb([{'value':'Usuarios', 'href': url_for('users.index')},{'value':'John Doe', 'href' : url_for('users.show', user_id=1)}, {'value':'Editar Usuario'}])}}
+    {# TODO: mostrar usuario #}
+    {{ breadcrumb([
+        {'value':'Usuarios', 'href': url_for('users.index')},
+        {'value':'John Doe', 'href' : url_for('users.show', user_id=1)},
+        {'value':'Editar Usuario'}
+    ])}}
     <h2 class="m-0">Editar usuario</h2>
 
     <form class="me-auto row gy-3 gx-4 mt-2" style="max-width:60ch" method="POST" action="{{ url_for('users.update', user_id=1)}}">

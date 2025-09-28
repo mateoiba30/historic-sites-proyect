@@ -19,6 +19,6 @@ def run():
         db.session.add(sysadmin)
 
     # Crear otros usuarios
-    UserFactory.create_batch(60)
+    UserFactory.create_batch(40)
 
     db.session.commit()

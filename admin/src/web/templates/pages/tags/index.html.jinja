@@ -1,0 +1,27 @@
+{% from 'components/breadcrumb.html.jinja' import breadcrumb %}
+{% from 'components/paginator.html.jinja' import paginator %}
+{% from 'features/tags/tag_item.html.jinja' import tag_item %}
+{% from 'features/tags/tags_filters.html.jinja' import tags_filters %}
+
+{% extends 'layouts/app.html.jinja' %}
+
+{% block content %}
+    {{ breadcrumb([{'value':'Tags'}]) }}
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <h2 class="m-0">Tags</h2>
+        <a href="{{ url_for('tags.create') }}" class="btn btn-primary">
+            Crear tag
+            <i class="fa-solid fa-plus"></i>
+        </a>
+    </div>
+
+    {{ tags_filters(form) }}
+
+    <div class="mt-2">
+        {% for tag in pagination.items %}
+            {{ tag_item(tag.id, tag.name, tag.sites|length) }}
+        {% endfor %}
+    </div>
+
+    {{ paginator(pagination, 'tags.index', args) }}
+{% endblock %}

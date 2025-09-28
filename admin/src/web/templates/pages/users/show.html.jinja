@@ -1,9 +1,14 @@
-{% extends 'layouts/app.html.jinja'%}
 {% from 'components/breadcrumb.html.jinja' import breadcrumb%}
+
+{% extends 'layouts/app.html.jinja'%}
 
 
 {% block content %}
-    {{breadcrumb([{'value':'Usuarios', 'href': url_for('users.index')},{'value':'John Doe'}])}} {#Tenemos que reemplazar para que reciba el id de usuario#}
+    {# TODO: mostrar usuario #}
+    {{ breadcrumb([
+        {'value':'Usuarios', 'href': url_for('users.index')},
+        {'value':'John Doe'}
+    ]) }}
     <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-4">
         <h2 class="m-0">Ver usuario</h2>
         <div class="d-flex gap-3">

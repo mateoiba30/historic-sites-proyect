@@ -6,7 +6,7 @@ from src.core.models.permissions import Permission
 from src.core.models.permissions_roles import permissions_roles
 from src.core.services.authorization import can
 from typing import Optional, List
-
+from src.core.utils.helpers import convert_users_to_dict
 
 # Configurar logging
 logging.basicConfig(filename="app.log", level=logging.INFO)
@@ -20,27 +20,35 @@ def get_id_by_email(email: str) -> Optional[int]:
     return db.session.query(User).filter_by(email=email).first().id
 
 
+def get_users_filtered(filter_params: dict) -> List[User]:
+    """Obtener usuarios filtrados por parámetros dados"""
+
+    query = db.session.query(User)
+    if filter_params.get("email"):
+        query = query.filter(User.email.ilike(f"%{filter_params['email']}%"))
+    if filter_params.get("is_active") == "true":
+        query = query.filter_by(is_active=True)
+    elif filter_params.get("is_active") == "false":
+        query = query.filter_by(is_active=False)
+    if filter_params.get("role_id") != "all":
+        query = query.filter_by(role_id=filter_params["role_id"])
+    if filter_params.get("order_by") == "created_at:desc":
+        query = query.order_by(User.created_at.desc())
+    elif filter_params.get("order_by") == "created_at:asc":
+        query = query.order_by(User.created_at.asc())
+
+    users = query.paginate(page=filter_params.get("page"), per_page=24)
+    users = convert_users_to_dict(users)
+
+    return users
+
+
 def get_all_users() -> Optional[List[dict]]:
     """Obtener todos los usuarios como diccionarios para Jinja"""
     users = db.session.query(User).limit(24).all()
 
-    if not users:
-        return []
-
-    # Convertir objetos User a diccionarios con solo los campos necesarios
-    users_dict = []
-    for user in users:
-        user_dict = {
-            "id": user.id,
-            "first_name": user.first_name,
-            "last_name": user.last_name,
-            "email": user.email,
-            "is_active": user.is_active,
-            "role_id": user.role_id,
-        }
-        users_dict.append(user_dict)
-
-    return users_dict
+    users = convert_users_to_dict(users)
+    return users
 
 
 def assign_role(user, role_name, current_user):

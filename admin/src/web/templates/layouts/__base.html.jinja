@@ -1,3 +1,5 @@
+{% from 'components/flash_alerts.html.jinja' import flash_alerts %}
+
 <!doctype html>
 <html lang="es" data-bs-theme="dark" class="h-100">
 <head>
@@ -27,6 +29,9 @@
     <title>{% block title %}Mi Aplicación{% endblock %}</title>
 </head>
 <body class="h-100">
+
+    {{ flash_alerts() }}
+
     {% block __base_content %} {% endblock %}
 
     <script {# Scripts de Bootstrap #}
@@ -34,6 +39,8 @@
         integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
         crossorigin="anonymous"
     ></script>
+
+    <script src="{{ url_for('static', filename='main.js') }}"></script>
 
     {% block scripts %}
     {% endblock %}

@@ -13,8 +13,8 @@ class Tag(BaseModel):
     __tablename__ = "tags"
 
     id: Mapped[int] = mapped_column(db.BigInteger, primary_key=True, autoincrement=True)
-    name: Mapped[str] = mapped_column(db.String(128), nullable=False, unique=False)
-    slug: Mapped[str] = mapped_column(db.String(128), nullable=False, unique=True)
+    name: Mapped[str] = mapped_column(db.String(50), nullable=False, unique=False)
+    slug: Mapped[str] = mapped_column(db.String(50), nullable=False, unique=True)
 
     created_at: Mapped[datetime] = mapped_column(
         db.DateTime(timezone=True), default=lambda: datetime.now(UTC), nullable=False

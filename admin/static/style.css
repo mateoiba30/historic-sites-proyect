@@ -1,0 +1,6 @@
+#flash_alerts {
+    position: fixed;
+    top: 4.5rem;
+    right: 1rem;
+    z-index: 9999;
+}

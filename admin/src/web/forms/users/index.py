@@ -1,0 +1,40 @@
+from flask_wtf import FlaskForm
+from wtforms import StringField, SelectField
+from wtforms.validators import Length
+
+class FilterUsersForm(FlaskForm):
+    email = StringField(
+        "Correo",
+        validators=[
+            Length(max=200, message="El correo no puede superar los 200 caracteres")
+        ]
+    )
+
+    is_active = SelectField(
+        "Estado",
+        choices=[
+            ("all", "Todos"),
+            ("true", "Activos"),
+            ("false", "Inactivos"),
+        ],
+        default="all",
+    )
+
+    role_id = SelectField(
+        "Rol",
+        choices=[
+            ("all", "Todos"),
+            ("1", "Administrador"),
+            ("2", "Editor"),
+        ],
+        default="all",
+    )
+
+    order_by = SelectField(
+        "Ordenar por",
+        choices=[
+            ("created_at:desc", "Más Recientes"),
+            ("created_at:asc", "Más Antiguos"),
+        ],
+        default="created_at:desc"
+    )

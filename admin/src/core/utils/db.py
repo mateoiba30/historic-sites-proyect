@@ -22,7 +22,7 @@ class BaseModel(DeclarativeBase):
 db = SQLAlchemy(model_class=BaseModel)
 
 
-def db_init_app(app):
+def db_init(app):
     db.init_app(app)
     with app.app_context():
         from src.core.models import (
