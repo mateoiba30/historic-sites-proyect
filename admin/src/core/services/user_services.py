@@ -20,7 +20,13 @@ def get_id_by_email(email: str) -> Optional[int]:
     return db.session.query(User).filter_by(email=email).first().id
 
 
-def get_users_filtered(email:str = "", is_active:str = "", role_id:str = "all", order_by:str = "", page:int = 1) -> List[User]:
+def get_users_filtered(
+    email: str = "",
+    is_active: str = "",
+    role_id: str = "",
+    order_by: str = "",
+    page: int = 1,
+) -> List[User]:
     """Obtener usuarios filtrados por parámetros dados"""
 
     query = db.session.query(User)
@@ -30,7 +36,7 @@ def get_users_filtered(email:str = "", is_active:str = "", role_id:str = "all", 
         query = query.filter_by(is_active=True)
     elif is_active == "false":
         query = query.filter_by(is_active=False)
-    if role_id != "all":
+    if role_id and role_id != "all":
         query = query.filter_by(role_id=role_id)
     if order_by == "created_at:desc":
         query = query.order_by(User.created_at.desc())
@@ -38,7 +44,6 @@ def get_users_filtered(email:str = "", is_active:str = "", role_id:str = "all", 
         query = query.order_by(User.created_at.asc())
 
     users = query.paginate(page=page, per_page=24)
-
     return users
 
 
