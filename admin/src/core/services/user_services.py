@@ -13,11 +13,11 @@ logging.basicConfig(filename="app.log", level=logging.INFO)
 
 
 def get_by_email(email: str) -> Optional[User]:
-    return User.query.filter_by(email=email).first()
+    return db.session.query(User).filter_by(email=email).first()
 
 
 def get_id_by_email(email: str) -> Optional[int]:
-    return User.query.filter_by(email=email).first().id
+    return db.session.query(User).filter_by(email=email).first().id
 
 
 def assign_role(user, role_name, current_user):
