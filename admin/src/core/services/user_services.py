@@ -20,25 +20,25 @@ def get_id_by_email(email: str) -> Optional[int]:
     return db.session.query(User).filter_by(email=email).first().id
 
 
-def get_users_filtered(filter_params: dict) -> List[User]:
+def get_users_filtered(email:str = "", is_active:str = "", role_id:str = "all", order_by:str = "", page:int = 1) -> List[User]:
     """Obtener usuarios filtrados por parámetros dados"""
 
     query = db.session.query(User)
-    if filter_params.get("email"):
-        query = query.filter(User.email.ilike(f"%{filter_params['email']}%"))
-    if filter_params.get("is_active") == "true":
+    if email:
+        query = query.filter(User.email.ilike(f"%{email}%"))
+    if is_active == "true":
         query = query.filter_by(is_active=True)
-    elif filter_params.get("is_active") == "false":
+    elif is_active == "false":
         query = query.filter_by(is_active=False)
-    if filter_params.get("role_id") != "all":
-        query = query.filter_by(role_id=filter_params["role_id"])
-    if filter_params.get("order_by") == "created_at:desc":
+    if role_id != "all":
+        query = query.filter_by(role_id=role_id)
+    if order_by == "created_at:desc":
         query = query.order_by(User.created_at.desc())
-    elif filter_params.get("order_by") == "created_at:asc":
+    elif order_by == "created_at:asc":
         query = query.order_by(User.created_at.asc())
 
-    users = query.paginate(page=filter_params.get("page"), per_page=24)
-    
+    users = query.paginate(page=page, per_page=24)
+
     return users
 
 
