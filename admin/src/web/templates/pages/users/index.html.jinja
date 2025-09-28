@@ -1,6 +1,8 @@
 {% from 'features/users/users_filters.html.jinja' import users_filters %}
 {% from 'features/users/user_item.html.jinja' import user_item %}
 {% from 'components/breadcrumb.html.jinja' import breadcrumb%}
+{% from 'components/paginator.html.jinja' import paginator %}
+
 
 {% extends 'layouts/app.html.jinja' %}
 
@@ -18,13 +20,13 @@
     {{ users_filters(form) }}
     
     <div class="row g-4 mt-2">
-        {% for user in users %}
+        {% for user in pagination.items %}
             <div class="col-sm-6 col-lg-4">
-                {{ user_item(**user) }}
+                {{ user_item(user.id, user.first_name, user.last_name, user.email, user.is_active, user.role_id) }}
             </div>
         {% endfor %}
     </div>
 
-
+    {{ paginator(pagination, 'users.index', args) }}
 
 {% endblock %}

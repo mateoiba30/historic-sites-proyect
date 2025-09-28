@@ -16,9 +16,20 @@ def index():
         "is_active": request.args.get("is_active"),
         "role_id": request.args.get("role_id"),
         "order_by": request.args.get("order_by"),
+        "page" : int(request.args.get('page', '1')),
+
     }
-    users = get_users_filtered(filter_params=filter_params)
-    return render_template(TEMPLATE_FOLDER + "index.html.jinja", users=users, form=FilterUsersForm())
+
+    args = request.args.to_dict()
+    args.pop("page", None)
+
+    users_pagination = get_users_filtered(filter_params=filter_params)
+    return render_template(
+        TEMPLATE_FOLDER + "index.html.jinja", 
+        pagination=users_pagination, 
+        form=FilterUsersForm(request.args),
+        args=args
+    )
 
 
 @users_bp.route("/<int:user_id>")

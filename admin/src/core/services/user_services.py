@@ -38,8 +38,7 @@ def get_users_filtered(filter_params: dict) -> List[User]:
         query = query.order_by(User.created_at.asc())
 
     users = query.paginate(page=filter_params.get("page"), per_page=24)
-    users = convert_users_to_dict(users)
-
+    
     return users
 
 
