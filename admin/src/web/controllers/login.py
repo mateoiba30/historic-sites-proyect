@@ -1,7 +1,6 @@
-from flask import Blueprint, render_template, request, redirect, url_for, session, flash
+from flask import Blueprint, render_template, request, redirect, url_for, flash
 from src.core.services.login import validate_user
-from src.core.services.user_services import get_id_by_email
-from flask import session, jsonify
+from flask import session
 
 login_bp = Blueprint(
     "login",
@@ -14,6 +13,9 @@ login_bp = Blueprint(
 @login_bp.route("/")
 def login_page():
     # Si ya está autenticado, redirigir al home
+    if session.get("user"):
+        flash("Ya has iniciado sesión.", "info")
+        return redirect(url_for("home"))
     return render_template("login.html")
 
 
@@ -24,23 +26,20 @@ def login_post():
 
     if validate_user(email, password):
         # Si el login es exitoso, redirigir a otra página
-        fetched_user_id = get_id_by_email(email)
-        session["user_id"] = fetched_user_id
-        session["authenticated"] = True
-        session.permanent = True  # 🔑 habilita la expiración configurada
-        return redirect(url_for("home"))  # O la ruta que tengas para home
+        session["user"] = email
+        return redirect('/')
     else:
         # Si falla, mostrar error
         error = "Usuario o contraseña incorrectos"
         return render_template("login.html", error=error)
 
 
-@login_bp.route("/check", methods=["GET"])
-def check_session():
-    """
-    Endpoint para verificar si la cookie de sesión es válida.
-    Devuelve el user_id si la sesión sigue activa.
-    """
-    if session.get("authenticated"):
-        return jsonify({"authenticated": True, "user_id": session.get("user_id")}), 200
-    return jsonify({"authenticated": False}), 401
+@login_bp.route("/logout")
+def logout():
+    if session.get("user"):
+        session.pop("user")
+        session.clear()
+        flash("Has cerrado sesión exitosamente.", "success")
+    else:
+        flash("No hay una sesión activa.", "warning")
+    return redirect(url_for("login.login_page"))
