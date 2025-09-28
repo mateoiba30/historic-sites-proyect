@@ -41,3 +41,14 @@ def check_session():
     if session.get("user"):
         return jsonify({"authenticated": True, "user_id": session.get("user")}), 200
     return jsonify({"authenticated": False}), 401
+
+
+@login_bp.route("/logout")
+def logout():
+    if session["user"]:
+        session.pop("user")
+        session.clear()
+        flash("Has cerrado sesión exitosamente.")
+    else:
+        flash("No hay una sesión activa.")
+    return redirect(url_for("login.login_page"))
