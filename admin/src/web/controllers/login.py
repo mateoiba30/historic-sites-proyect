@@ -19,15 +19,12 @@ def login_page():
 
 @login_bp.route("/", methods=["POST"])
 def login_post():
-    username = request.form.get("email")
+    email = request.form.get("email")
     password = request.form.get("password")
 
-    if validate_user(username, password):
+    if validate_user(email, password):
         # Si el login es exitoso, redirigir a otra página
-        fetched_user_id = get_id_by_email(username)
-        session["user_id"] = fetched_user_id
-        session["authenticated"] = True
-        session.permanent = True  # 🔑 habilita la expiración configurada
+        session["user"] = email
         return redirect(url_for("home"))  # O la ruta que tengas para home
     else:
         # Si falla, mostrar error
@@ -41,6 +38,6 @@ def check_session():
     Endpoint para verificar si la cookie de sesión es válida.
     Devuelve el user_id si la sesión sigue activa.
     """
-    if session.get("authenticated"):
-        return jsonify({"authenticated": True, "user_id": session.get("user_id")}), 200
+    if session.get("user"):
+        return jsonify({"authenticated": True, "user_id": session.get("user")}), 200
     return jsonify({"authenticated": False}), 401
