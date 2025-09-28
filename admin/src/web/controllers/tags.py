@@ -1,6 +1,8 @@
 from flask import Blueprint, render_template, request, flash, redirect, url_for, abort
-from src.core.services.tags_service import get_tags_filtered, create_tag, find_by_id, update_tag
+
+from src.core.services.tags_service import get_tags_filtered, create_tag, find_by_id, update_tag, soft_delete_tag
 from web.forms.tags.create import CreateTagForm
+from web.forms.tags.update import UpdateTagForm
 from web.forms.tags.index import FilterTagsForm
 
 tags_bp = Blueprint('tags', __name__, url_prefix='/tags')
@@ -36,14 +38,14 @@ def create():
 
 
 @tags_bp.route('/edit/<int:tag_id>')
-def edit(tag_id):
+def edit(tag_id: int):
     """Mostrar vista para editar un tag"""
     tag = find_by_id(tag_id)
 
     if not tag:
         return abort(404)
 
-    form = CreateTagForm(name=tag.name)
+    form = UpdateTagForm(obj=tag, current_tag=tag)
     return render_template(TEMPLATE_FOLDER + 'edit.html.jinja', form=form, tag=tag)
 
 
@@ -55,30 +57,49 @@ def store():
     if not form.validate_on_submit():
         return render_template(TEMPLATE_FOLDER + 'create.html.jinja', form=form)
 
-    create_tag(name=form.name.data)
+    ok, msg = create_tag(name=form.name.data)
 
-    flash('Tag creado con éxito', 'success')
+    if not ok:
+        flash(msg, 'danger')
+        return render_template(TEMPLATE_FOLDER + 'create.html.jinja', form=form)
+
+    flash(msg, 'success')
     return redirect(url_for('tags.create'))
 
 
 @tags_bp.route('/update/<int:tag_id>', methods=['POST'])
-def update(tag_id):
+def update(tag_id: int):
     """Editar un tag"""
     tag = find_by_id(tag_id)
-    if not tag:
+    if not tag or not tag.is_active:
         abort(404)
 
-    form = CreateTagForm()
+    form = UpdateTagForm(current_tag=tag)
     if not form.validate_on_submit():
         return render_template(TEMPLATE_FOLDER + 'edit.html.jinja', form=form, tag=tag)
 
-    update_tag(tag_id, form.name.data)
+    ok, msg = update_tag(tag, form.name.data)
 
-    flash("Tag actualizado con éxito", "success")
+    if not ok:
+        flash(msg, 'danger')
+        return render_template(TEMPLATE_FOLDER + 'edit.html.jinja', form=form, tag=tag)
+
+    flash(msg, "success")
     return redirect(url_for("tags.index"))
 
 
 @tags_bp.route('/destroy/<int:tag_id>', methods=['POST'])
-def destroy(tag_id):
+def destroy(tag_id: int):
     """Eliminar un tag"""
-    return f"Eliminar tag con id {tag_id}"
+    tag = find_by_id(tag_id)
+    if not tag or not tag.is_active:
+        abort(404)
+
+    ok, msg = soft_delete_tag(tag)
+
+    if not ok:
+        flash(msg, 'danger')
+        return render_template(TEMPLATE_FOLDER + 'edit.html.jinja', form=CreateTagForm(), tag=tag)
+
+    flash(msg, 'success')
+    return redirect(url_for('tags.index'))
