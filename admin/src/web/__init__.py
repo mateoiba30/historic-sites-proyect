@@ -13,13 +13,9 @@ from src.core.utils.session import session_init_app
 
 load_dotenv()
 
+
 def create_app(env="development", static_folder="../../static"):
     app = Flask(__name__, static_folder=static_folder)
-    # carpeta dentro de instance/ para archivos de sesión
-    session_dir = os.path.join(app.instance_path, "flask_session")
-    os.makedirs(session_dir, exist_ok=True)
-    # Config generales
-    app.config["SESSION_FILE_DIR"] = session_dir
     app.config.from_object(config[env])
     # Inicializar db con la app
     db_init_app(app)
