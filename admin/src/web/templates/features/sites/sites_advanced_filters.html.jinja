@@ -1,0 +1,29 @@
+{% macro sites_advanced_filters(form) -%}
+    <button
+        class="btn btn-sm btn-outline-secondary d-block ms-auto" type="button"
+        data-bs-toggle="collapse"
+        data-bs-target="#collapseFilters"
+        aria-expanded="false"
+        aria-controls="collapseFilters"
+    >
+        Filtros
+        <i class="fa-solid fa-filter"></i>
+    </button>
+
+    <div class="collapse mt-2" id="collapseFilters">
+        <form
+            method="GET"
+            action="{{url_for("sites.index")}}"
+            class="d-flex gap-3 flex-wrap"
+        >
+            <div>Búsqueda avanzada...</div>
+
+            <div class="w-100">
+                <button class="btn btn-secondary d-block ms-auto">
+                    Aplicar filtros
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                </button>
+            </div>
+        </form>
+    </div>
+{%- endmacro %}

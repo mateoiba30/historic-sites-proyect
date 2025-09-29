@@ -25,18 +25,18 @@ class Site(BaseModel):
 
     id: Mapped[int] = mapped_column(db.BigInteger, primary_key=True, autoincrement=True)
     name: Mapped[str] = mapped_column(db.String(128), nullable=False)
-
     short_description: Mapped[str] = mapped_column(db.String(255), nullable=False)
     full_description: Mapped[str] = mapped_column(db.Text, nullable=False)
-    city: Mapped[str] = mapped_column(db.String(128), nullable=False)
-    province: Mapped[str] = mapped_column(db.String(128), nullable=False)
-    latitude: Mapped[float] = mapped_column(db.Numeric(9, 6), nullable=False)
-    longitude: Mapped[float] = mapped_column(db.Numeric(9, 6), nullable=False)
 
-    ConservationStatus: Mapped[ConservationStatus] = mapped_column(
+    # TODO: reemplazar por geo...
+    # city: Mapped[str] = mapped_column(db.String(128), nullable=False)
+    # province: Mapped[str] = mapped_column(db.String(128), nullable=False)
+    # latitude: Mapped[float] = mapped_column(db.Numeric(9, 6), nullable=False)
+    # longitude: Mapped[float] = mapped_column(db.Numeric(9, 6), nullable=False)
+
+    conservation_status: Mapped[ConservationStatus] = mapped_column(
         db.Enum(ConservationStatus, name="conservation_status"), nullable=False
     )
-
     inauguration_date: Mapped[int] = mapped_column(db.BigInteger, nullable=False)
     category_id: Mapped[int] = mapped_column(
         db.BigInteger,
@@ -60,8 +60,6 @@ class Site(BaseModel):
     category: Mapped["SiteCategory"] = relationship(
         "SiteCategory", back_populates="sites"
     )
-
-    # relación hacia Permission a través de la tabla role_permissions
     tags: Mapped[List["Tag"]] = relationship(
         "Tag", secondary=sites_tags, back_populates="sites"
     )

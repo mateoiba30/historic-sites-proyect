@@ -1,20 +1,26 @@
 {% from 'components/page_header.html.jinja' import page_header %}
 {% from 'components/paginator.html.jinja' import paginator %}
+{% from 'features/sites/sites_advanced_filters.html.jinja' import sites_advanced_filters %}
 
 {% extends 'layouts/app.html.jinja' %}
 
 {% block content %}
     {% call page_header('Sitios históricos', [{ 'value':'Sitios históricos' }]) %}
-        <a href="{{ url_for('sites.create') }}" class="btn btn-primary">
-            Crear sitio
-            <i class="fa-solid fa-plus"></i>
-        </a>
+        <div>
+            <a href="{{ url_for('sites.export_to_csv') }}" class="btn btn-outline-secondary me-2">
+                Exportar a CSV
+            </a>
+            <a href="{{ url_for('sites.create') }}" class="btn btn-primary">
+                Crear sitio
+                <i class="fa-solid fa-plus"></i>
+            </a>
+        </div>
     {% endcall %}
 
-    {# TODO: mostrar filtros de búsqueda avanzada #}
+    {{ sites_advanced_filters(form) }}
 
     listado...
 
-    {# { paginator(pagination, 'sites.index', args) }#}
+    {#{ paginator(pagination, 'sites.index', args) }#}
 
 {% endblock %}

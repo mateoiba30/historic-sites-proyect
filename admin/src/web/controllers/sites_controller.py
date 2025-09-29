@@ -39,3 +39,7 @@ def update(site_id: int):
 def destroy(site_id: int):
     """Eliminar un tag"""
     return f"Eliminar sitio histórico con id {site_id}"
+
+@sites_bp.get('/csv')
+def export_to_csv():
+    return f"Exportar a CSV"
