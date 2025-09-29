@@ -1,5 +1,5 @@
 from dotenv import load_dotenv
-from flask import Flask, render_template
+from flask import Flask, redirect, url_for
 
 from src.core.utils.config import config
 
@@ -33,9 +33,8 @@ def create_app(env="development", static_folder="../../static"):
     register_error_handlers(app)
 
 
-    @app.route("/")
+    @app.get("/")
     def home():
-        # TODO: reemplazar por redirect a /sites
-        return render_template("pages/home.html")
+        return redirect(url_for('sites.index'))
 
     return app

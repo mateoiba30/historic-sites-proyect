@@ -1,0 +1,35 @@
+{% from 'components/page_header.html.jinja' import page_header %}
+
+{% extends 'layouts/app.html.jinja' %}
+
+{% block content %}
+    {# TODO: mostrar nombre #}
+    {% call page_header('Ver sitio histórico', [
+        {'value': 'Sitios históricos', 'href': url_for('sites.index')},
+        {'value': 'NOMBRE SITIO'},
+    ]) %}
+        {# TODO: completar con id #}
+        <a href="{{ url_for('site.edit', site_id=1) }}" class="btn btn-primary">
+            Editar sitio
+            <i class="fa-solid fa-pen"></i>
+        </a>
+    {% endcall %}
+
+    <form
+        method="POST"
+        action="{{ url_for('sites.update', site_id=site.id) }}"
+        class="me-auto row gy-3 gx-4 mt-2"
+        style="max-width:60ch"
+    >
+        {#{ form.csrf_token }#}
+
+        {# TODO: mostrar inputs #}
+        inputs...
+
+        <div class="col-12 d-flex justify-content-end">
+            <button type="submit" class="btn btn-primary mt-3 flex-grow-1 flex-sm-grow-0">
+                Editar sitio
+            </button>
+        </div>
+    </form>
+{% endblock %}

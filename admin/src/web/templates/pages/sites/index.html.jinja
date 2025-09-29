@@ -1,0 +1,20 @@
+{% from 'components/page_header.html.jinja' import page_header %}
+{% from 'components/paginator.html.jinja' import paginator %}
+
+{% extends 'layouts/app.html.jinja' %}
+
+{% block content %}
+    {% call page_header('Sitios históricos', [{ 'value':'Sitios históricos' }]) %}
+        <a href="{{ url_for('sites.create') }}" class="btn btn-primary">
+            Crear sitio
+            <i class="fa-solid fa-plus"></i>
+        </a>
+    {% endcall %}
+
+    {# TODO: mostrar filtros de búsqueda avanzada #}
+
+    listado...
+
+    {# { paginator(pagination, 'sites.index', args) }#}
+
+{% endblock %}

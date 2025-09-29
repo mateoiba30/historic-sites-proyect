@@ -5,7 +5,7 @@
 {% block __base_content %}
 
 {{ navbar([
-    { 'href': '/', 'value': 'Sitios históricos' },
+    { 'href': url_for('sites.index'), 'value': 'Sitios históricos' },
     { 'href': '/propuestas', 'value': 'Propuesta' },
     { 'href': '/reseñas', 'value': 'Reseñas' },
     { 'href': url_for('users.index'), 'value': 'Usuarios' },
