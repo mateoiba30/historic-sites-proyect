@@ -1,4 +1,5 @@
 {% macro paginator(pagination, endpoint, args={}) -%}
+{% if pagination.pages > 1 %}
   <div class="d-flex justify-content-center align-items-center mt-5 pb-4 gap-3 flex-wrap-reverse">
     <div class="text-muted small">
       {{ pagination.first }} – {{ pagination.last }} de {{ pagination.total }}
@@ -39,4 +40,5 @@
       </ul>
     </nav>
   </div>
+{% endif %}
 {%- endmacro %}
