@@ -1,11 +1,13 @@
-{% from 'components/breadcrumb.html.jinja' import breadcrumb %}
+{% from 'components/page_header.html.jinja' import page_header %}
 {% from 'components/forms/input.html.jinja' import input %}
 
 {% extends 'layouts/app.html.jinja' %}
 
 {% block content %}
-    {{ breadcrumb([{'value':'Tags', 'href': url_for('tags.index')},{'value':'Crear tag'}]) }}
-    <h2>Crear tag</h2>
+    {{page_header('Crear tag', [
+        {'value': 'Tags', 'href': url_for('tags.index')},
+        {'value': 'Crear tag'}
+    ])}}
 
     <form
         method="POST"
