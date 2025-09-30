@@ -6,8 +6,8 @@
 
 {% block content %}
     {% call page_header('Sitios históricos', [{ 'value':'Sitios históricos' }]) %}
-        <div>
-            <a href="{{ url_for('sites.export_to_csv') }}" class="btn btn-outline-secondary me-2">
+        <div class="d-flex gap-3 flex-wrap">
+            <a href="{{ url_for('sites.export_to_csv') }}" class="btn btn-outline-secondary">
                 Exportar a CSV
             </a>
             <a href="{{ url_for('sites.create') }}" class="btn btn-primary">
