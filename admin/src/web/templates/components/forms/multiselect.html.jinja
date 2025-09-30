@@ -2,6 +2,6 @@
 
 {% macro multiselect(field) -%}
   {{ field.label(class="form-label") }}
-  {{ field(multiple=true, class=(kwargs.get('class', 'form-select'), field.errors and 'is-invalid')|clsx, **kwargs) }}
+  {{ field(class=(kwargs.get('class', 'form-select'), field.errors and 'is-invalid')|clsx, **kwargs) }}
   {{ field_errors(field) }}
 {%- endmacro %}

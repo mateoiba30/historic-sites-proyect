@@ -28,7 +28,9 @@ def edit(site_id: int):
 @sites_bp.post('/store')
 def store():
     """Crear un sitio histórico"""
-    return request.form.to_dict()
+    data = request.form.to_dict()
+    data["tags_ids"] = request.form.getlist("tags_ids")
+    return data
 
 
 @sites_bp.post('/update/<int:site_id>')

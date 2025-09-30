@@ -18,45 +18,24 @@
             action="{{ url_for('sites.store') }}"
             class="mt-2 pb-4"
     >
-        <div class="d-flex flex-column flex-xl-row gap-3">
+        <div class="d-flex flex-column flex-xl-row gap-4">
             <div class="flex-shrink-0 row gy-3" style="max-width:60ch">
                 {{ form.csrf_token }}
-
-                <div>
-                    {{ input(form.name) }}
-                </div>
-
-                <div>
-                    {{ input(form.short_description) }}
-                </div>
-
-                <div>
-                    {{ textarea(form.full_description, rows=10) }}
-                </div>
-
-                <div>
-                    {{ select(form.conservation_status) }}
-                </div>
-
-                <div>
-                    {{ input(form.inauguration_date) }}
-                </div>
-
-                <div>
-                    {{ select(form.category_id) }}
-                </div>
-
-                <div>
-                    {{ boolean(form.is_visible) }}
-                </div>
-
-                <div>
-                    {{ multiselect(form.tags_ids, style="height: 33vh") }}
-                </div>
+                {{ form.lat }}
+                {{ form.lng }}
+                <div>{{ input(form.name) }}</div>
+                <div>{{ input(form.short_description) }}</div>
+                <div>{{ textarea(form.full_description, rows=10) }}</div>
+                <div>{{ select(form.conservation_status) }}</div>
+                <div>{{ input(form.inauguration_date) }}</div>
+                <div>{{ select(form.category_id) }}</div>
+                <div>{{ boolean(form.is_visible) }}</div>
+                <div>{{ multiselect(form.tags_ids, style="height: 33vh") }}</div>
             </div>
 
-            <div class="flex-shink-1">
-                <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit. Consequatur cum cupiditate eius eligendi, facilis, magni nihil placeat quaerat qui similique sint unde! Architecto, aspernatur dolor doloremque fugiat harum minus optio.</p>
+            <div class="flex-grow-1">
+                <p class="form-label">Ubicación</p>
+                <div id="map" class="rounded mb-3"></div>
             </div>
         </div>
         <div class="col-12 d-flex justify-content-end">
@@ -65,4 +44,28 @@
             </button>
         </div>
     </form>
+{% endblock %}
+
+
+{% block styles %}
+    <link
+        rel="stylesheet"
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+        crossorigin=""
+    />
+    <link
+        href="{{ url_for('static', filename='sites_create.css') }}"
+        rel="stylesheet"
+    />
+{% endblock %}
+
+
+{% block scripts %}
+    <script
+        src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+        crossorigin=""
+    ></script>
+    <script src="{{ url_for('static', filename='sites_create.js') }}"></script>
 {% endblock %}

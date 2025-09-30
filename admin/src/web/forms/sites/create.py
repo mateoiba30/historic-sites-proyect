@@ -1,7 +1,6 @@
 from flask_wtf import FlaskForm
-from wtforms import SelectField, StringField, IntegerField, BooleanField, SelectMultipleField
-from wtforms.fields.simple import TextAreaField
-from wtforms.validators import DataRequired, Length, Optional, NumberRange
+from wtforms import SelectField, StringField, IntegerField, BooleanField, SelectMultipleField, TextAreaField, HiddenField
+from wtforms.validators import DataRequired, Length, Optional
 from wtforms import ValidationError
 from datetime import datetime
 from src.core.models.sites import ConservationStatus
@@ -41,6 +40,7 @@ class CreateSiteForm(FlaskForm):
             (ConservationStatus.REGULAR.value, 'Regular'),
             (ConservationStatus.POOR.value, 'Pobre'),
         ],
+        default='',
         validators=[
             DataRequired(message="Debe seleccionar un estado de conservación."),
         ]
@@ -56,6 +56,7 @@ class CreateSiteForm(FlaskForm):
     category_id = SelectField(
         'Categoría',
         choices=[],
+        default='',
         validators=[
             DataRequired(message="Debe seleccionar una categoría."),
         ]
@@ -68,6 +69,10 @@ class CreateSiteForm(FlaskForm):
         choices=[],
         validators=[Optional()]
     )
+
+    lat = HiddenField()
+
+    lng = HiddenField()
 
     def __init__(self, *args, **kwargs):
         super(CreateSiteForm, self).__init__(*args, **kwargs)

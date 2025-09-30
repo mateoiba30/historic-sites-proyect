@@ -1,0 +1,8 @@
+#map {
+    min-height: 200px;
+    height: 60vh;
+}
+
+.leaflet-control-attribution {
+    display: none;
+}
