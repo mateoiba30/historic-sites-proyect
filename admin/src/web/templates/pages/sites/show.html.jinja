@@ -9,6 +9,13 @@
         {'value': site.name},
     ]) %}
         <div class="d-flex gap-3 flex-wrap">
+            <form method="POST" action="{{ url_for('sites.destroy', site_id=site.id) }}" onsubmit="return confirm('¿Está seguro que desea eliminar este sitio histórico? Esta acción no se puede deshacer.');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                <button type="submit" class="btn btn-danger">
+                    Eliminar sitio
+                    <i class="fa-solid fa-trash"></i>
+                </button>
+            </form>
             <a href="{{ url_for('sites.edit', site_id=site.id) }}" class="btn btn-primary">
                 Editar sitio
                 <i class="fa-solid fa-pen"></i>

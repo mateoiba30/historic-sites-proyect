@@ -4,6 +4,7 @@ from src.core.services.sites_service import (
     get_sites_filtered,
     get_site_by_id,
     update_site,
+    delete_site,
 )
 from src.web.forms.sites.create import CreateSiteForm
 
@@ -108,8 +109,13 @@ def update(site_id: int):
 
 @sites_bp.post("/destroy/<int:site_id>")
 def destroy(site_id: int):
-    """Eliminar un tag"""
-    return f"Eliminar sitio histórico con id {site_id}"
+    """Eliminar un sitio histórico"""
+    deleted = delete_site(site_id)
+    if deleted:
+        flash("Sitio histórico eliminado con éxito", "success")
+    else:
+        flash("Error al eliminar el sitio histórico. No se encontró el sitio.", "error")
+    return redirect(url_for("sites.index"))
 
 
 @sites_bp.get("/csv")

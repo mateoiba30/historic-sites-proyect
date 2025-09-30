@@ -94,3 +94,28 @@ def update_site(
     db.session.commit()
 
     return site
+
+
+def delete_site(site_id: int) -> bool:
+    """
+    Eliminar un sitio y sus relaciones en la tabla pivote
+
+    Args:
+        site_id: ID del sitio a eliminar
+
+    Returns:
+        True si se eliminó correctamente, False si no existe
+    """
+    site = get_site_by_id(site_id)
+
+    if not site:
+        return False
+
+    # Limpiar las relaciones con tags en la tabla pivote
+    site.tags = []
+
+    # Eliminar el sitio
+    db.session.delete(site)
+    db.session.commit()
+
+    return True
