@@ -1,35 +1,96 @@
 {% from 'components/page_header.html.jinja' import page_header %}
+{% from 'features/sites/site_item.html.jinja' import conservation_badge, visibility_badge, status_badge %}
 
 {% extends 'layouts/app.html.jinja' %}
 
 {% block content %}
-    {# TODO: mostrar nombre #}
     {% call page_header('Ver sitio histórico', [
         {'value': 'Sitios históricos', 'href': url_for('sites.index')},
-        {'value': 'NOMBRE SITIO'},
+        {'value': site.name},
     ]) %}
-        {# TODO: completar con id #}
-        <a href="{{ url_for('site.edit', site_id=1) }}" class="btn btn-primary">
-            Editar sitio
-            <i class="fa-solid fa-pen"></i>
-        </a>
+        <div class="d-flex gap-3 flex-wrap">
+            <a href="{{ url_for('sites.edit', site_id=site.id) }}" class="btn btn-primary">
+                Editar sitio
+                <i class="fa-solid fa-pen"></i>
+            </a>
+        </div>
     {% endcall %}
 
-    <form
-        method="POST"
-        action="{{ url_for('sites.update', site_id=site.id) }}"
-        class="me-auto row gy-3 gx-4 mt-2"
-        style="max-width:60ch"
-    >
-        {#{ form.csrf_token }#}
+    <div class="card mt-4">
+        <div class="card-body">
+            <h3 class="card-title h4 mb-4">{{ site.name }}</h3>
+            
+            <div class="row g-4">
+                <div class="col-12">
+                    <h5 class="text-muted mb-2">Descripción corta</h5>
+                    <p class="mb-0">{{ site.short_description }}</p>
+                </div>
 
-        {# TODO: mostrar inputs #}
-        inputs...
+                <div class="col-12">
+                    <h5 class="text-muted mb-2">Descripción completa</h5>
+                    <p class="mb-0">{{ site.full_description }}</p>
+                </div>
 
-        <div class="col-12 d-flex justify-content-end">
-            <button type="submit" class="btn btn-primary mt-3 flex-grow-1 flex-sm-grow-0">
-                Editar sitio
-            </button>
+                <div class="col-md-6">
+                    <h5 class="text-muted mb-2">Categoría</h5>
+                    <p class="mb-0">
+                        <i class="fa-solid fa-layer-group text-primary"></i> 
+                        {{ site.category.display_name }}
+                    </p>
+                </div>
+
+                <div class="col-md-6">
+                    <h5 class="text-muted mb-2">Fecha de inauguración</h5>
+                    <p class="mb-0">
+                        <i class="fa-solid fa-calendar text-primary"></i> 
+                        {{ site.inauguration_date }}
+                    </p>
+                </div>
+
+                <div class="col-12">
+                    <h5 class="text-muted mb-2">Estado de conservación</h5>
+                    {{ conservation_badge(site.conservation_status) }}
+                </div>
+
+                <div class="col-12">
+                    <h5 class="text-muted mb-2">Tags</h5>
+                    <div class="d-flex gap-2 flex-wrap">
+                        {% if site.tags %}
+                            {% for tag in site.tags %}
+                                <span class="badge bg-secondary">
+                                    <i class="fa-solid fa-tag"></i> {{ tag.name }}
+                                </span>
+                            {% endfor %}
+                        {% else %}
+                            <p class="text-muted mb-0">Sin tags asignados</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="col-12">
+                    <h5 class="text-muted mb-2">Estados</h5>
+                    <div class="d-flex gap-2 flex-wrap">
+                        {{ visibility_badge(site.is_visible) }}
+                        {{ status_badge(site.is_active) }}
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <h5 class="text-muted mb-2">Fecha de creación</h5>
+                    <p class="mb-0">
+                        <i class="fa-solid fa-clock text-primary"></i> 
+                        {{ site.created_at.strftime('%d/%m/%Y %H:%M') }}
+                    </p>
+                </div>
+
+                <div class="col-md-6">
+                    <h5 class="text-muted mb-2">Última actualización</h5>
+                    <p class="mb-0">
+                        <i class="fa-solid fa-clock text-primary"></i> 
+                        {{ site.updated_at.strftime('%d/%m/%Y %H:%M') }}
+                    </p>
+                </div>
+            </div>
         </div>
-    </form>
+    </div>
 {% endblock %}

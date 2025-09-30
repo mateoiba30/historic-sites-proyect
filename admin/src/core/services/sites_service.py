@@ -54,3 +54,43 @@ def create_site(
 def get_sites_filtered():
     sites = db.session.query(Site).all()
     return sites
+
+
+def get_site_by_id(site_id: int) -> Optional[Site]:
+    """Obtener un sitio por su ID"""
+    return db.session.query(Site).filter_by(id=site_id).first()
+
+
+def update_site(
+    site_id: int,
+    name: str,
+    short_description: str,
+    full_description: str,
+    conservation_status: ConservationStatus,
+    inauguration_date: int,
+    category_id: int,
+    is_visible: bool,
+    tags_ids: List[int],
+):
+    """Actualizar un sitio existente"""
+    site = get_site_by_id(site_id)
+
+    if not site:
+        return None
+
+    # Actualizar los campos del sitio
+    site.name = name
+    site.short_description = short_description
+    site.full_description = full_description
+    site.conservation_status = ConservationStatus(conservation_status)
+    site.inauguration_date = inauguration_date
+    site.category_id = category_id
+    site.is_visible = is_visible
+
+    # Actualizar los tags
+    tags = db.session.query(Tag).filter(Tag.id.in_(tags_ids)).all()
+    site.tags = tags
+
+    db.session.commit()
+
+    return site

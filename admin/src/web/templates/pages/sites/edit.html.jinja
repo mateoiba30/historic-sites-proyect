@@ -1,30 +1,72 @@
+{% from 'components/forms/input.html.jinja' import input %}
+{% from 'components/forms/textarea.html.jinja' import textarea %}
+{% from 'components/forms/select.html.jinja' import select %}
+{% from 'components/forms/boolean.html.jinja' import boolean %}
+{% from 'components/forms/multiselect.html.jinja' import multiselect %}
 {% from 'components/page_header.html.jinja' import page_header %}
 
 {% extends 'layouts/app.html.jinja' %}
 
 {% block content %}
-    {# TODO: completar nombre y id #}
     {{ page_header('Editar sitio histórico', [
         {'value': 'Sitios históricos', 'href': url_for('sites.index')},
-        {'value': 'NOMBRE SITIO', 'href': url_for('sites.show', site_id=1)},
+        {'value': site.name, 'href': url_for('sites.show', site_id=site.id)},
         {'value': 'Editar sitio'}
     ]) }}
 
     <form
         method="POST"
-        action="{{ url_for('sites.update', site_id=1) }}"
-        class="me-auto row gy-3 gx-4 mt-2"
-        style="max-width:60ch"
+        action="{{ url_for('sites.update', site_id=site.id) }}"
+        class="mt-2 pb-4"
     >
-        {#{ form.csrf_token }#}
+        <div class="d-flex flex-column flex-xl-row gap-4">
+            <div class="flex-shrink-0 row gy-3" style="max-width:60ch">
+                {{ form.csrf_token }}
+                {{ form.lat }}
+                {{ form.lng }}
+                <div>{{ input(form.name) }}</div>
+                <div>{{ input(form.short_description) }}</div>
+                <div>{{ textarea(form.full_description, rows=10) }}</div>
+                <div>{{ select(form.conservation_status) }}</div>
+                <div>{{ input(form.inauguration_date) }}</div>
+                <div>{{ select(form.category_id) }}</div>
+                <div>{{ boolean(form.is_visible) }}</div>
+                <div>{{ multiselect(form.tags_ids, style="height: 33vh") }}</div>
+            </div>
 
-        {# TODO: mostrar inputs #}
-        inputs...
-
+            <div class="flex-grow-1">
+                <p class="form-label">Ubicación</p>
+                <div id="map" class="rounded mb-3"></div>
+            </div>
+        </div>
         <div class="col-12 d-flex justify-content-end">
             <button type="submit" class="btn btn-primary mt-3 flex-grow-1 flex-sm-grow-0">
-                Editar sitio
+                Guardar cambios
             </button>
         </div>
     </form>
+{% endblock %}
+
+
+{% block styles %}
+    <link
+        rel="stylesheet"
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+        crossorigin=""
+    />
+    <link
+        href="{{ url_for('static', filename='sites_create.css') }}"
+        rel="stylesheet"
+    />
+{% endblock %}
+
+
+{% block scripts %}
+    <script
+        src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+        crossorigin=""
+    ></script>
+    <script src="{{ url_for('static', filename='sites_create.js') }}"></script>
 {% endblock %}

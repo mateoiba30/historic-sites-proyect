@@ -1,5 +1,10 @@
-from flask import Blueprint, flash, render_template, request
-from src.core.services.sites_service import create_site, get_sites_filtered
+from flask import Blueprint, flash, render_template, request, redirect, url_for
+from src.core.services.sites_service import (
+    create_site,
+    get_sites_filtered,
+    get_site_by_id,
+    update_site,
+)
 from src.web.forms.sites.create import CreateSiteForm
 
 sites_bp = Blueprint("sites", __name__, url_prefix="/sites")
@@ -17,7 +22,11 @@ def index():
 @sites_bp.get("/<int:site_id>")
 def show(site_id: int):
     """Mostrar vista del sitio histórico con id"""
-    return render_template(TEMPLATE_FOLDER + "show.html.jinja")
+    site = get_site_by_id(site_id)
+    if not site:
+        flash("Sitio no encontrado", "error")
+        return render_template(TEMPLATE_FOLDER + "index.html.jinja")
+    return render_template(TEMPLATE_FOLDER + "show.html.jinja", site=site)
 
 
 @sites_bp.get("/create")
@@ -29,7 +38,24 @@ def create():
 @sites_bp.get("/edit/<int:site_id>")
 def edit(site_id: int):
     """Mostrar vista para editar un sitio histórico"""
-    return render_template(TEMPLATE_FOLDER + "edit.html.jinja")
+    site = get_site_by_id(site_id)
+    if not site:
+        flash("Sitio no encontrado", "error")
+        return render_template(TEMPLATE_FOLDER + "index.html.jinja")
+
+    # Pre-cargar el formulario con los datos del sitio
+    form = CreateSiteForm(
+        name=site.name,
+        short_description=site.short_description,
+        full_description=site.full_description,
+        conservation_status=site.conservation_status.value,
+        inauguration_date=site.inauguration_date,
+        category_id=site.category_id,
+        is_visible=site.is_visible,
+        tags_ids=[tag.id for tag in site.tags],
+    )
+
+    return render_template(TEMPLATE_FOLDER + "edit.html.jinja", form=form, site=site)
 
 
 @sites_bp.post("/store")
@@ -60,7 +86,24 @@ def store():
 @sites_bp.post("/update/<int:site_id>")
 def update(site_id: int):
     """Editar un sitio histórico"""
-    return request.form.to_dict()
+    site = update_site(
+        site_id=site_id,
+        name=request.form.get("name"),
+        short_description=request.form.get("short_description"),
+        full_description=request.form.get("full_description"),
+        conservation_status=request.form.get("conservation_status"),
+        inauguration_date=int(request.form.get("inauguration_date")),
+        category_id=int(request.form.get("category_id")),
+        is_visible=bool(request.form.get("is_visible")),
+        tags_ids=list(map(int, request.form.getlist("tags_ids"))),
+    )
+
+    if site:
+        flash("Sitio histórico actualizado con éxito", "success")
+        return redirect(url_for("sites.show", site_id=site_id))
+    else:
+        flash("Error al actualizar el sitio histórico", "error")
+        return redirect(url_for("sites.edit", site_id=site_id))
 
 
 @sites_bp.post("/destroy/<int:site_id>")
