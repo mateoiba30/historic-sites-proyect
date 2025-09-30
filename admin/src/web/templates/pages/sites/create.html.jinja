@@ -1,3 +1,8 @@
+{% from 'components/forms/input.html.jinja' import input %}
+{% from 'components/forms/textarea.html.jinja' import textarea %}
+{% from 'components/forms/select.html.jinja' import select %}
+{% from 'components/forms/boolean.html.jinja' import boolean %}
+{% from 'components/forms/multiselect.html.jinja' import multiselect %}
 {% from 'components/page_header.html.jinja' import page_header %}
 
 {% extends 'layouts/app.html.jinja' %}
@@ -9,16 +14,51 @@
     ]) }}
 
     <form
-        method="POST"
-        action="{{ url_for('sites.store') }}"
-        class="me-auto row gy-3 gx-4 mt-2"
-        style="max-width:60ch"
+            method="POST"
+            action="{{ url_for('sites.store') }}"
+            class="mt-2 pb-4"
     >
-        {#{ form.csrf_token }#}
+        <div class="d-flex flex-column flex-xl-row gap-3">
+            <div class="flex-shrink-0 row gy-3" style="max-width:60ch">
+                {{ form.csrf_token }}
 
-        {# TODO: mostrar inputs #}
-        inputs...
+                <div>
+                    {{ input(form.name) }}
+                </div>
 
+                <div>
+                    {{ input(form.short_description) }}
+                </div>
+
+                <div>
+                    {{ textarea(form.full_description, rows=10) }}
+                </div>
+
+                <div>
+                    {{ select(form.conservation_status) }}
+                </div>
+
+                <div>
+                    {{ input(form.inauguration_date) }}
+                </div>
+
+                <div>
+                    {{ select(form.category_id) }}
+                </div>
+
+                <div>
+                    {{ boolean(form.is_visible) }}
+                </div>
+
+                <div>
+                    {{ multiselect(form.tags_ids, style="height: 33vh") }}
+                </div>
+            </div>
+
+            <div class="flex-shink-1">
+                <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit. Consequatur cum cupiditate eius eligendi, facilis, magni nihil placeat quaerat qui similique sint unde! Architecto, aspernatur dolor doloremque fugiat harum minus optio.</p>
+            </div>
+        </div>
         <div class="col-12 d-flex justify-content-end">
             <button type="submit" class="btn btn-primary mt-3 flex-grow-1 flex-sm-grow-0">
                 Crear sitio

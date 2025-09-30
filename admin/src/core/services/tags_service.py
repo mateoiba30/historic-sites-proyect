@@ -92,3 +92,6 @@ def get_tags_filtered(name: str = "", order_by: str = "name:asc", page: int = 1)
 def find_by_id(tag_id: int):
     """Devuelve un tag por su id (no verifica si está activo o no)"""
     return db.session.query(Tag).filter_by(id=tag_id).first()
+
+def get_tags_name_asc():
+    return db.session.query(Tag).order_by(Tag.name).all()

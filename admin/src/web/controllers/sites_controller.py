@@ -1,5 +1,7 @@
 from flask import Blueprint, render_template, request
 
+from src.web.forms.sites.create import CreateSiteForm
+
 sites_bp = Blueprint('sites', __name__, url_prefix='/sites')
 
 TEMPLATE_FOLDER = '/pages/sites/'
@@ -14,7 +16,7 @@ def index():
 @sites_bp.get('/create')
 def create():
     """Mostrar vista para crear un sitio histórico"""
-    return render_template(TEMPLATE_FOLDER + 'create.html.jinja')
+    return render_template(TEMPLATE_FOLDER + 'create.html.jinja', form=CreateSiteForm())
 
 
 @sites_bp.get('/edit/<int:site_id>')
@@ -39,6 +41,7 @@ def update(site_id: int):
 def destroy(site_id: int):
     """Eliminar un tag"""
     return f"Eliminar sitio histórico con id {site_id}"
+
 
 @sites_bp.get('/csv')
 def export_to_csv():
