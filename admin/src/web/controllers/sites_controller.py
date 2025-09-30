@@ -1,50 +1,67 @@
-from flask import Blueprint, render_template, request
-
+from flask import Blueprint, flash, render_template, request
+from src.core.services.sites_service import create_site
 from src.web.forms.sites.create import CreateSiteForm
 
-sites_bp = Blueprint('sites', __name__, url_prefix='/sites')
+sites_bp = Blueprint("sites", __name__, url_prefix="/sites")
 
-TEMPLATE_FOLDER = '/pages/sites/'
+TEMPLATE_FOLDER = "/pages/sites/"
 
 
-@sites_bp.get('/')
+@sites_bp.get("/")
 def index():
     """Mostrar vista con un listado de sitios históricos"""
-    return render_template(TEMPLATE_FOLDER + 'index.html.jinja')
+    return render_template(TEMPLATE_FOLDER + "index.html.jinja")
 
 
-@sites_bp.get('/create')
+@sites_bp.get("/create")
 def create():
     """Mostrar vista para crear un sitio histórico"""
-    return render_template(TEMPLATE_FOLDER + 'create.html.jinja', form=CreateSiteForm())
+    return render_template(TEMPLATE_FOLDER + "create.html.jinja", form=CreateSiteForm())
 
 
-@sites_bp.get('/edit/<int:site_id>')
+@sites_bp.get("/edit/<int:site_id>")
 def edit(site_id: int):
     """Mostrar vista para editar un sitio histórico"""
-    return render_template(TEMPLATE_FOLDER + 'edit.html.jinja')
+    return render_template(TEMPLATE_FOLDER + "edit.html.jinja")
 
 
-@sites_bp.post('/store')
+@sites_bp.post("/store")
 def store():
     """Crear un sitio histórico"""
+
+    site = create_site(
+        name=request.form.get("name"),
+        short_description=request.form.get("short_description"),
+        full_description=request.form.get("full_description"),
+        conservation_status=request.form.get("conservation_status"),
+        inauguration_date=int(request.form.get("inauguration_date")),
+        category_id=int(request.form.get("category_id")),
+        is_visible=bool(request.form.get("is_visible")),
+        tags_ids=list(map(int, request.form.getlist("tags_ids"))),
+    )
+    if site:
+        flash("Sitio histórico creado con éxito", "success")
+    else:
+        flash("Error al crear el sitio histórico", "error")
     data = request.form.to_dict()
+
     data["tags_ids"] = request.form.getlist("tags_ids")
-    return data
+    flash("Sitio histórico creado con éxito", "success")
+    return render_template(TEMPLATE_FOLDER + "create.html.jinja", form=CreateSiteForm())
 
 
-@sites_bp.post('/update/<int:site_id>')
+@sites_bp.post("/update/<int:site_id>")
 def update(site_id: int):
     """Editar un sitio histórico"""
     return request.form.to_dict()
 
 
-@sites_bp.post('/destroy/<int:site_id>')
+@sites_bp.post("/destroy/<int:site_id>")
 def destroy(site_id: int):
     """Eliminar un tag"""
     return f"Eliminar sitio histórico con id {site_id}"
 
 
-@sites_bp.get('/csv')
+@sites_bp.get("/csv")
 def export_to_csv():
     return f"Exportar a CSV"
