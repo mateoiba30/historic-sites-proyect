@@ -2,6 +2,6 @@
 
 {% macro select(field) -%}
     {{ field.label(class="form-label") }}
-    {{ field(class=(kwargs.get('class', 'form-select'), field.errors and 'is-invalid')|clsx) }}
+    {{ field(class=(kwargs.get('class', 'form-select'), field.errors and 'is-invalid')|clsx, **kwargs) }}
     {{ field_errors(field) }}
 {%- endmacro %}

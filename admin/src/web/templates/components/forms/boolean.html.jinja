@@ -1,0 +1,9 @@
+{% from 'components/forms/field_errors.html.jinja' import field_errors %}
+
+{% macro boolean(field) -%}
+  <div class="form-check">
+    {{ field(class=(kwargs.get('class', 'form-check-input'), field.errors and 'is-invalid')|clsx, **kwargs) }}
+    {{ field.label(class="form-check-label") }}
+    {{ field_errors(field) }}
+  </div>
+{%- endmacro %}

@@ -1,0 +1,7 @@
+{% from 'components/forms/field_errors.html.jinja' import field_errors %}
+
+{% macro multiselect(field) -%}
+  {{ field.label(class="form-label") }}
+  {{ field(multiple=true, class=(kwargs.get('class', 'form-select'), field.errors and 'is-invalid')|clsx, **kwargs) }}
+  {{ field_errors(field) }}
+{%- endmacro %}

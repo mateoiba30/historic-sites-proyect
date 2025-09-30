@@ -1,0 +1,7 @@
+{% from 'components/forms/field_errors.html.jinja' import field_errors %}
+
+{% macro textarea(field) -%}
+  {{ field.label(class="form-label") }}
+  {{ field(class=(kwargs.get('class', 'form-control'), field.errors and 'is-invalid')|clsx, **kwargs) }}
+  {{ field_errors(field) }}
+{%- endmacro %}
