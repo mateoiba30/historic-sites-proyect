@@ -15,7 +15,9 @@
     {% if href==None %}
         <li class="breadcrumb-item active" aria-current="page">{{value}}</li>
     {% else %}
-        <li class="breadcrumb-item"><a href="{{href}}">{{value}}</a></li>
+        <li class="breadcrumb-item">
+            <a class="text-secondary" href="{{href}}">{{value}}</a>
+        </li>
     {% endif%}
 
 {%- endmacro%}
