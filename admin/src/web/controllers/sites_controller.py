@@ -1,5 +1,5 @@
 from flask import Blueprint, flash, render_template, request
-from src.core.services.sites_service import create_site
+from src.core.services.sites_service import create_site, get_sites_filtered
 from src.web.forms.sites.create import CreateSiteForm
 
 sites_bp = Blueprint("sites", __name__, url_prefix="/sites")
@@ -10,7 +10,14 @@ TEMPLATE_FOLDER = "/pages/sites/"
 @sites_bp.get("/")
 def index():
     """Mostrar vista con un listado de sitios históricos"""
-    return render_template(TEMPLATE_FOLDER + "index.html.jinja")
+    sites = get_sites_filtered()
+    return render_template(TEMPLATE_FOLDER + "index.html.jinja", sites=sites)
+
+
+@sites_bp.get("/<int:site_id>")
+def show(site_id: int):
+    """Mostrar vista del sitio histórico con id"""
+    return render_template(TEMPLATE_FOLDER + "show.html.jinja")
 
 
 @sites_bp.get("/create")

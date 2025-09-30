@@ -1,0 +1,59 @@
+{% macro site_item(id, name, short_description, conservation_status, category_name, is_visible, is_active) -%}
+    <a
+        href="{{ url_for('sites.show', site_id=id) }}"
+        class="bg-body-tertiary p-3 rounded shadow d-block text-decoration-none text-reset h-100"
+    >
+        <h3 class="h4 mb-1 text-truncate">{{ name }}</h3>
+        <p class="text-secondary mb-2 text-truncate">{{ short_description }}</p>
+        <p class="text-muted small mb-2">
+            <i class="fa-solid fa-layer-group"></i> {{ category_name }}
+        </p>
+        <div class="d-flex gap-2 flex-wrap">
+            {{ conservation_badge(conservation_status) }}
+            {{ visibility_badge(is_visible) }}
+            {{ status_badge(is_active) }}
+        </div>
+    </a>
+{%- endmacro %}
+
+
+{% macro conservation_badge(conservation_status) -%}
+    {% if conservation_status == 'Good' or conservation_status.value == 'Good' %}
+        <span class="badge bg-success-subtle text-success-emphasis">
+            <i class="fa-solid fa-circle-check"></i> Bueno
+        </span>
+    {% elif conservation_status == 'Regular' or conservation_status.value == 'Regular' %}
+        <span class="badge bg-warning-subtle text-warning-emphasis">
+            <i class="fa-solid fa-circle-exclamation"></i> Regular
+        </span>
+    {% elif conservation_status == 'Poor' or conservation_status.value == 'Poor' %}
+        <span class="badge bg-danger-subtle text-danger-emphasis">
+            <i class="fa-solid fa-circle-xmark"></i> Malo
+        </span>
+    {% endif %}
+{%- endmacro %}
+
+{% macro visibility_badge(is_visible) -%}
+    {% if is_visible %}
+        <span class="badge bg-info-subtle text-info-emphasis">
+            <i class="fa-solid fa-eye"></i> Visible
+        </span>
+    {% else %}
+        <span class="badge bg-secondary-subtle text-secondary-emphasis">
+            <i class="fa-solid fa-eye-slash"></i> Oculto
+        </span>
+    {% endif %}
+{%- endmacro %}
+
+{% macro status_badge(is_active) -%}
+    {% if is_active %}
+        <span class="badge bg-success-subtle text-success-emphasis">
+            <i class="fa-solid fa-check"></i> Activo
+        </span>
+    {% else %}
+        <span class="badge bg-danger-subtle text-danger-emphasis">
+            <i class="fa-solid fa-xmark"></i> Inactivo
+        </span>
+    {% endif %}
+{%- endmacro %}
+

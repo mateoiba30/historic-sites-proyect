@@ -49,3 +49,8 @@ def create_site(
     db.session.commit()
 
     return site
+
+
+def get_sites_filtered():
+    sites = db.session.query(Site).all()
+    return sites
