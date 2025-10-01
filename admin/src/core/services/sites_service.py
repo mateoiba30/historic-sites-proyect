@@ -51,19 +51,8 @@ def create_site(
     return site
 
 
-def get_sites_filtered(
-    name: str = "",
-    category_id: str = "",
-    conservation_status: str = "",
-    is_visible: str = "",
-    is_active: str = "",
-    order_by: str = "",
-    page: int = 1,
-):
-    """Obtener sitios filtrados con paginación"""
-    query = db.session.query(Site)
-    # Paginación
-    sites = query.paginate(page=page, per_page=int(getenv("PAGINATION_SIZE")))
+def get_sites_filtered():
+    sites = db.session.query(Site).limit(24)
     return sites
 
 
