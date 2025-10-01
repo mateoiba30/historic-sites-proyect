@@ -20,9 +20,9 @@
 
     {{ sites_advanced_filters(form) }}
 
-    {% if sites %}
+    {% if pagination.items %}
         <div class="row g-4 mt-2">
-            {% for site in sites %}
+            {% for site in pagination.items %}
                 <div class="col-sm-6 col-lg-4">
                     {{ site_item(
                         site.id, 
@@ -42,6 +42,6 @@
         </div>
     {% endif %}
 
-    {#{ paginator(pagination, 'sites.index', args) }#}
+    {{ paginator(pagination, 'sites.index', args) }}
 
 {% endblock %}

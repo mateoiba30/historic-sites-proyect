@@ -16,8 +16,18 @@ TEMPLATE_FOLDER = "/pages/sites/"
 @sites_bp.get("/")
 def index():
     """Mostrar vista con un listado de sitios históricos"""
-    sites = get_sites_filtered()
-    return render_template(TEMPLATE_FOLDER + "index.html.jinja", sites=sites)
+    sites_pagination = get_sites_filtered(
+        page=int(request.args.get("page", "1")),
+    )
+
+    args = request.args.to_dict()
+    args.pop("page", None)
+
+    return render_template(
+        TEMPLATE_FOLDER + "index.html.jinja",
+        pagination=sites_pagination,
+        args=args,
+    )
 
 
 @sites_bp.get("/<int:site_id>")
