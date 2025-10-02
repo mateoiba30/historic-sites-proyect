@@ -17,7 +17,7 @@ if TYPE_CHECKING:
 class ConservationStatus(enum.Enum):
     GOOD = "Good"
     REGULAR = "Regular"
-    POOR = "Poor"
+    BAD = "Malo"
 
 
 class Site(BaseModel):
@@ -35,7 +35,9 @@ class Site(BaseModel):
     # longitude: Mapped[float] = mapped_column(db.Numeric(9, 6), nullable=False)
 
     conservation_status: Mapped[ConservationStatus] = mapped_column(
-        db.Enum(ConservationStatus, name="conservation_status"), nullable=False
+        "ConservationStatus",
+        db.Enum(ConservationStatus, name="conservation_status"), 
+        nullable=False
     )
     inauguration_date: Mapped[int] = mapped_column(db.BigInteger, nullable=False)
     category_id: Mapped[int] = mapped_column(

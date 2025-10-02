@@ -7,6 +7,7 @@ from src.core.services.sites_service import (
     delete_site,
 )
 from src.web.forms.sites.create import CreateSiteForm
+from src.web.forms.sites.index import FilterSitesForm
 
 sites_bp = Blueprint("sites", __name__, url_prefix="/sites")
 
@@ -17,7 +18,8 @@ TEMPLATE_FOLDER = "/pages/sites/"
 def index():
     """Mostrar vista con un listado de sitios históricos"""
     sites = get_sites_filtered()
-    return render_template(TEMPLATE_FOLDER + "index.html.jinja", sites=sites)
+    form = FilterSitesForm(request.args)
+    return render_template(TEMPLATE_FOLDER + "index.html.jinja", sites=sites, form=form)
 
 
 @sites_bp.get("/<int:site_id>")
