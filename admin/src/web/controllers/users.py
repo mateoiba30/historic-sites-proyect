@@ -1,5 +1,5 @@
 from flask import Blueprint, render_template, request, flash, redirect, url_for
-from src.core.services.user_services import create_user, get_all_users
+from src.core.services.user_services import create_user, get_all_users, get_user_by_id, update_user
 from src.web.forms.users.create import CreateUserForm
 from src.web.forms.users.index import FilterUsersForm
 from src.core.services.user_services import get_by_email, get_users_filtered
@@ -35,7 +35,16 @@ def index():
 @users_bp.route("/<int:user_id>")
 def show(user_id):
     """Mostrar vista del usuario con id"""
-    return render_template(TEMPLATE_FOLDER + "show.html.jinja")
+    user = get_user_by_id(user_id)
+    
+    if not user:
+        flash("Usuario no encontrado", "danger")
+        return redirect(url_for("users.index"))
+    
+    return render_template(
+        TEMPLATE_FOLDER + "show.html.jinja",
+        user=user
+    )
 
 
 @users_bp.route("/create")
@@ -48,7 +57,25 @@ def create():
 @users_bp.route("/edit/<int:user_id>")
 def edit(user_id):
     """Mostrar vista para editar usuario con id"""
-    return render_template(TEMPLATE_FOLDER + "edit.html.jinja")
+    user = get_user_by_id(user_id)
+    
+    if not user:
+        flash("Usuario no encontrado", "danger")
+        return redirect(url_for("users.index"))
+    
+    # Crear formulario con datos del usuario
+    form = CreateUserForm(
+        email=user.email,
+        first_name=user.first_name,
+        last_name=user.last_name,
+        role=user.role.name if user.role else ""
+    )
+    
+    return render_template(
+        TEMPLATE_FOLDER + "edit.html.jinja",
+        user=user,
+        form=form
+    )
 
 
 @users_bp.route("/store", methods=["POST"])
@@ -76,9 +103,51 @@ def store():
     return redirect(url_for("users.create"))
 
 
-@users_bp.route("/update/<int:user_id>", methods=["PATCH", "PUT"])
+@users_bp.route("/update/<int:user_id>", methods=["POST"])
 def update(user_id):
-    return f"Actualizar usuario con id {user_id}"
+    """Actualizar un usuario existente"""
+    form = CreateUserForm()
+    
+    if not form.validate_on_submit():
+        user = get_user_by_id(user_id)
+        if not user:
+            flash("Usuario no encontrado", "danger")
+            return redirect(url_for("users.index"))
+        
+        return render_template(
+            TEMPLATE_FOLDER + "edit.html.jinja",
+            user=user,
+            form=form
+        )
+    
+    # Verificar que el email no esté en uso por otro usuario
+    existing_user = get_by_email(form.email.data)
+    if existing_user and existing_user.id != user_id:
+        flash("Este email ya existe", "danger")
+        return redirect(url_for("users.edit", user_id=user_id))
+    
+    # Preparar datos para actualización
+    data = {
+        "email": form.email.data,
+        "first_name": form.first_name.data,
+        "last_name": form.last_name.data,
+        "role_id": form.role.role_obj.id,
+        "is_active": True  # Por defecto activo, se puede cambiar después
+    }
+    
+    # Solo incluir contraseña si se proporciona
+    if form.password.data:
+        data["password"] = form.password.data
+    
+    # Actualizar usuario
+    result = update_user(user_id, data)
+    
+    if result["success"]:
+        flash(result["message"], "success")
+        return redirect(url_for("users.show", user_id=user_id))
+    else:
+        flash(result["message"], "danger")
+        return redirect(url_for("users.edit", user_id=user_id))
 
 
 @users_bp.route("/<int:user_id>", methods=["DELETE"])

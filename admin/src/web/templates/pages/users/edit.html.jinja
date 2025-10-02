@@ -1,86 +1,59 @@
 {% from 'components/breadcrumb.html.jinja' import breadcrumb%}
 {% from 'components/forms/input.html.jinja' import input %}
 {% from 'components/forms/select.html.jinja' import select %}
+{% from 'components/forms/csrf.input.jinja' import csrf %}
 
 {% extends 'layouts/app.html.jinja'%}
 
 
 {% block content %}
-    {# TODO: mostrar usuario #}
     {{ breadcrumb([
         {'value':'Usuarios', 'href': url_for('users.index')},
-        {'value':'John Doe', 'href' : url_for('users.show', user_id=1)},
+        {'value': user.first_name + ' ' + user.last_name, 'href' : url_for('users.show', user_id=user.id)},
         {'value':'Editar Usuario'}
     ])}}
-    <h2 class="m-0">Editar usuario</h2>
+    
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-4">
+        <h2 class="m-0">Editar usuario</h2>
+        <div class="d-flex gap-3">
+            <a href="{{ url_for('users.show', user_id=user.id) }}" class="btn btn-outline-secondary">
+                Ver usuario
+                <i class="fa-solid fa-eye"></i>
+            </a>
+        </div>
+    </div>
 
-    <form class="me-auto row gy-3 gx-4 mt-2" style="max-width:60ch" method="POST" action="{{ url_for('users.update', user_id=1)}}">
-        <div class="col-12" >
-            {{ input(
-                "email",
-                "Correo",
-                type="text",
-                required=true,
-                autocomplete="email",
-                placeholder="Ingresa tu correo"
-            ) }}
+    <form class="me-auto row gy-3 gx-4 mt-2" style="max-width:60ch" method="POST" action="{{ url_for('users.update', user_id=user.id)}}">
+        {{ form.csrf_token }}
+
+        <div class="col-12">
+            {{ input(form.email) }}
         </div>
 
-        <div class="col-sm-6" >
-            {{ input(
-                "name",
-                "Nombre",
-                type="text",
-                required=true,
-                autocomplete="name",
-                placeholder="Ingresa tu nombre"
-            ) }}
+        <div class="col-sm-6">
+            {{ input(form.first_name) }}
         </div>
 
-        <div class="col-sm-6" >
-            {{ input(
-                "last-name",
-                "Apellido",
-                type="text",
-                required=true,
-                autocomplete="last-name",
-                placeholder="Ingresa tu apellido"
-            ) }}
+        <div class="col-sm-6">
+            {{ input(form.last_name) }}
         </div>
 
-        <div class="col-sm-6" >
-            {{ input(
-                "password",
-                "Contraseña",
-                type="password",
-                required=true,
-                autocomplete="new-password",
-                placeholder="Ingresa tu contraseña"
-            ) }}
+        <div class="col-sm-6">
+            {{ input(form.password) }}
         </div>
 
-        <div class="col-sm-6" >
-            {{ input(
-                "password-confirmation",
-                "Confirmar contraseña",
-                type="password",
-                required=true,
-                autocomplete="new-password",
-                placeholder="Confirme su contraseña"
-            ) }}
+        <div class="col-sm-6">
+            {{ input(form.confirm_password) }}
         </div>
 
-        <div class="col" >
-            {{ select("role", "Rol", [
-                { "value": "", "displayValue": "-- seleccione una opcion --", 'disabled':'false', 'selected':'true'},
-                { "value": "admin", "displayValue": "Administrador"},
-                { "value": "editor", "displayValue": "Editor"}
-            ]) }}
+        <div class="col-12">
+            {{ select(form.role) }}
         </div>
 
-        <div class="col-12 d-flex justify-content-end">
-            <button type="submit" class="btn btn-primary mt-3 flex-grow-1 flex-sm-grow-0">
-                Editar Usuario
+        <div class="col-12 d-flex justify-content-end gap-3">
+            <input type="reset" class="btn btn-outline-secondary" value="Restablecer">
+            <button type="submit" class="btn btn-primary">
+                Actualizar Usuario
             </button>
         </div>
     </form>

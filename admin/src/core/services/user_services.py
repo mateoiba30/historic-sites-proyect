@@ -16,6 +16,11 @@ def get_by_email(email: str) -> Optional[User]:
     return db.session.query(User).filter_by(email=email).first()
 
 
+def get_user_by_id(user_id: int) -> Optional[User]:
+    """Obtener un usuario por su ID"""
+    return db.session.query(User).filter_by(id=user_id).first()
+
+
 def get_id_by_email(email: str) -> Optional[int]:
     return db.session.query(User).filter_by(email=email).first().id
 
@@ -203,6 +208,44 @@ def create_user(data):
     return {
         "success": True,
         "message": f"Usuario '{user.first_name} {user.last_name}' creado correctamente",
+    }
+
+
+def update_user(user_id, data):
+    """Actualizar un usuario existente"""
+    user = get_user_by_id(user_id)
+    if not user:
+        return {
+            "success": False,
+            "message": f"Usuario con id {user_id} no encontrado",
+        }
+
+    # Verificar unicidad del email solo si cambió
+    if data.get("email") != user.email:
+        if db.session.query(User).filter_by(email=data["email"]).first():
+            return {
+                "success": False,
+                "message": f"El email '{data.get('email')}' ya está registrado",
+            }
+
+    # Actualizar campos
+    user.email = data.get("email", user.email)
+    user.first_name = data.get("first_name", user.first_name)
+    user.last_name = data.get("last_name", user.last_name)
+    user.is_active = data.get("is_active", user.is_active)
+    
+    # Actualizar rol si se proporciona
+    if data.get("role_id"):
+        user.role_id = data["role_id"]
+    
+    # Actualizar contraseña solo si se proporciona
+    if data.get("password"):
+        user.password = data["password"]  # El modelo User ya maneja el hash automáticamente
+    
+    db.session.commit()
+    return {
+        "success": True,
+        "message": f"Usuario '{user.first_name} {user.last_name}' actualizado correctamente",
     }
 
 
