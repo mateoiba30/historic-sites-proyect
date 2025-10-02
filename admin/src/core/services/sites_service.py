@@ -6,6 +6,7 @@ from typing import Optional, Dict, Any
 from src.core.models.sites import ConservationStatus
 from typing import List
 from src.core.models.tags import Tag
+from geoalchemy2 import WKTElement
 
 
 def create_site(
@@ -17,6 +18,8 @@ def create_site(
     category_id: int,
     is_visible: bool,
     tags_ids: List[int],
+    lat: Optional[float] = None,
+    lon: Optional[float] = None,
 ):
     print(
         name,
@@ -29,6 +32,9 @@ def create_site(
         tags_ids,
     )
 
+    # Generate the location point
+    point = WKTElement(f"POINT({lon} {lat})", srid=4326)
+
     # Create the site object
     site = Site(
         name=name,
@@ -38,6 +44,7 @@ def create_site(
         inauguration_date=inauguration_date,
         category_id=category_id,
         is_visible=is_visible,
+        location=point,
     )
 
     # Add the tags related to the site in the pivot table

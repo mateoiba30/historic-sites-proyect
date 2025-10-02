@@ -1,12 +1,14 @@
 from typing import List
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from src.core.utils.db import db
-
 from src.core.utils.db import BaseModel
 import enum
 from typing import TYPE_CHECKING
 from datetime import datetime, UTC
 from src.core.models.sites_tags import sites_tags
+from geoalchemy2 import Geometry
+from geoalchemy2.shape import to_shape
+
 
 if TYPE_CHECKING:
     from .site_events import SiteEvent
@@ -33,6 +35,10 @@ class Site(BaseModel):
     # province: Mapped[str] = mapped_column(db.String(128), nullable=False)
     # latitude: Mapped[float] = mapped_column(db.Numeric(9, 6), nullable=False)
     # longitude: Mapped[float] = mapped_column(db.Numeric(9, 6), nullable=False)
+
+    location: Mapped[str] = mapped_column(
+        Geometry(geometry_type="POINT", srid=4326), nullable=True
+    )
 
     conservation_status: Mapped[ConservationStatus] = mapped_column(
         db.Enum(ConservationStatus, name="conservation_status"), nullable=False
@@ -63,3 +69,19 @@ class Site(BaseModel):
     tags: Mapped[List["Tag"]] = relationship(
         "Tag", secondary=sites_tags, back_populates="sites"
     )
+
+    @property
+    def lat(self) -> float:
+        """Retorna la latitud del sitio histórico si existe, sino None"""
+        if self.location:
+            punto = to_shape(self.location)
+            return punto.y
+        return None
+
+    @property
+    def lon(self) -> float:
+        """Retorna la longitud del sitio histórico si existe, sino None"""
+        if self.location:
+            punto = to_shape(self.location)
+            return punto.x
+        return None
