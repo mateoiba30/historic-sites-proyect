@@ -24,105 +24,106 @@
         </div>
     {% endcall %}
 
-    <div class="card mt-4">
-        <div class="card-body">
-            <h3 class="card-title h4 mb-4">{{ site.name }}</h3>
-            
-            <div class="row g-4">
-                <div class="col-12">
-                    <h5 class="text-muted mb-2">Descripción corta</h5>
-                    <p class="mb-0">{{ site.short_description }}</p>
-                </div>
+    <div class="pb-4">
+        <div class="card mt-4">
+            <div class="card-body">
+                <h3 class="card-title h4 mb-4">{{ site.name }}</h3>
 
-                <div class="col-12">
-                    <h5 class="text-muted mb-2">Descripción completa</h5>
-                    <p class="mb-0">{{ site.full_description }}</p>
-                </div>
+                <div class="row g-4">
+                    <div class="col-12">
+                        <h5 class="text-muted mb-2">Descripción corta</h5>
+                        <p class="mb-0">{{ site.short_description }}</p>
+                    </div>
 
-                <div class="col-md-6">
-                    <h5 class="text-muted mb-2">Categoría</h5>
-                    <p class="mb-0">
-                        <i class="fa-solid fa-layer-group text-primary"></i> 
-                        {{ site.category.name }}
-                    </p>
-                </div>
+                    <div class="col-12">
+                        <h5 class="text-muted mb-2">Descripción completa</h5>
+                        <p class="mb-0">{{ site.full_description }}</p>
+                    </div>
 
-                <div class="col-md-6">
-                    <h5 class="text-muted mb-2">Fecha de inauguración</h5>
-                    <p class="mb-0">
-                        <i class="fa-solid fa-calendar text-primary"></i> 
-                        {{ site.inauguration_date }}
-                    </p>
-                </div>
+                    <div class="col-md-6">
+                        <h5 class="text-muted mb-2">Categoría</h5>
+                        <p class="mb-0">
+                            <i class="fa-solid fa-layer-group text-primary"></i>
+                            {{ site.category.name }}
+                        </p>
+                    </div>
 
-                <div class="col-12">
-                    <h5 class="text-muted mb-2">Estado de conservación</h5>
-                    {{ conservation_badge(site.conservation_status) }}
-                </div>
+                    <div class="col-md-6">
+                        <h5 class="text-muted mb-2">Fecha de inauguración</h5>
+                        <p class="mb-0">
+                            <i class="fa-solid fa-calendar text-primary"></i>
+                            {{ site.inauguration_date }}
+                        </p>
+                    </div>
 
-                <div class="col-12">
-                    <h5 class="text-muted mb-2">Tags</h5>
-                    <div class="d-flex gap-2 flex-wrap">
-                        {% if site.tags %}
-                            {% for tag in site.tags %}
-                                <span class="badge bg-secondary">
-                                    <i class="fa-solid fa-tag"></i> {{ tag.name }}
-                                </span>
-                            {% endfor %}
-                        {% else %}
-                            <p class="text-muted mb-0">Sin tags asignados</p>
-                        {% endif %}
+                    <div class="col-12">
+                        <h5 class="text-muted mb-2">Estado de conservación</h5>
+                        {{ conservation_badge(site.conservation_status) }}
+                    </div>
+
+                    <div class="col-12">
+                        <h5 class="text-muted mb-2">Tags</h5>
+                        <div class="d-flex gap-2 flex-wrap">
+                            {% if site.tags %}
+                                {% for tag in site.tags %}
+                                    <span class="badge bg-secondary">
+                                        <i class="fa-solid fa-tag"></i> {{ tag.name }}
+                                    </span>
+                                {% endfor %}
+                            {% else %}
+                                <p class="text-muted mb-0">Sin tags asignados</p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="col-12">
+                        <h5 class="text-muted mb-2">Estados</h5>
+                        <div class="d-flex gap-2 flex-wrap">
+                            {{ visibility_badge(site.is_visible) }}
+                            {{ status_badge(site.is_active) }}
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <h5 class="text-muted mb-2">Fecha de creación</h5>
+                        <p class="mb-0">
+                            <i class="fa-solid fa-clock text-primary"></i>
+                            {{ site.created_at.strftime('%d/%m/%Y %H:%M') }}
+                        </p>
+                    </div>
+
+                    <div class="col-md-6">
+                        <h5 class="text-muted mb-2">Última actualización</h5>
+                        <p class="mb-0">
+                            <i class="fa-solid fa-clock text-primary"></i>
+                            {{ site.updated_at.strftime('%d/%m/%Y %H:%M') }}
+                        </p>
+                    </div>
+
+                    <div class="col-12">
+                        <h5 class="text-muted mb-2">Ubicación</h5>
+                        <div id="map" class="rounded"></div>
                     </div>
                 </div>
-
-                <div class="col-12">
-                    <h5 class="text-muted mb-2">Estados</h5>
-                    <div class="d-flex gap-2 flex-wrap">
-                        {{ visibility_badge(site.is_visible) }}
-                        {{ status_badge(site.is_active) }}
-                    </div>
-                </div>
-
-                <div class="col-md-6">
-                    <h5 class="text-muted mb-2">Fecha de creación</h5>
-                    <p class="mb-0">
-                        <i class="fa-solid fa-clock text-primary"></i> 
-                        {{ site.created_at.strftime('%d/%m/%Y %H:%M') }}
-                    </p>
-                </div>
-
-                <div class="col-md-6">
-                    <h5 class="text-muted mb-2">Última actualización</h5>
-                    <p class="mb-0">
-                        <i class="fa-solid fa-clock text-primary"></i> 
-                        {{ site.updated_at.strftime('%d/%m/%Y %H:%M') }}
-                    </p>
-                </div>
-
-                {% if site.lat and site.lon %}
-                <div class="col-12">
-                    <h5 class="text-muted mb-2">Ubicación</h5>
-                    <div id="map" class="rounded mb-3" style="height: 300px;"></div>
-                </div>
-                {% endif %}
             </div>
         </div>
     </div>
 {% endblock %}
 
 {% block styles %}
-    {% if site.lat and site.lon %}
     <link
         rel="stylesheet"
         href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
         integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
         crossorigin=""
     />
-    {% endif %}
+    <link
+        href="{{ url_for('static', filename='sites_create.css') }}"
+        rel="stylesheet"
+    />
 {% endblock %}
 
 {% block scripts %}
-    {% if site.lat and site.lon %}
     <script
         src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
         integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
@@ -130,7 +131,7 @@
     ></script>
     <script>
         // Mapa para mostrar la ubicación del sitio
-        const map = L.map('map').setView([{{ site.lat }}, {{ site.lon }}], 13);
+        const map = L.map('map').setView([{{ site.lat }}, {{ site.lng }}], 13);
         
         L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
             maxZoom: 19,
@@ -138,9 +139,7 @@
         }).addTo(map);
         
         // Marcador en la ubicación del sitio
-        L.marker([{{ site.lat }}, {{ site.lon }}]).addTo(map)
-            .bindPopup('{{ site.name }}')
-            .openPopup();
+        L.marker([{{ site.lat|float }}, {{ site.lng|float }}]).addTo(map)
     </script>
-    {% endif %}
 {% endblock %}
+
