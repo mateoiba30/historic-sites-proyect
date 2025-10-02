@@ -1,5 +1,5 @@
 {% macro field_errors(field) -%}
     {% for error in field.errors %}
-        <small class="invalid-feedback">{{ error }}</small>
+        <small class="invalid-feedback" style="display: block">{{ error }}</small>
     {% endfor %}
 {%- endmacro %}

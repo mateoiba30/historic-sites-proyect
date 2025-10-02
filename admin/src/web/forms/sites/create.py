@@ -47,7 +47,7 @@ class CreateSiteForm(FlaskForm):
         default='',
         coerce=converter_builder(ConservationStatus),
         validators=[
-            DataRequired(message="Debe seleccionar un estado de conservación."),
+            DataRequired(message="El estado de conservación es obligatorio."),
         ]
     )
 
@@ -64,7 +64,7 @@ class CreateSiteForm(FlaskForm):
         default='',
         coerce=converter_builder(int),
         validators=[
-            DataRequired(message="Debe seleccionar una categoría."),
+            DataRequired(message="La categoría es obligatoria."),
         ]
     )
 
@@ -77,9 +77,9 @@ class CreateSiteForm(FlaskForm):
         validators=[Optional()]
     )
 
-    lat = HiddenField(filters=[converter_builder(float)])
+    lat = HiddenField(filters=[converter_builder(float)], validators=[DataRequired(message="La ubicación es obligatoria")])
 
-    lng = HiddenField(filters=[converter_builder(float)])
+    lng = HiddenField(filters=[converter_builder(float)], validators=[DataRequired(message="La ubicación es obligatoria")])
 
 
     def __init__(self, *args, **kwargs):

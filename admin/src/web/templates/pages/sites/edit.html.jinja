@@ -37,6 +37,11 @@
             <div class="flex-grow-1">
                 <p class="form-label">Ubicación</p>
                 <div id="map" class="rounded mb-3"></div>
+                {% if form.lat.errors %}
+                    {{ field_errors(form.lat) }}
+                {% elif form.lng.errors %}
+                    {{ field_errors(form.lng) }}
+                {% endif %}
             </div>
         </div>
         <div class="col-12 d-flex justify-content-end">

@@ -1,3 +1,4 @@
+{% from 'components/forms/field_errors.html.jinja' import field_errors %}
 {% from 'components/forms/input.html.jinja' import input %}
 {% from 'components/forms/textarea.html.jinja' import textarea %}
 {% from 'components/forms/select.html.jinja' import select %}
@@ -36,6 +37,11 @@
             <div class="flex-grow-1">
                 <p class="form-label">Ubicación</p>
                 <div id="map" class="rounded mb-3"></div>
+                {% if form.lat.errors %}
+                    {{ field_errors(form.lat) }}
+                {% elif form.lng.errors %}
+                    {{ field_errors(form.lng) }}
+                {% endif %}
             </div>
         </div>
         <div class="col-12 d-flex justify-content-end">
