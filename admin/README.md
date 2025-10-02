@@ -50,3 +50,7 @@ Para hacer una operacion de prueba, nos dirijimos a
 Para correr cualquier comando CLI definido en readme.md flask --app src.web {comando}
 
 flask --app main.py --debug run
+
+## Aclaracion Docker-Compose
+
+El docker compose fue modificado para usar la base de datos que tiene postgres + postgis (dependencia necesaria para trabajar con coordenadas)
