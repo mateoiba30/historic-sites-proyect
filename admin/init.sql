@@ -1,8 +1,8 @@
--- Este script se ejecuta solo la primera vez
-CREATE DATABASE "proyecto-db";
+-- Este script se ejecuta solo la primera vez.
 
--- Conectar a la base de datos y habilitar PostGIS
-\c "proyecto-db";
+-- No son necesarios. Se crean automáticamente pro la configuración del entorno.
+-- De momento los dejo en caso de que sean necesarios para el deploy.
 
--- Habilitar la extensión PostGIS
-CREATE EXTENSION IF NOT EXISTS postgis;
+-- CREATE DATABASE "proyecto-db";           -- Crear la base de datos
+-- \c "proyecto-db";                        -- Conectar a la base de datos
+-- CREATE EXTENSION IF NOT EXISTS postgis;  -- Habilitar la extensión PostGIS
