@@ -1,6 +1,7 @@
 {% from 'components/forms/input.html.jinja' import input %}
 {% from 'components/forms/select.html.jinja' import select %}
 {% from 'components/forms/boolean.html.jinja' import boolean %}
+{% from 'components/forms/multiselect.html.jinja' import multiselect %}
 
 {% macro sites_advanced_filters(form) -%}
     <button
@@ -29,7 +30,7 @@
             </div>
 
             <div class="col-lg-4">
-                {{ select(form.tags) }}
+                {{ multiselect(form.tags) }}
             </div>
 
             <div class="col-lg-4">
@@ -43,7 +44,6 @@
             <div class="col-lg-4">
                 {{ input(form.registration_date_to) }}
             </div>
-
 
             <div class="col-lg-4">
                 {{ input(form.name_or_description) }}

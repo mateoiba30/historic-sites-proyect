@@ -1,5 +1,5 @@
 from flask_wtf import FlaskForm
-from wtforms import StringField, SelectField, DateField, BooleanField
+from wtforms import StringField, SelectField, DateField, BooleanField, SelectMultipleField
 from wtforms.validators import Length, Optional
 from src.core.models.sites import ConservationStatus
 from src.core.services.tags_service import get_tags_name_asc
@@ -46,10 +46,10 @@ class FilterSitesForm(FlaskForm):
         default="Buenos Aires",
     )
 
-    tags = SelectField(
+    tags = SelectMultipleField(
         "Tags",
-        choices=[("", "Todos los tags")],
-        default="",
+        choices=[],
+        validators=[Optional()]
     )
 
     state = SelectField(
@@ -122,10 +122,8 @@ class FilterSitesForm(FlaskForm):
         default="asc"
     )
 
-    # def __init__(self, *args, **kwargs):
-    #     super(FilterSitesForm, self).__init__(*args, **kwargs)
+    def __init__(self, *args, **kwargs):
+        super(FilterSitesForm, self).__init__(*args, **kwargs)
         
-    #     # Populate tags choices
-    #     self.tags.choices = [("", "Todos los tags")] + [
-    #         (str(tag.id), tag.name) for tag in get_tags_name_asc()
-    #     ]
+        # Populate tags choices
+        self.tags.choices = [(str(tag.id), tag.name) for tag in get_tags_name_asc()]
