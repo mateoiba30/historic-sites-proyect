@@ -78,6 +78,8 @@ def update_site(
     category_id: int,
     is_visible: bool,
     tags_ids: List[int],
+    lat: str,
+    lon: str,
 ):
     """Actualizar un sitio existente"""
     site = get_site_by_id(site_id)
@@ -93,6 +95,8 @@ def update_site(
     site.inauguration_date = inauguration_date
     site.category_id = category_id
     site.is_visible = is_visible
+    if lat and lon:
+        site.location = WKTElement(f"POINT({lon} {lat})", srid=4326)
 
     # Actualizar los tags
     tags = db.session.query(Tag).filter(Tag.id.in_(tags_ids)).all()

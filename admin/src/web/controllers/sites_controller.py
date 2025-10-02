@@ -54,6 +54,8 @@ def edit(site_id: int):
         category_id=site.category_id,
         is_visible=site.is_visible,
         tags_ids=[tag.id for tag in site.tags],
+        lat=site.lat,
+        lng=site.lon,
     )
 
     return render_template(TEMPLATE_FOLDER + "edit.html.jinja", form=form, site=site)
@@ -73,7 +75,7 @@ def store():
         is_visible=bool(request.form.get("is_visible")),
         tags_ids=list(map(int, request.form.getlist("tags_ids"))),
         lat=request.form.get("lat"),
-        lon=request.form.get("lng"),
+        lng=request.form.get("lng"),
     )
     if site:
         flash("Sitio histórico creado con éxito", "success")
@@ -82,7 +84,6 @@ def store():
     data = request.form.to_dict()
 
     data["tags_ids"] = request.form.getlist("tags_ids")
-    flash("Sitio histórico creado con éxito", "success")
     return render_template(TEMPLATE_FOLDER + "create.html.jinja", form=CreateSiteForm())
 
 
@@ -99,6 +100,8 @@ def update(site_id: int):
         category_id=int(request.form.get("category_id")),
         is_visible=bool(request.form.get("is_visible")),
         tags_ids=list(map(int, request.form.getlist("tags_ids"))),
+        lat=request.form.get("lat"),
+        lon=request.form.get("lng"),
     )
 
     if site:
