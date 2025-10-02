@@ -6,11 +6,13 @@ from datetime import datetime
 from src.core.models.sites import ConservationStatus
 from src.core.services.tags_service import get_tags_name_asc
 from src.core.services.site_categories_service import get_categories_name_asc
+from src.web.utils.form_filters import strip_or_none, converter_builder, convert_or_none
 
 
 class CreateSiteForm(FlaskForm):
     name = StringField(
         'Nombre',
+        filters=[strip_or_none],
         validators=[
             DataRequired(message="El nombre es obligatorio."),
             Length(max=128, message="El nombre no puede superar los 128 caracteres."),
@@ -19,6 +21,7 @@ class CreateSiteForm(FlaskForm):
 
     short_description = StringField(
         'Descripción breve',
+        filters=[strip_or_none],
         validators=[
             DataRequired(message="La descripción breve es obligatoria."),
             Length(max=255, message="La descripción breve no puede superar los 255 caracteres."),
@@ -27,6 +30,7 @@ class CreateSiteForm(FlaskForm):
 
     full_description = TextAreaField(
         'Descripción completa',
+        #filters=[strip_or_none], TODO: probar si esto deja saltos de línea en blanco
         validators=[
             DataRequired(message="La descripción completa es obligatoria."),
         ]
@@ -41,6 +45,7 @@ class CreateSiteForm(FlaskForm):
             (ConservationStatus.POOR.value, 'Pobre'),
         ],
         default='',
+        coerce=converter_builder(ConservationStatus),
         validators=[
             DataRequired(message="Debe seleccionar un estado de conservación."),
         ]
@@ -57,6 +62,7 @@ class CreateSiteForm(FlaskForm):
         'Categoría',
         choices=[],
         default='',
+        coerce=converter_builder(int),
         validators=[
             DataRequired(message="Debe seleccionar una categoría."),
         ]
@@ -66,13 +72,15 @@ class CreateSiteForm(FlaskForm):
 
     tags_ids = SelectMultipleField(
         'Tags',
+        coerce=converter_builder(int),
         choices=[],
         validators=[Optional()]
     )
 
-    lat = HiddenField()
+    lat = HiddenField(filters=[converter_builder(float)])
 
-    lng = HiddenField()
+    lng = HiddenField(filters=[converter_builder(float)])
+
 
     def __init__(self, *args, **kwargs):
         super(CreateSiteForm, self).__init__(*args, **kwargs)
@@ -83,7 +91,7 @@ class CreateSiteForm(FlaskForm):
 
         self.tags_ids.choices = [(tag.id, tag.name) for tag in get_tags_name_asc()]
 
+
     def validate_inauguration_date(self, field):
-        current_year = datetime.now().year
-        if field.data > current_year:
+        if field.data > datetime.now().year:
             raise ValidationError(f"El año de inauguración no puede ser mayor al año actual.")

@@ -1,9 +1,9 @@
 from flask import Blueprint, render_template, request, flash, redirect, url_for, abort
 
 from src.core.services.tags_service import get_tags_filtered, create_tag, find_by_id, update_tag, soft_delete_tag
-from web.forms.tags.create import CreateTagForm
-from web.forms.tags.update import UpdateTagForm
-from web.forms.tags.index import FilterTagsForm
+from src.web.forms.tags.create import CreateTagForm
+from src.web.forms.tags.update import UpdateTagForm
+from src.web.forms.tags.index import FilterTagsForm
 
 tags_bp = Blueprint('tags', __name__, url_prefix='/tags')
 

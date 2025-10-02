@@ -8,10 +8,10 @@ from src.core.utils.csrf import csrf_init
 from src.core.utils.db import db_init
 from src.core.utils.session import session_init
 
-from web.controllers import register_blueprints
+from src.web.controllers import register_blueprints
 from src.cli.cli_actions import register_cli_commands
-from src.web.jinja_filters import register_custom_jinja_filters
-from web.handlers import register_error_handlers
+from src.web.utils.jinja_filters import register_custom_jinja_filters
+from src.web.handlers import register_error_handlers
 
 load_dotenv()
 
