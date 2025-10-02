@@ -1,7 +1,11 @@
 from os import getenv
+from typing import Sequence
+
 from slugify import slugify
-from src.core.utils.db import db
+
 from src.core.models.tags import Tag
+from src.core.utils.db import db
+
 
 # TODO: pensar que hacer con los slugs duplicados con tags inactivos
 # Actualmente `slug_exists` tiene en cuenta los slugs inactivos, por lo que la creación y edición de tags puede fallar por duplicación con elementos que no están siendo utilizados.
@@ -56,6 +60,7 @@ def update_tag(tag: Tag, name: str):
     db.session.commit()
     return True, 'Tag actualizado correctamente'
 
+
 def soft_delete_tag(tag: Tag):
     """
     Marca un tag como inactivo (soft delete).
@@ -89,9 +94,15 @@ def get_tags_filtered(name: str = "", order_by: str = "name:asc", page: int = 1)
 
     return query.paginate(page=page, per_page=int(getenv('PAGINATION_SIZE')))
 
+
 def find_by_id(tag_id: int):
     """Devuelve un tag por su id (no verifica si está activo o no)"""
     return db.session.query(Tag).filter_by(id=tag_id).first()
 
+
 def get_tags_name_asc():
     return db.session.query(Tag).order_by(Tag.name).all()
+
+
+def get_tags_by_ids(tags_ids: Sequence[int]) -> list[Tag]:
+    return db.session.query(Tag).filter(Tag.id.in_(tags_ids)).all()

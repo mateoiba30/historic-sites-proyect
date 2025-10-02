@@ -1,12 +1,12 @@
-import logging
-from src.core.utils.db import db
-from src.core.models.sites import Site
-from src.core.models.site_events import SiteEvent, SiteEventTypes
-from typing import Optional, Dict, Any
-from src.core.models.sites import ConservationStatus
 from typing import List
-from src.core.models.tags import Tag
+from typing import Optional
+
 from geoalchemy2 import WKTElement
+
+from src.core.models.sites import ConservationStatus
+from src.core.models.sites import Site
+from src.core.services.tags_service import get_tags_by_ids
+from src.core.utils.db import db
 
 
 def create_site(
@@ -19,40 +19,21 @@ def create_site(
     is_visible: bool,
     tags_ids: List[int],
     lat: str,
-    lon: str,
+    lng: str,
 ):
-    print(
-        name,
-        short_description,
-        full_description,
-        conservation_status,
-        inauguration_date,
-        category_id,
-        is_visible,
-        tags_ids,
-    )
-
-    # Generate the location point
-    point = WKTElement(f"POINT({lon} {lat})", srid=4326)
-
-    # Create the site object
     site = Site(
         name=name,
         short_description=short_description,
         full_description=full_description,
-        conservation_status=ConservationStatus(conservation_status),
+        conservation_status=conservation_status,
         inauguration_date=inauguration_date,
         category_id=category_id,
         is_visible=is_visible,
-        location=point,
+        location=WKTElement(f"POINT({lng} {lat})", srid=4326),
+        tags=get_tags_by_ids(tags_ids)
     )
-
-    # Add the tags to the site
-    tags = db.session.query(Tag).filter(Tag.id.in_(tags_ids)).all()
-    site.tags = tags
     db.session.add(site)
     db.session.commit()
-
     return site
 
 
@@ -77,7 +58,7 @@ def update_site(
     is_visible: bool,
     tags_ids: List[int],
     lat: str,
-    lon: str,
+    lng: str,
 ):
     """Actualizar un sitio existente"""
     site = get_site_by_id(site_id)
@@ -89,17 +70,17 @@ def update_site(
     site.name = name
     site.short_description = short_description
     site.full_description = full_description
-    site.conservation_status = ConservationStatus(conservation_status)
+    site.conservation_status = conservation_status
     site.inauguration_date = inauguration_date
     site.category_id = category_id
     site.is_visible = is_visible
 
     # Si hay un nuevo punto en el edit, se actualiza
-    if lat and lon:
-        site.location = WKTElement(f"POINT({lon} {lat})", srid=4326)
+    if lat and lng:
+        site.location = WKTElement(f"POINT({lng} {lat})", srid=4326)
 
     # Actualizar los tags
-    tags = db.session.query(Tag).filter(Tag.id.in_(tags_ids)).all()
+    tags = get_tags_by_ids(tags_ids)
     site.tags = tags
 
     db.session.commit()
