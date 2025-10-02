@@ -47,8 +47,6 @@ def create_site(
         location=point,
     )
 
-    # Add the tags related to the site in the pivot table
-
     # Add the tags to the site
     tags = db.session.query(Tag).filter(Tag.id.in_(tags_ids)).all()
     site.tags = tags
@@ -95,6 +93,8 @@ def update_site(
     site.inauguration_date = inauguration_date
     site.category_id = category_id
     site.is_visible = is_visible
+
+    # Si hay un nuevo punto en el edit, se actualiza
     if lat and lon:
         site.location = WKTElement(f"POINT({lon} {lat})", srid=4326)
 
