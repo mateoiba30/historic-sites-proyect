@@ -42,7 +42,7 @@
                     <h5 class="text-muted mb-2">Categoría</h5>
                     <p class="mb-0">
                         <i class="fa-solid fa-layer-group text-primary"></i> 
-                        {{ site.category.display_name }}
+                        {{ site.category.name }}
                     </p>
                 </div>
 
@@ -97,7 +97,49 @@
                         {{ site.updated_at.strftime('%d/%m/%Y %H:%M') }}
                     </p>
                 </div>
+
+                {% if site.lat and site.lon %}
+                <div class="col-12">
+                    <h5 class="text-muted mb-2">Ubicación</h5>
+                    <div id="map" class="rounded mb-3" style="height: 300px;"></div>
+                </div>
+                {% endif %}
             </div>
         </div>
     </div>
+{% endblock %}
+
+{% block styles %}
+    {% if site.lat and site.lon %}
+    <link
+        rel="stylesheet"
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+        crossorigin=""
+    />
+    {% endif %}
+{% endblock %}
+
+{% block scripts %}
+    {% if site.lat and site.lon %}
+    <script
+        src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+        crossorigin=""
+    ></script>
+    <script>
+        // Mapa para mostrar la ubicación del sitio
+        const map = L.map('map').setView([{{ site.lat }}, {{ site.lon }}], 13);
+        
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+        }).addTo(map);
+        
+        // Marcador en la ubicación del sitio
+        L.marker([{{ site.lat }}, {{ site.lon }}]).addTo(map)
+            .bindPopup('{{ site.name }}')
+            .openPopup();
+    </script>
+    {% endif %}
 {% endblock %}
