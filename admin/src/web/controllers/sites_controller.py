@@ -72,8 +72,8 @@ def store():
         category_id=int(request.form.get("category_id")),
         is_visible=bool(request.form.get("is_visible")),
         tags_ids=list(map(int, request.form.getlist("tags_ids"))),
-        lat=float(request.form.get("lat")),
-        lon=float(request.form.get("lng")),
+        lat=request.form.get("lat"),
+        lon=request.form.get("lng"),
     )
     if site:
         flash("Sitio histórico creado con éxito", "success")

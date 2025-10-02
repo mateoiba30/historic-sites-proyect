@@ -18,8 +18,8 @@ def create_site(
     category_id: int,
     is_visible: bool,
     tags_ids: List[int],
-    lat: Optional[float] = None,
-    lon: Optional[float] = None,
+    lat: str,
+    lon: str,
 ):
     print(
         name,

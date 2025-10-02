@@ -1,6 +1,6 @@
 services:
   db:
-    image: postgres:16
+    image: postgis/postgis:16-3.4   # Postgres 16 con PostGIS 3.4
     container_name: postgres_db
     restart: unless-stopped
     env_file:
