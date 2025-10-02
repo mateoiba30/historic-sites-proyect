@@ -1,4 +1,4 @@
-from flask import Blueprint, flash, render_template, request, redirect, url_for
+from flask import Blueprint, flash, render_template, request, redirect, url_for, abort
 from src.core.services.sites_service import (
     create_site,
     get_sites_filtered,
@@ -25,8 +25,7 @@ def show(site_id: int):
     """Mostrar vista del sitio histórico con id"""
     site = get_site_by_id(site_id)
     if not site:
-        flash("Sitio no encontrado", "error")
-        return render_template(TEMPLATE_FOLDER + "index.html.jinja")
+        abort(404)
     return render_template(TEMPLATE_FOLDER + "show.html.jinja", site=site)
 
 
@@ -41,8 +40,7 @@ def edit(site_id: int):
     """Mostrar vista para editar un sitio histórico"""
     site = get_site_by_id(site_id)
     if not site:
-        flash("Sitio no encontrado", "error")
-        return render_template(TEMPLATE_FOLDER + "index.html.jinja")
+        abort(404)
 
     # Pre-cargar el formulario con los datos del sitio
     form = CreateSiteForm(
@@ -55,7 +53,7 @@ def edit(site_id: int):
         is_visible=site.is_visible,
         tags_ids=[tag.id for tag in site.tags],
         lat=site.lat,
-        lng=site.lon,
+        lng=site.lng,
     )
 
     return render_template(TEMPLATE_FOLDER + "edit.html.jinja", form=form, site=site)
@@ -64,47 +62,57 @@ def edit(site_id: int):
 @sites_bp.post("/store")
 def store():
     """Crear un sitio histórico"""
+    form = CreateSiteForm()
+    if not form.validate_on_submit():
+        return render_template(TEMPLATE_FOLDER + "create.html.jinja", form=form)
 
     site = create_site(
-        name=request.form.get("name"),
-        short_description=request.form.get("short_description"),
-        full_description=request.form.get("full_description"),
-        conservation_status=request.form.get("conservation_status"),
-        inauguration_date=int(request.form.get("inauguration_date")),
-        category_id=int(request.form.get("category_id")),
-        is_visible=bool(request.form.get("is_visible")),
-        tags_ids=list(map(int, request.form.getlist("tags_ids"))),
-        lat=request.form.get("lat"),
-        lng=request.form.get("lng"),
+        name=form.name.data,
+        short_description=form.short_description.data,
+        full_description=form.full_description.data,
+        conservation_status=form.conservation_status.data,
+        inauguration_date=form.inauguration_date.data,
+        category_id=form.category_id.data,
+        is_visible=form.is_visible.data,
+        tags_ids=form.tags_ids.data,
+        lat=form.lat.data,
+        lng=form.lng.data,
     )
+
     if site:
         flash("Sitio histórico creado con éxito", "success")
+        return redirect(url_for('sites.create'))
     else:
         flash("Error al crear el sitio histórico", "error")
-    data = request.form.to_dict()
-
-    data["tags_ids"] = request.form.getlist("tags_ids")
-    return render_template(TEMPLATE_FOLDER + "create.html.jinja", form=CreateSiteForm())
+        return render_template(TEMPLATE_FOLDER + "create.html.jinja", form=form)
 
 
 @sites_bp.post("/update/<int:site_id>")
 def update(site_id: int):
     """Editar un sitio histórico"""
-    site = update_site(
-        site_id=site_id,
-        name=request.form.get("name"),
-        short_description=request.form.get("short_description"),
-        full_description=request.form.get("full_description"),
-        conservation_status=request.form.get("conservation_status"),
-        inauguration_date=int(request.form.get("inauguration_date")),
-        category_id=int(request.form.get("category_id")),
-        is_visible=bool(request.form.get("is_visible")),
-        tags_ids=list(map(int, request.form.getlist("tags_ids"))),
-        lat=request.form.get("lat"),
-        lon=request.form.get("lng"),
+    site = get_site_by_id(site_id)
+    if not site:
+        abort(404)
+
+    form = CreateSiteForm()
+    if not form.validate_on_submit():
+        return render_template(TEMPLATE_FOLDER + "edit.html.jinja", form=form)
+
+    updated_site = update_site(
+        site=site,
+        name=form.name.data,
+        short_description=form.short_description.data,
+        full_description=form.full_description.data,
+        conservation_status=form.conservation_status.data,
+        inauguration_date=form.inauguration_date.data,
+        category_id=form.category_id.data,
+        is_visible=form.is_visible.data,
+        tags_ids=form.tags_ids.data,
+        lat=form.lat.data,
+        lng=form.lng.data,
     )
 
-    if site:
+    if updated_site:
         flash("Sitio histórico actualizado con éxito", "success")
         return redirect(url_for("sites.show", site_id=site_id))
     else:

@@ -48,7 +48,7 @@ def get_site_by_id(site_id: int) -> Optional[Site]:
 
 
 def update_site(
-    site_id: int,
+    site: Site,
     name: str,
     short_description: str,
     full_description: str,
@@ -57,15 +57,10 @@ def update_site(
     category_id: int,
     is_visible: bool,
     tags_ids: List[int],
-    lat: str,
-    lng: str,
+    lat: float,
+    lng: float,
 ):
     """Actualizar un sitio existente"""
-    site = get_site_by_id(site_id)
-
-    if not site:
-        return None
-
     # Actualizar los campos del sitio
     site.name = name
     site.short_description = short_description
