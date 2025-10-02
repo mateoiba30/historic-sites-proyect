@@ -57,7 +57,7 @@ class FilterSitesForm(FlaskForm):
         choices=[
             (ConservationStatus.GOOD.value, 'Bueno'),
             (ConservationStatus.REGULAR.value, 'Regular'),
-            (ConservationStatus.BAD.value, 'Malo'),
+            (ConservationStatus.POOR.value, 'Malo'),
         ],
         default="",
     )

@@ -17,9 +17,43 @@ TEMPLATE_FOLDER = "/pages/sites/"
 @sites_bp.get("/")
 def index():
     """Mostrar vista con un listado de sitios históricos"""
-    sites = get_sites_filtered()
+    
+    # Crear el formulario con los argumentos de la request
     form = FilterSitesForm(request.args)
-    return render_template(TEMPLATE_FOLDER + "index.html.jinja", sites=sites, form=form)
+    
+    # Obtener tags como lista (SelectMultipleField devuelve lista)
+    tags_list = request.args.getlist("tags")
+    
+    # Manejar el checkbox de visibilidad
+    visibility_value = None
+    if form.visibility.data:  # Si el checkbox está marcado
+        visibility_value = "true"
+    
+    sites_pagination = get_sites_filtered(
+        city=request.args.get("city"),
+        province=request.args.get("province"),
+        tags=tags_list if tags_list else None,
+        state=request.args.get("state"),
+        registration_date_from=request.args.get("registration_date_from"),
+        registration_date_to=request.args.get("registration_date_to"),
+        name_or_description=request.args.get("name_or_description"),
+        order_by=request.args.get("order_by"),
+        order_type=request.args.get("order_type"),
+        visibility=visibility_value,
+        page=int(request.args.get("page", "1")),
+    )
+
+    # Preparar argumentos para mantener filtros en paginación
+    args = request.args.to_dict()
+    args.pop("page", None)
+
+    return render_template(
+        TEMPLATE_FOLDER + "index.html.jinja",
+        sites=sites_pagination.items,  # Los items de la paginación
+        pagination=sites_pagination,   # El objeto de paginación completo
+        form=form,
+        args=args
+    )
 
 
 @sites_bp.get("/<int:site_id>")

@@ -17,7 +17,7 @@ if TYPE_CHECKING:
 class ConservationStatus(enum.Enum):
     GOOD = "Good"
     REGULAR = "Regular"
-    BAD = "Malo"
+    POOR = "Poor"  # Cambiado de BAD a POOR para coincidir con BD
 
 
 class Site(BaseModel):
@@ -28,11 +28,12 @@ class Site(BaseModel):
     short_description: Mapped[str] = mapped_column(db.String(255), nullable=False)
     full_description: Mapped[str] = mapped_column(db.Text, nullable=False)
 
-    # TODO: reemplazar por geo...
+    #TODO: reemplazar por geo...
+    # Campos de ubicación geográfica (comentados hasta migración)
     # city: Mapped[str] = mapped_column(db.String(128), nullable=False)
     # province: Mapped[str] = mapped_column(db.String(128), nullable=False)
-    # latitude: Mapped[float] = mapped_column(db.Numeric(9, 6), nullable=False)
-    # longitude: Mapped[float] = mapped_column(db.Numeric(9, 6), nullable=False)
+    # latitude: Mapped[float] = mapped_column(db.Numeric(9, 6), nullable=True)
+    # longitude: Mapped[float] = mapped_column(db.Numeric(9, 6), nullable=True)
 
     conservation_status: Mapped[ConservationStatus] = mapped_column(
         "ConservationStatus",
