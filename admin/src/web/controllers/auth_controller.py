@@ -1,6 +1,6 @@
 from flask import Blueprint, render_template, redirect, url_for, flash, session
 
-from src.core.services import authentication_service
+from src.core.services import auth_service
 from src.web.forms.auth.login import LoginForm
 from src.web.decorators.auth_decorators import public_route, protected_route
 
@@ -23,7 +23,7 @@ def login_post():
     if not form.validate_on_submit():
         return render_template(TEMPLATE_FOLDER + "login.html.jinja", form=form)
 
-    ok, msg = authentication_service.login(form.email.data, form.password.data)
+    ok, msg = auth_service.login(form.email.data, form.password.data)
 
     if ok:
         return redirect('/')
@@ -34,6 +34,6 @@ def login_post():
 @auth_bp.post("/logout")
 @protected_route
 def logout():
-    authentication_service.logout()
+    auth_service.logout()
     flash("Has cerrado sesión exitosamente.", "success")
     return redirect(url_for("auth.login"))
