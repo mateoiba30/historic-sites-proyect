@@ -16,6 +16,8 @@ def create_site(
     conservation_status: ConservationStatus,
     inauguration_date: int,
     category_id: int,
+    city: str,
+    province_id: int,
     is_visible: bool,
     tags_ids: List[int],
     lat: str,
@@ -29,8 +31,10 @@ def create_site(
         inauguration_date=inauguration_date,
         category_id=category_id,
         is_visible=is_visible,
+        province_id=province_id,
+        city=city,
         location=WKTElement(f"POINT({lng} {lat})", srid=4326),
-        tags=get_tags_by_ids(tags_ids)
+        tags=get_tags_by_ids(tags_ids),
     )
     db.session.add(site)
     db.session.commit()
@@ -91,7 +95,7 @@ def get_sites_filtered(
     # Filtro por rango de fechas de registro
     if registration_date_from and registration_date_from.strip():
         try:
-            start_date = datetime.strptime(registration_date_from, '%Y-%m-%d')
+            start_date = datetime.strptime(registration_date_from, "%Y-%m-%d")
             # Convertir a datetime al inicio del día
             start_datetime = datetime.combine(start_date.date(), datetime.min.time())
             query = query.filter(Site.created_at >= start_datetime)
@@ -100,7 +104,7 @@ def get_sites_filtered(
 
     if registration_date_to and registration_date_to.strip():
         try:
-            end_date = datetime.strptime(registration_date_to, '%Y-%m-%d')
+            end_date = datetime.strptime(registration_date_to, "%Y-%m-%d")
             # Convertir a datetime al final del día
             end_datetime = datetime.combine(end_date.date(), datetime.max.time())
             query = query.filter(Site.created_at <= end_datetime)
@@ -114,7 +118,7 @@ def get_sites_filtered(
             db.or_(
                 Site.name.ilike(search_term),
                 Site.short_description.ilike(search_term),
-                Site.full_description.ilike(search_term)
+                Site.full_description.ilike(search_term),
             )
         )
 
@@ -152,7 +156,7 @@ def get_sites_filtered(
         query = query.order_by(Site.name.asc())
 
     # Paginación
-    per_page = int(getenv('PAGINATION_SIZE', 24))
+    per_page = int(getenv("PAGINATION_SIZE", 24))
     return query.paginate(page=page, per_page=per_page, error_out=False)
 
 
@@ -173,6 +177,8 @@ def update_site(
     tags_ids: List[int],
     lat: float,
     lng: float,
+    province_id: int,
+    city: str,
 ):
     """Actualizar un sitio existente"""
     # Actualizar los campos del sitio
@@ -183,6 +189,8 @@ def update_site(
     site.inauguration_date = inauguration_date
     site.category_id = category_id
     site.is_visible = is_visible
+    site.province_id = province_id
+    site.city = city
 
     # Si hay un nuevo punto en el edit, se actualiza
     if lat and lng:
