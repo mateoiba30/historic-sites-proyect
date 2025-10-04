@@ -1,4 +1,4 @@
-from src.web.controllers.auth import auth_bp
+from src.web.controllers.auth_controller import auth_bp
 from src.web.controllers.sites_controller import sites_bp
 from src.web.controllers.tags import tags_bp
 from src.web.controllers.users import users_bp

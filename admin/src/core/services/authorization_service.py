@@ -3,7 +3,6 @@ from src.core.models.permissions import Permission
 from src.core.models.permissions_roles import permissions_roles
 from src.core.utils.db import db
 
-
 def can(user: User, permission: str) -> bool:
     """Función para verificar si un usuario posee cierto permiso"""
     if not user.is_active:

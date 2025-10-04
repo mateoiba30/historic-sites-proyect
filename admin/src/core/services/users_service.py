@@ -1,0 +1,156 @@
+from os import getenv
+from typing import Optional, List
+from src.core.utils.db import db
+from src.core.models.users import User
+
+
+def get_user_by_email(email: str) -> Optional[User]:
+    return db.session.query(User).filter_by(email=email, is_deleted=False).first()
+
+
+def get_user_by_id(user_id: int) -> Optional[User]:
+    """Obtener un usuario por su ID"""
+    return db.session.query(User).filter_by(id=user_id, is_deleted=False).first()
+
+
+def get_id_by_email(email: str) -> Optional[int]:
+    return db.session.query(User).filter_by(email=email).first().id
+
+
+def get_users_filtered(
+    email: str = "",
+    is_active: str = "",
+    role_id: str = "",
+    order_by: str = "",
+    page: int = 1,
+) -> List[User]:
+    """Obtener usuarios filtrados por parámetros dados"""
+
+    query = db.session.query(User).filter_by(is_deleted=False)
+    if email:
+        query = query.filter(User.email.ilike(f"%{email}%"))
+    if is_active == "true":
+        query = query.filter_by(is_active=True)
+    elif is_active == "false":
+        query = query.filter_by(is_active=False)
+    if role_id and role_id != "all":
+        query = query.filter_by(role_id=role_id)
+    if order_by == "created_at:desc":
+        query = query.order_by(User.created_at.desc())
+    elif order_by == "created_at:asc":
+        query = query.order_by(User.created_at.asc())
+
+    users = query.paginate(page=page, per_page=int(getenv('PAGINATION_SIZE')))
+    return users
+
+# TODO: borrar. No se usan en ningún lado
+# def get_all_users() -> Optional[List[dict]]:
+#     """Obtener todos los usuarios como diccionarios para Jinja"""
+#     users = db.session.query(User).filter(User.is_deleted == False).limit(24).all()
+#     users = convert_users_to_dict(users)
+#     return users
+#
+#
+# def assign_role(user, role_name, current_user):
+#     """Función para asignar o modificar el rol de un usuario"""
+#     role = db.session.query(Role).filter_by(name=role_name).first()
+#     if not role:
+#         raise ValueError(f"El rol '{role_name}' no existe")
+#     user.role = role
+#     db.session.commit()
+#
+#
+# def block_user(current_user, user):
+#     """Función para bloquear a un usuario"""
+#     if user.is_sysadmin or user.role.name == "admin":
+#         raise PermissionError("Un admin no puede ser bloqueado")
+#     else:
+#         user.is_active = False
+#         db.session.commit()
+#
+#
+# def unblock_user(user):
+#     """Función para desbloquear a un usuario"""
+#     user.is_active = True
+#     db.session.commit()
+#
+#
+# def user_index():
+#     """Función para listar los usuarios registrados"""
+#     return db.session.query(User).all()
+
+
+# TODO: Poner current user después
+def create_user(data):
+    """Función para crear usuario"""
+    if db.session.query(User).filter_by(email=data["email"]).first():
+        return {
+            "success": False,
+            "message": f"El email '{data.get('email')}' ya está registrado",
+        }
+
+    user = User(**data)  # Desempaqueta un diccionario y lo pasa como argumentos nombrados
+    db.session.add(user)
+    db.session.commit()
+    return {
+        "success": True,
+        "message": f"Usuario '{user.first_name} {user.last_name}' creado correctamente",
+    }
+
+
+def update_user(user_id, data):
+    """Actualizar un usuario existente"""
+    user = get_user_by_id(user_id)
+
+    if not user:
+        return {
+            "success": False,
+            "message": f"Usuario con id {user_id} no encontrado",
+        }
+
+    # Verificar unicidad del email solo si cambió
+    if data.get("email") != user.email and db.session.query(User).filter_by(email=data["email"]).first():
+        return {
+            "success": False,
+            "message": f"El email '{data.get('email')}' ya está registrado",
+        }
+
+    # Actualizar campos
+    user.email = data.get("email", user.email)
+    user.first_name = data.get("first_name", user.first_name)
+    user.last_name = data.get("last_name", user.last_name)
+    user.is_active = data.get("is_active", user.is_active)
+    
+    # Actualizar rol si se proporciona
+    if data.get("role_id"):
+        user.role_id = data["role_id"]
+    
+    # Actualizar contraseña solo si se proporciona
+    if data.get("password"):
+        user.password = data["password"]  # El modelo User ya maneja el hash automáticamente
+    
+    db.session.commit()
+    return {
+        "success": True,
+        "message": f"Usuario '{user.first_name} {user.last_name}' actualizado correctamente",
+    }
+
+
+# Función para eliminar usuario
+def delete_user(user_id):
+    user = db.session.query(User).filter_by(id=user_id)
+
+    # verificamos existencia del usuario:
+    if not user:
+        return f"Usuario con id {user_id} no encontrado"
+
+    # evitamos borrar admins:
+    if user.is_sysadmin:
+        return "No se puede eliminar un administrador"
+
+    # Baja lógica - marcar como eliminado:
+    user.is_deleted = True
+    user.is_active = False
+    db.session.commit()
+
+    return f"Usuario '{user.first_name} {user.last_name}' eliminado correctamente"
