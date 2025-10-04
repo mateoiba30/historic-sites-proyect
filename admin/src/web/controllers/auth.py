@@ -2,39 +2,39 @@ from flask import Blueprint, render_template, request, redirect, url_for, flash
 from src.core.services.login import validate_user
 from flask import session
 
-login_bp = Blueprint(
-    "login",
+auth_bp = Blueprint(
+    "auth",
     __name__,
-    url_prefix="/login",
-    template_folder="../templates/pages/login",
+    url_prefix="/auth",
+    template_folder="../templates/pages/auth",
 )
 
 
-@login_bp.route("/")
-def login_page():
+@auth_bp.get("/")
+def login():
     # Si ya está autenticado, redirigir al home
     if session.get("user"):
         flash("Ya has iniciado sesión.", "info")
         return redirect('/')
-    return render_template("login.html")
+    return render_template("auth.html")
 
 
-@login_bp.route("/", methods=["POST"])
+@auth_bp.post("/")
 def login_post():
     email = request.form.get("email")
     password = request.form.get("password")
 
     if validate_user(email, password):
-        # Si el login es exitoso, redirigir a otra página
+        # Si el auth es exitoso, redirigir a otra página
         session["user"] = email
         return redirect('/')
     else:
         # Si falla, mostrar error
         error = "Usuario o contraseña incorrectos"
-        return render_template("login.html", error=error)
+        return render_template("auth.html", error=error)
 
 
-@login_bp.route("/logout")
+@auth_bp.route("/logout")
 def logout():
     if session.get("user"):
         session.pop("user")
@@ -42,4 +42,4 @@ def logout():
         flash("Has cerrado sesión exitosamente.", "success")
     else:
         flash("No hay una sesión activa.", "warning")
-    return redirect(url_for("login.login_page"))
+    return redirect(url_for("auth.login"))
