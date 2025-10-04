@@ -13,12 +13,12 @@ logging.basicConfig(filename="app.log", level=logging.INFO)
 
 
 def get_by_email(email: str) -> Optional[User]:
-    return db.session.query(User).filter_by(email=email).first()
+    return db.session.query(User).filter_by(email=email, is_deleted=False).first()
 
 
 def get_user_by_id(user_id: int) -> Optional[User]:
     """Obtener un usuario por su ID"""
-    return db.session.query(User).filter_by(id=user_id).first()
+    return db.session.query(User).filter_by(id=user_id, is_deleted=False).first()
 
 
 def get_id_by_email(email: str) -> Optional[int]:
@@ -34,7 +34,7 @@ def get_users_filtered(
 ) -> List[User]:
     """Obtener usuarios filtrados por parámetros dados"""
 
-    query = db.session.query(User)
+    query = db.session.query(User).filter(User.is_deleted == False)
     if email:
         query = query.filter(User.email.ilike(f"%{email}%"))
     if is_active == "true":
@@ -54,7 +54,7 @@ def get_users_filtered(
 
 def get_all_users() -> Optional[List[dict]]:
     """Obtener todos los usuarios como diccionarios para Jinja"""
-    users = db.session.query(User).limit(24).all()
+    users = db.session.query(User).filter(User.is_deleted == False).limit(24).all()
 
     users = convert_users_to_dict(users)
     return users
@@ -280,10 +280,12 @@ def delete_user(current_user, user_id):
         )
         return "No se puede eliminar un administrador"
 
-    db.session.delete(user)
+    # Baja lógica - marcar como eliminado
+    user.is_deleted = True
+    user.is_active = False
     db.session.commit()
     logging.info(
-        "Usuario '%s %s' eliminado por %s %s",
+        "Usuario '%s %s' marcado como eliminado por %s %s",
         user.first_name,
         user.last_name,
         current_user.first_name,

@@ -1,9 +1,11 @@
 from flask import Blueprint, render_template, request, flash, redirect, url_for
-from src.core.services.user_services import create_user, get_all_users, get_user_by_id, update_user
+from src.core.services.user_services import create_user, get_all_users, get_user_by_id, update_user, delete_user, get_by_email
 from src.web.forms.users.create import CreateUserForm
 from src.web.forms.users.update import UpdateUserForm
 from src.web.forms.users.index import FilterUsersForm
 from src.core.services.user_services import get_by_email, get_users_filtered
+from flask import session
+from src.web.handlers.auth import login_required
 
 users_bp = Blueprint("users", __name__, url_prefix="/users")
 
@@ -147,6 +149,17 @@ def update(user_id):
         return redirect(url_for("users.edit", user_id=user_id))
 
 
-@users_bp.route("/<int:user_id>", methods=["DELETE"])
+@users_bp.route("/destroy/<int:user_id>", methods=["POST"])
 def destroy(user_id):
-    return f"Eliminar usuario con id {user_id}"
+    """Eliminar usuario (baja lógica)"""
+    # TODO: Obtener usuario actual de la sesión cuando esté implementado
+    current_user = get_by_email(session["user"])
+    
+    result = delete_user(current_user, user_id)
+    
+    if "eliminado correctamente" in result:
+        flash(result, "success")
+    else:
+        flash(result, "danger")
+    
+    return redirect(url_for("users.index"))
