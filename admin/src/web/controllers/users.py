@@ -1,11 +1,10 @@
 from flask import Blueprint, render_template, request, flash, redirect, url_for
-from src.core.services.user_services import create_user, get_all_users, get_user_by_id, update_user, delete_user, get_by_email
+from src.core.services.user_services import create_user, get_user_by_id, update_user, delete_user
 from src.web.forms.users.create import CreateUserForm
 from src.web.forms.users.update import UpdateUserForm
 from src.web.forms.users.index import FilterUsersForm
 from src.core.services.user_services import get_by_email, get_users_filtered
 from flask import session
-from src.web.handlers.auth import login_required
 
 users_bp = Blueprint("users", __name__, url_prefix="/users")
 

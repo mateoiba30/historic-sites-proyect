@@ -4,7 +4,7 @@ from src.core.models.users import User
 from src.core.models.roles import Role
 from src.core.models.permissions import Permission
 from src.core.models.permissions_roles import permissions_roles
-from src.core.services.authorization import can
+from src.core.services.authorization_service import can
 from typing import Optional, List
 from src.core.utils.helpers import convert_users_to_dict
 

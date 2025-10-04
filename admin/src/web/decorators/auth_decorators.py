@@ -1,15 +1,14 @@
 from functools import wraps
-from flask import session, redirect, url_for
+from flask import redirect, url_for, flash
 
-
-def is_authenticated(session):
-    return session.get("user") is not None
+from core.services.authentication_service import is_authenticated
 
 
 def login_required(f):
     @wraps(f)
     def decorated_function(*args, **kwargs):
-        if not is_authenticated(session):
+        if not is_authenticated():
+            flash("Debes iniciar sesión", "danger")
             return redirect(url_for("auth.login"))
         return f(*args, **kwargs)
 

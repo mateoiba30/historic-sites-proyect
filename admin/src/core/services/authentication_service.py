@@ -1,11 +1,13 @@
-from typing import Optional
-from src.core.utils.db import db
-from src.core.models.users import User
-from src.core.utils.validators import verify_password
+from flask import session
+
 from src.core.services.user_services import get_by_email
+from src.core.utils.bcrypt import bcrypt
 
 
-# aca va a contener la logica para el manejo de sesiones
+def is_authenticated():
+    return session.get("user") is not None
+
+
 def validate_user(email: str, plain_password: str) -> bool:
     """
     Verifica que el usuario exista y que la contraseña ingresada
@@ -15,3 +17,8 @@ def validate_user(email: str, plain_password: str) -> bool:
     if not user:
         return False
     return verify_password(plain_password, user.password)
+
+
+def verify_password(password: str, hashed_password: str) -> bool:
+    """Verifica que la contraseña ingresada coincida con el hash guardado."""
+    return bcrypt.check_password_hash(hashed_password, password)

@@ -1,22 +1,18 @@
 from flask import Blueprint, render_template, request, redirect, url_for, flash
-from src.core.services.login import validate_user
+
+from core.services.authentication_service import is_authenticated
+from src.core.services.authentication_service import validate_user
 from flask import session
 
-auth_bp = Blueprint(
-    "auth",
-    __name__,
-    url_prefix="/auth",
-    template_folder="../templates/pages/auth",
-)
+auth_bp = Blueprint("auth", __name__, url_prefix="/auth")
 
+TEMPLATE_FOLDER = '/pages/auth/'
 
 @auth_bp.get("/")
 def login():
-    # Si ya está autenticado, redirigir al home
-    if session.get("user"):
-        flash("Ya has iniciado sesión.", "info")
+    if is_authenticated():
         return redirect('/')
-    return render_template("auth.html")
+    return render_template(TEMPLATE_FOLDER + "login.html.jinja")
 
 
 @auth_bp.post("/")
@@ -31,7 +27,7 @@ def login_post():
     else:
         # Si falla, mostrar error
         error = "Usuario o contraseña incorrectos"
-        return render_template("auth.html", error=error)
+        return render_template(TEMPLATE_FOLDER + "login.html.jinja", error=error)
 
 
 @auth_bp.route("/logout")
