@@ -109,12 +109,12 @@ def get_sites_filtered(
             )
         )
 
-    # Filtro por visibilidad
-    if visibility and visibility.strip():
-        if visibility.lower() == "true":
-            query = query.filter(Site.is_visible == True)
-        elif visibility.lower() == "false":
-            query = query.filter(Site.is_visible == False)
+        # Filtro por visibilidad
+
+    if visibility == "true":
+        query = query.filter(Site.is_visible == True)
+    elif visibility == "false":
+        query = query.filter(Site.is_visible == False)
 
     # Ordenamiento
     if order_by and order_by.strip():

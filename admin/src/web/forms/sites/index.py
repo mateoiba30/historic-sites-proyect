@@ -60,7 +60,15 @@ class FilterSitesForm(FlaskForm):
         ],
     )
 
-    visibility = BooleanField("Solo sitios visibles", default=False)
+    visibility = SelectField(
+        "Visibilidad",
+        choices=[
+            ("", "Todos"),
+            ("true", "Visibles"),
+            ("false", "Ocultos"),
+        ],
+        default="",
+    )
 
     name_or_description = StringField(
         "Nombre o descripción",

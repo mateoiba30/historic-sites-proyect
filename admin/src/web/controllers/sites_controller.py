@@ -22,9 +22,9 @@ def index():
     form = FilterSitesForm(request.args)
 
     # Manejar el checkbox de visibilidad
-    visibility_value = None
-    if form.visibility.data:  # Si el checkbox está marcado
-        visibility_value = "true"
+    # visibility_value = None
+    # if form.visibility.data:  # Si el checkbox está marcado
+    #     visibility_value = "true"
 
     sites_pagination = get_sites_filtered(
         city=form.data.get("city"),
@@ -36,7 +36,7 @@ def index():
         name_or_description=form.data.get("name_or_description"),
         order_by=form.data.get("order_by"),
         order_type=form.data.get("order_type"),
-        visibility=visibility_value,
+        visibility=form.data.get("visibility"),
         page=int(request.args.get("page", "1")),
     )
 
