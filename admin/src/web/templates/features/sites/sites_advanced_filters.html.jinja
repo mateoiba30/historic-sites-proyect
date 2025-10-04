@@ -58,11 +58,15 @@
             </div>
 
             <div class="col-lg-4">
-                {{ boolean(form.visibility) }}
+                {{ select(form.visibility) }}
             </div>
 
-            <div class="w-100">
-                <button class="btn btn-secondary d-block ms-auto">
+            <div class="w-100 d-flex gap-2 justify-content-end">
+                <a href="{{ url_for('sites.index') }}" class="btn btn-outline-secondary">
+                    Resetear filtros
+                    <i class="fa-solid fa-arrow-rotate-left"></i>
+                </a>
+                <button class="btn btn-secondary">
                     Aplicar filtros
                     <i class="fa-solid fa-magnifying-glass"></i>
                 </button>
