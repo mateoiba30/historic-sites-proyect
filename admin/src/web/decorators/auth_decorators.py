@@ -1,7 +1,7 @@
 from functools import wraps
 from flask import redirect, url_for, flash
 
-from core.services.authentication_service import is_authenticated
+from src.core.services.authentication_service import is_authenticated
 
 
 def login_required(f):

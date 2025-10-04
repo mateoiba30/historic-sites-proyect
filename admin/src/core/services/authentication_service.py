@@ -1,6 +1,6 @@
 from flask import session
 
-from src.core.services.user_services import get_by_email
+from src.core.services.user_services import get_user_by_email
 from src.core.utils.bcrypt import bcrypt
 
 
@@ -13,7 +13,7 @@ def validate_user(email: str, plain_password: str) -> bool:
     Verifica que el usuario exista y que la contraseña ingresada
     coincida con el hash guardado.
     """
-    user = get_by_email(email)
+    user = get_user_by_email(email)
     if not user:
         return False
     return verify_password(plain_password, user.password)

@@ -1,8 +1,7 @@
-from flask import Blueprint, render_template, request, redirect, url_for, flash
+from flask import Blueprint, render_template, request, redirect, url_for, flash, session
 
-from core.services.authentication_service import is_authenticated
-from src.core.services.authentication_service import validate_user
-from flask import session
+from src.core.services.authentication_service import is_authenticated, validate_user
+from src.web.forms.auth.login import LoginForm
 
 auth_bp = Blueprint("auth", __name__, url_prefix="/auth")
 

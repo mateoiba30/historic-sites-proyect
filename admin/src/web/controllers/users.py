@@ -1,10 +1,9 @@
-from flask import Blueprint, render_template, request, flash, redirect, url_for
-from src.core.services.user_services import create_user, get_user_by_id, update_user, delete_user
+from flask import Blueprint, render_template, request, flash, redirect, url_for, session
+from src.core.services.user_services import create_user, get_user_by_id, update_user, delete_user, get_user_by_email, get_users_filtered
 from src.web.forms.users.create import CreateUserForm
 from src.web.forms.users.update import UpdateUserForm
 from src.web.forms.users.index import FilterUsersForm
-from src.core.services.user_services import get_by_email, get_users_filtered
-from flask import session
+
 
 users_bp = Blueprint("users", __name__, url_prefix="/users")
 
@@ -89,7 +88,7 @@ def store():
     if not form.validate_on_submit():
         return render_template(TEMPLATE_FOLDER + "create.html.jinja", form=form)
 
-    if get_by_email(form.email.data):
+    if get_user_by_email(form.email.data):
         flash("Este email ya existe", "danger")
         return redirect(url_for("users.create"))
     create_user(
@@ -152,7 +151,7 @@ def update(user_id):
 def destroy(user_id):
     """Eliminar usuario (baja lógica)"""
     # TODO: Obtener usuario actual de la sesión cuando esté implementado
-    current_user = get_by_email(session["user"])
+    current_user = get_user_by_email(session["user"])
     
     result = delete_user(current_user, user_id)
     
