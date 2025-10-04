@@ -1,6 +1,6 @@
 from flask import session
 
-from src.core.services.user_services import get_user_by_email
+from src.core.services.users_service import get_user_by_email
 from src.core.utils.bcrypt import bcrypt
 
 

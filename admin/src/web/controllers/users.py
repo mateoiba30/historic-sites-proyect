@@ -1,5 +1,5 @@
 from flask import Blueprint, render_template, request, flash, redirect, url_for, session
-from src.core.services.user_services import create_user, get_user_by_id, update_user, delete_user, get_user_by_email, get_users_filtered
+from src.core.services.users_service import create_user, get_user_by_id, update_user, delete_user, get_user_by_email, get_users_filtered
 from src.web.forms.users.create import CreateUserForm
 from src.web.forms.users.update import UpdateUserForm
 from src.web.forms.users.index import FilterUsersForm

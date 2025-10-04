@@ -35,6 +35,8 @@ class UserFactory(factory.alchemy.SQLAlchemyModelFactory):
 
     is_active = factory.Faker('boolean', chance_of_getting_true=80)
 
+    is_deleted = factory.Faker('boolean', chance_of_getting_true=20)
+
     created_at = factory.Faker(
         'date_time_between',
         start_date="-7d",
