@@ -32,6 +32,7 @@ class Site(BaseModel):
         db.ForeignKey("provinces.id", ondelete="RESTRICT", onupdate="RESTRICT"),
         nullable=False,
     )
+    city: Mapped[str] = mapped_column(db.String(128), nullable=False)
     short_description: Mapped[str] = mapped_column(db.String(255), nullable=False)
     full_description: Mapped[str] = mapped_column(db.Text, nullable=False)
     location: Mapped[WKTElement] = mapped_column(
