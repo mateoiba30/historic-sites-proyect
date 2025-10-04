@@ -3,14 +3,15 @@ from src.core.services.users_service import create_user, get_user_by_id, update_
 from src.web.forms.users.create import CreateUserForm
 from src.web.forms.users.update import UpdateUserForm
 from src.web.forms.users.index import FilterUsersForm
-
+from src.web.decorators.auth_decorators import protected_route
 
 users_bp = Blueprint("users", __name__, url_prefix="/users")
 
 TEMPLATE_FOLDER = "/pages/users/"
 
 
-@users_bp.route("/")
+@users_bp.get("/")
+@protected_route
 def index():
     """Listar todos los usuarios"""
 
@@ -33,7 +34,8 @@ def index():
     )
 
 
-@users_bp.route("/<int:user_id>")
+@users_bp.get("/<int:user_id>")
+@protected_route
 def show(user_id):
     """Mostrar vista del usuario con id"""
     user = get_user_by_id(user_id)
@@ -48,14 +50,16 @@ def show(user_id):
     )
 
 
-@users_bp.route("/create")
+@users_bp.get("/create")
+@protected_route
 def create():
     """Mostrar vista para crear un usuario"""
 
     return render_template(TEMPLATE_FOLDER + "create.html.jinja", form=CreateUserForm())
 
 
-@users_bp.route("/edit/<int:user_id>")
+@users_bp.get("/edit/<int:user_id>")
+@protected_route
 def edit(user_id):
     """Mostrar vista para editar usuario con id"""
     user = get_user_by_id(user_id)
@@ -80,7 +84,8 @@ def edit(user_id):
     )
 
 
-@users_bp.route("/store", methods=["POST"])
+@users_bp.post("/store")
+@protected_route
 def store():
     """Crear un nuevo usuario"""
     form = CreateUserForm()
@@ -105,7 +110,8 @@ def store():
     return redirect(url_for("users.create"))
 
 
-@users_bp.route("/update/<int:user_id>", methods=["POST"])
+@users_bp.post("/update/<int:user_id>")
+@protected_route
 def update(user_id):
     """Actualizar un usuario existente, Nicoten was here"""
     user = get_user_by_id(user_id)
@@ -147,7 +153,8 @@ def update(user_id):
         return redirect(url_for("users.edit", user_id=user_id))
 
 
-@users_bp.route("/destroy/<int:user_id>", methods=["POST"])
+@users_bp.post("/destroy/<int:user_id>")
+@protected_route
 def destroy(user_id):
     """Eliminar usuario (baja lógica)"""
     # TODO: Obtener usuario actual de la sesión cuando esté implementado
