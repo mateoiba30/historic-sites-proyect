@@ -20,6 +20,5 @@ def protected_route(f):
         if not is_authenticated():
             flash("Debes iniciar sesión para ver esta página", "danger")
             return redirect(url_for("auth.login"))
-        load_session_user()
         return f(*args, **kwargs)
     return decorated_function

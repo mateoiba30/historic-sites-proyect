@@ -4,7 +4,7 @@ from src.core.services.tags_service import get_tags_filtered, create_tag, find_b
 from src.web.forms.tags.create import CreateTagForm
 from src.web.forms.tags.update import UpdateTagForm
 from src.web.forms.tags.index import FilterTagsForm
-from web.decorators.auth_decorators import protected_route
+from src.web.decorators.auth_decorators import protected_route
 
 tags_bp = Blueprint('tags', __name__, url_prefix='/tags')
 
