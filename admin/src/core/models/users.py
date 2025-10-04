@@ -19,7 +19,8 @@ class User(BaseModel):
     first_name: Mapped[str] = mapped_column(db.String(200), nullable=False)
     last_name: Mapped[str] = mapped_column(db.String(200), nullable=False)
     password: Mapped[str] = mapped_column(db.String(128), nullable=False)
-    is_active: Mapped[bool] = mapped_column(db.Boolean, nullable=False, default=True)
+    is_active: Mapped[bool] = mapped_column(db.Boolean, nullable=False, default=True) #identifica tambien si está bloqueado
+    is_deleted: Mapped[bool] = mapped_column(db.Boolean, nullable=False, default=False) #identifica si el usuario se eliminó (baja lógica)
     is_sysadmin: Mapped[bool] = mapped_column(db.Boolean, nullable=False, default=False)
     role_id: Mapped[int] = mapped_column(
         db.BigInteger,
