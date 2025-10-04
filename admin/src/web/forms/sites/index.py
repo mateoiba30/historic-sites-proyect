@@ -43,7 +43,7 @@ class FilterSitesForm(FlaskForm):
             ("Tierra del Fuego", "Tierra del Fuego"),
             ("Tucumán", "Tucumán"),
         ],
-        default="Buenos Aires",
+        default="",
     )
 
     tags = SelectMultipleField(
@@ -55,6 +55,7 @@ class FilterSitesForm(FlaskForm):
     state = SelectField(
         "Estado de conservación",
         choices=[
+            ("", "Todos los estados"),
             (ConservationStatus.GOOD.value, 'Bueno'),
             (ConservationStatus.REGULAR.value, 'Regular'),
             (ConservationStatus.POOR.value, 'Malo'),
