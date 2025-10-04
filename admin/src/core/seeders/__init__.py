@@ -4,6 +4,7 @@ from src.core.seeders import (
     user_seeder,
     site_categories_seeder,
     tags_seeder,
+    provinces_seeder,
 )
 
 
@@ -25,4 +26,6 @@ def seed():
     print("🌱 Sembrando usuarios...")
     user_seeder.run()
 
+    print("🌱 Sembrando provincias...")
+    provinces_seeder.run()
     print("🌳 Base de datos sembrada con éxito.")

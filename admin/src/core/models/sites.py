@@ -27,6 +27,11 @@ class Site(BaseModel):
 
     id: Mapped[int] = mapped_column(db.BigInteger, primary_key=True, autoincrement=True)
     name: Mapped[str] = mapped_column(db.String(128), nullable=False)
+    province_id: Mapped[int] = mapped_column(
+        db.BigInteger,
+        db.ForeignKey("provinces.id", ondelete="RESTRICT", onupdate="RESTRICT"),
+        nullable=False,
+    )
     short_description: Mapped[str] = mapped_column(db.String(255), nullable=False)
     full_description: Mapped[str] = mapped_column(db.Text, nullable=False)
     location: Mapped[WKTElement] = mapped_column(
@@ -34,8 +39,8 @@ class Site(BaseModel):
     )
     conservation_status: Mapped[ConservationStatus] = mapped_column(
         "ConservationStatus",
-        db.Enum(ConservationStatus, name="conservation_status"), 
-        nullable=False
+        db.Enum(ConservationStatus, name="conservation_status"),
+        nullable=False,
     )
     inauguration_date: Mapped[int] = mapped_column(db.BigInteger, nullable=False)
     category_id: Mapped[int] = mapped_column(
@@ -56,6 +61,7 @@ class Site(BaseModel):
     )
 
     # Relaciones:
+    province: Mapped["Province"] = relationship("Province", back_populates="sites")
     events: Mapped[List["SiteEvent"]] = relationship(back_populates="site")
     category: Mapped["SiteCategory"] = relationship(
         "SiteCategory", back_populates="sites"
