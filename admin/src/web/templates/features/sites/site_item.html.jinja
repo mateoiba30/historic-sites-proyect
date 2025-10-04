@@ -1,14 +1,10 @@
-{% macro site_item(id, name, short_description, conservation_status, category_name, is_visible, is_active, city,
-province_slug) -%}
+{% macro site_item(id, name, short_description, conservation_status, category_name, is_visible, is_active) -%}
 <a href="{{ url_for('sites.show', site_id=id) }}"
     class="bg-body-tertiary p-3 rounded shadow d-block text-decoration-none text-reset h-100">
     <h3 class="h4 mb-1 text-truncate">{{ name }}</h3>
     <p class="text-secondary mb-2 text-truncate">{{ short_description }}</p>
     <p class="text-muted small mb-2">
         <i class="fa-solid fa-layer-group"></i> {{ category_name }}
-    </p>
-    <p class="text-muted small mb-2">
-        <i class="fa-solid fa-map-marker-alt"></i> {{ city }}, {{ province_slug }}
     </p>
     <div class="d-flex gap-2 flex-wrap">
         {{ conservation_badge(conservation_status) }}

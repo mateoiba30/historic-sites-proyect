@@ -62,6 +62,7 @@ def show(site_id: int):
     site = get_site_by_id(site_id)
     if not site:
         abort(404)
+
     return render_template(TEMPLATE_FOLDER + "show.html.jinja", site=site)
 
 
