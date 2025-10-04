@@ -2,29 +2,19 @@
 
 {% extends "layouts/auth.html.jinja" %}
 
-{% block title %} Login {% endblock %}
+{% block title %} Iniciar sesión {% endblock %}
 
 {% block content %}
-<form class="login-form d-flex flex-column gap-3" method="POST" action="{{ url_for('auth.login_post') }}">
+<form class="d-flex flex-column gap-3" method="POST" action="{{ url_for('auth.login_post') }}">
     <h2 class="h4">Iniciar Sesión</h2>
+    {{ form.csrf_token }}
+    <div>
+        {{ input(form.email) }}
+    </div>
 
-    {{ input(
-        "email",
-        "Correo",
-        type="text",
-        required=true,
-        autocomplete="email",
-        placeholder="Ingresa tu correo"
-    ) }}
-
-    {{ input(
-        "password",
-        "Contraseña",
-        type="password",
-        required=true,
-        autocomplete="current-password",
-        placeholder="Ingresa tu contraseña"
-    ) }}
+    <div>
+        {{ input(form.password) }}
+    </div>
 
     <button type="submit" class="btn btn-primary w-100 mt-3">
         Iniciar Sesión
@@ -32,8 +22,6 @@
 </form>
 
 {% if error %}
-    <div class="error-message">
-        {{ error }}
-    </div>
+    <small class="text-danger mt-3 d-block">{{ error }}</small>
 {% endif %}
 {% endblock %}

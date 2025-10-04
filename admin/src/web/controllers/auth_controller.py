@@ -11,22 +11,24 @@ TEMPLATE_FOLDER = '/pages/auth/'
 def login():
     if is_authenticated():
         return redirect('/')
-    return render_template(TEMPLATE_FOLDER + "login.html.jinja")
+    return render_template(TEMPLATE_FOLDER + "login.html.jinja", form=LoginForm())
 
 
 @auth_bp.post("/")
 def login_post():
-    email = request.form.get("email")
-    password = request.form.get("password")
+    form = LoginForm()
 
-    if validate_user(email, password):
+    if not form.validate_on_submit():
+        return render_template(TEMPLATE_FOLDER + "login.html.jinja", form=form)
+
+    if validate_user(form.email.data, form.password.data):
         # Si el auth es exitoso, redirigir a otra página
-        session["user"] = email
+        session["user"] = form.email.data
         return redirect('/')
     else:
         # Si falla, mostrar error
         error = "Usuario o contraseña incorrectos"
-        return render_template(TEMPLATE_FOLDER + "login.html.jinja", error=error)
+        return render_template(TEMPLATE_FOLDER + "login.html.jinja", form=form, error=error)
 
 
 @auth_bp.route("/logout")
