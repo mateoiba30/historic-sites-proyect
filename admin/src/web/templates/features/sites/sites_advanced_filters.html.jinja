@@ -1,3 +1,8 @@
+{% from 'components/forms/input.html.jinja' import input %}
+{% from 'components/forms/select.html.jinja' import select %}
+{% from 'components/forms/boolean.html.jinja' import boolean %}
+{% from 'components/forms/multiselect.html.jinja' import multiselect %}
+
 {% macro sites_advanced_filters(form) -%}
     <button
         class="btn btn-sm btn-outline-secondary d-block ms-auto" type="button"
@@ -16,7 +21,45 @@
             action="{{url_for("sites.index")}}"
             class="d-flex gap-3 flex-wrap"
         >
-            <div>Búsqueda avanzada...</div>
+            <div class="col-lg-4">
+                {{ input(form.city) }}
+            </div>
+
+            <div class="col-lg-4">
+                {{ select(form.province) }}
+            </div>
+
+            <div class="col-lg-4">
+                {{ multiselect(form.tags) }}
+            </div>
+
+            <div class="col-lg-4">
+                {{ select(form.state) }}
+            </div>
+
+            <div class="col-lg-4">
+                {{ input(form.registration_date_from) }}
+            </div>
+
+            <div class="col-lg-4">
+                {{ input(form.registration_date_to) }}
+            </div>
+
+            <div class="col-lg-4">
+                {{ input(form.name_or_description) }}
+            </div>
+
+            <div class="col-sm-4 col-lg-2">
+                {{ select(form.order_by) }}
+            </div>
+
+            <div class="col-sm-4 col-lg-2">
+                {{ select(form.order_type) }}
+            </div>
+
+            <div class="col-lg-4">
+                {{ boolean(form.visibility) }}
+            </div>
 
             <div class="w-100">
                 <button class="btn btn-secondary d-block ms-auto">

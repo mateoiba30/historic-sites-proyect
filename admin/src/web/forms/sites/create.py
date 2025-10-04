@@ -42,7 +42,7 @@ class CreateSiteForm(FlaskForm):
             ("", "-- seleccione una opción --", {"disabled": True}),
             (ConservationStatus.GOOD.value, 'Bueno'),
             (ConservationStatus.REGULAR.value, 'Regular'),
-            (ConservationStatus.POOR.value, 'Pobre'),
+            (ConservationStatus.POOR.value, 'Malo'),
         ],
         default='',
         coerce=converter_builder(ConservationStatus),
