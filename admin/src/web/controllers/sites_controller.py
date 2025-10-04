@@ -21,24 +21,21 @@ def index():
     # Crear el formulario con los argumentos de la request
     form = FilterSitesForm(request.args)
 
-    # Obtener tags como lista (SelectMultipleField devuelve lista)
-    tags_list = request.args.getlist("tags")
-
     # Manejar el checkbox de visibilidad
     visibility_value = None
     if form.visibility.data:  # Si el checkbox está marcado
         visibility_value = "true"
 
     sites_pagination = get_sites_filtered(
-        city=request.args.get("city"),
-        province=int(request.args.get("province")),
-        tags=tags_list if tags_list else None,
-        state=request.args.get("state"),
-        registration_date_from=request.args.get("registration_date_from"),
-        registration_date_to=request.args.get("registration_date_to"),
-        name_or_description=request.args.get("name_or_description"),
-        order_by=request.args.get("order_by"),
-        order_type=request.args.get("order_type"),
+        city=form.data.get("city"),
+        province=form.data.get("province"),
+        tags=form.data.get("tags"),
+        state=form.data.get("state"),
+        registration_date_from=form.data.get("registration_date_from"),
+        registration_date_to=form.data.get("registration_date_to"),
+        name_or_description=form.data.get("name_or_description"),
+        order_by=form.data.get("order_by"),
+        order_type=form.data.get("order_type"),
         visibility=visibility_value,
         page=int(request.args.get("page", "1")),
     )

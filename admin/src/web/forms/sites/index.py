@@ -10,6 +10,7 @@ from wtforms.validators import Length, Optional
 from core.services.provinces_service import get_provinces_name_asc
 from src.core.models.sites import ConservationStatus
 from src.core.services.tags_service import get_tags_name_asc
+from src.web.utils.form_filters import converter_builder
 
 
 class FilterSitesForm(FlaskForm):
@@ -24,10 +25,13 @@ class FilterSitesForm(FlaskForm):
     province = SelectField(
         "Provincia",
         choices=[],
+        coerce=converter_builder(int),
         default=(0, "Todas las provincias"),
     )
 
-    tags = SelectMultipleField("Tags", choices=[], validators=[Optional()])
+    tags = SelectMultipleField(
+        "Tags", choices=[], validators=[Optional()], coerce=converter_builder(int)
+    )
 
     state = SelectField(
         "Estado de conservación",
@@ -97,7 +101,7 @@ class FilterSitesForm(FlaskForm):
         super(FilterSitesForm, self).__init__(*args, **kwargs)
 
         # Populate tags choices
-        self.tags.choices = [(str(tag.id), tag.name) for tag in get_tags_name_asc()]
-        self.province.choices = [
+        self.tags.choices = [(tag.id, tag.name) for tag in get_tags_name_asc()]
+        self.province.choices = [(0, "Todas las provincias")] + [
             (prov.id, prov.slug) for prov in get_provinces_name_asc()
         ]

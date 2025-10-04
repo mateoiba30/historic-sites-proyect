@@ -43,8 +43,8 @@ def create_site(
 
 def get_sites_filtered(
     city: Optional[str] = None,
-    province: Optional[str] = None,
-    tags: Optional[List[str]] = None,
+    province: Optional[int] = None,
+    tags: Optional[List[int]] = None,
     state: Optional[str] = None,
     registration_date_from: Optional[str] = None,
     registration_date_to: Optional[str] = None,
@@ -69,18 +69,7 @@ def get_sites_filtered(
 
     # Filtro por tags (SelectMultipleField devuelve lista de strings)
     if tags and len(tags) > 0:
-        # Filtrar tags vacíos y convertir a enteros
-        tag_ids = []
-        for tag in tags:
-            if tag and tag.strip():
-                try:
-                    tag_ids.append(int(tag))
-                except ValueError:
-                    continue
-
-        if tag_ids:
-            # Filtrar sitios que tengan cualquiera de los tags seleccionados
-            query = query.join(Site.tags).filter(Tag.id.in_(tag_ids))
+        query = query.join(Site.tags).filter(Tag.id.in_(tags))
 
     # Filtro por estado de conservación
     if state and state.strip():
@@ -140,12 +129,11 @@ def get_sites_filtered(
             else:
                 query = query.order_by(Site.inauguration_date.asc())
         elif order_by == "city":
-            # Comentado hasta migración de BD
-            # if order_type == "desc":
-            #     query = query.order_by(Site.city.desc())
-            # else:
-            #     query = query.order_by(Site.city.asc())
-            pass
+            if order_type == "desc":
+                query = query.order_by(Site.city.desc())
+            else:
+                query = query.order_by(Site.city.asc())
+
         else:
             # Ordenamiento por defecto si el campo no es reconocido
             query = query.order_by(Site.name.asc())
