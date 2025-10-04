@@ -61,13 +61,11 @@ def get_sites_filtered(
 
     # Filtro por ciudad (comentado hasta migración de BD)
     if city and city.strip():
-        # query = query.filter(Site.city.ilike(f"%{city}%"))
-        pass
+        query = query.filter(Site.city.ilike(f"%{city}%"))
 
     # Filtro por provincia (comentado hasta migración de BD)
-    if province and province.strip() and province != "":
-        # query = query.filter(Site.province == province)
-        pass
+    if province and province != 0:
+        query = query.filter(Site.province_id == province)
 
     # Filtro por tags (SelectMultipleField devuelve lista de strings)
     if tags and len(tags) > 0:

@@ -31,7 +31,7 @@ def index():
 
     sites_pagination = get_sites_filtered(
         city=request.args.get("city"),
-        province=request.args.get("province"),
+        province=int(request.args.get("province")),
         tags=tags_list if tags_list else None,
         state=request.args.get("state"),
         registration_date_from=request.args.get("registration_date_from"),

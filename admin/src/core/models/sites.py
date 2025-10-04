@@ -14,6 +14,7 @@ if TYPE_CHECKING:
     from .site_events import SiteEvent
     from .site_categories import SiteCategory
     from .tags import Tag
+    from .provinces import Province
 
 
 class ConservationStatus(enum.Enum):
