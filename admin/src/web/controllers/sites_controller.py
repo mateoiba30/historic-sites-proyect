@@ -269,7 +269,7 @@ def export_to_csv():
     response = make_response(output.getvalue())
     
     # Configurar headers para descarga de archivo CSV
-    filename = f"sitios_historicos_{datetime.now().strftime('%Y%m%d_%H%M%S')}.csv"
+    filename = f"sitios_{datetime.now().strftime('%Y%m%d_%H%M')}.csv"
     response.headers['Content-Type'] = 'text/csv; charset=utf-8'
     response.headers['Content-Disposition'] = f'attachment; filename={filename}'
     
@@ -385,7 +385,7 @@ def export_to_csv_expanded():
     response = make_response(output.getvalue())
     
     # Configurar headers para descarga de archivo CSV
-    filename = f"sitios_historicos_expandido_{datetime.now().strftime('%Y%m%d_%H%M%S')}.csv"
+    filename = f"sitios_expandido_{datetime.now().strftime('%Y%m%d_%H%M')}.csv"
     response.headers['Content-Type'] = 'text/csv; charset=utf-8'
     response.headers['Content-Disposition'] = f'attachment; filename={filename}'
     
