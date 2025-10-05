@@ -4,7 +4,7 @@ from src.core.services.tags_service import get_tags_filtered, create_tag, find_b
 from src.web.forms.tags.create import CreateTagForm
 from src.web.forms.tags.update import UpdateTagForm
 from src.web.forms.tags.index import FilterTagsForm
-from src.web.decorators.auth_decorators import protected_route
+from src.web.decorators.auth_decorators import protected_route, can
 
 tags_bp = Blueprint('tags', __name__, url_prefix='/tags')
 
@@ -13,6 +13,7 @@ TEMPLATE_FOLDER = '/pages/tags/'
 
 @tags_bp.get('/')
 @protected_route
+@can('tags_index')
 def index():
     """Mostrar vista con un listado de tags"""
 
@@ -35,6 +36,7 @@ def index():
 
 @tags_bp.get('/create')
 @protected_route
+@can('tags_create')
 def create():
     """Mostrar vista para crear un tag"""
     return render_template(TEMPLATE_FOLDER + 'create.html.jinja', form=CreateTagForm())
@@ -42,6 +44,7 @@ def create():
 
 @tags_bp.get('/edit/<int:tag_id>')
 @protected_route
+@can('tags_edit')
 def edit(tag_id: int):
     """Mostrar vista para editar un tag"""
     tag = find_by_id(tag_id)
@@ -55,6 +58,7 @@ def edit(tag_id: int):
 
 @tags_bp.post('/store')
 @protected_route
+@can('tags_create')
 def store():
     """Crear un tag"""
     form = CreateTagForm()
@@ -74,6 +78,7 @@ def store():
 
 @tags_bp.post('/update/<int:tag_id>')
 @protected_route
+@can('tags_edit')
 def update(tag_id: int):
     """Editar un tag"""
     tag = find_by_id(tag_id)
@@ -96,6 +101,7 @@ def update(tag_id: int):
 
 @tags_bp.post('/destroy/<int:tag_id>')
 @protected_route
+@can('tags_destroy')
 def destroy(tag_id: int):
     """Eliminar un tag"""
     tag = find_by_id(tag_id)
