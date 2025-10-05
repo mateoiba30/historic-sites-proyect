@@ -7,6 +7,7 @@ from flask import (
     url_for,
     abort,
     make_response,
+    g,
 )
 import csv
 import io
@@ -53,6 +54,7 @@ def index():
         order_type=form.data.get("order_type"),
         visibility=form.data.get("visibility"),
         page=int(request.args.get("page", "1")),
+        is_sysadmin=g.user.is_sysadmin,
     )
 
     # Preparar argumentos para mantener filtros en paginación
@@ -213,6 +215,7 @@ def export_to_csv():
         order_type=form.data.get("order_type"),
         visibility=form.data.get("visibility"),
         page=int(request.args.get("page", "1")),
+        is_sysadmin=g.user.is_sysadmin,
     )
 
     return create_csv(sites)

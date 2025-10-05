@@ -52,11 +52,15 @@ def _build_sites_query(
     order_by: Optional[str] = None,
     order_type: Optional[str] = None,
     visibility: Optional[str] = None,
+    is_sysadmin: bool = False,
 ):
     """
     Función base para construir la query de sitios con todos los filtros aplicados
     """
     query = db.session.query(Site)
+
+    if not is_sysadmin:
+        query = query.filter(Site.is_active == True)  # Solo activos
 
     # Filtro por ciudad (comentado hasta migración de BD)
     if city and city.strip():
@@ -155,6 +159,7 @@ def get_sites_filtered(
     order_type: Optional[str] = None,
     visibility: Optional[str] = None,
     page: int = 1,
+    is_sysadmin: bool = False,
 ):
     """
     Obtener un listado paginado dado los parámetros dados
@@ -170,6 +175,7 @@ def get_sites_filtered(
         order_by=order_by,
         order_type=order_type,
         visibility=visibility,
+        is_sysadmin=is_sysadmin,
     )
 
     # Paginación
@@ -268,11 +274,9 @@ def delete_site(site_id: int) -> bool:
     if not site:
         return False
 
-    # Limpiar las relaciones con tags en la tabla pivote
-    site.tags = []
+    # Eliminar el sitio de manera logica
+    site.is_active = False
 
-    # Eliminar el sitio
-    db.session.delete(site)
     db.session.commit()
 
     return True
