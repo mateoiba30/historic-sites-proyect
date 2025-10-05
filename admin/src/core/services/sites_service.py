@@ -145,8 +145,8 @@ def _build_sites_query(
 
 def get_sites_filtered(
     city: Optional[str] = None,
-    province: Optional[str] = None,
-    tags: Optional[List[str]] = None,
+    province: Optional[int] = None,
+    tags: Optional[List[int]] = None,
     state: Optional[str] = None,
     registration_date_from: Optional[str] = None,
     registration_date_to: Optional[str] = None,
