@@ -1,4 +1,4 @@
-from src.core.services.authentication_service import load_session_user, is_authenticated
+from src.core.services.auth_service import load_session_user, is_authenticated
 
 def auth_middlewares(app):
     @app.before_request

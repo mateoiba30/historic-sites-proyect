@@ -5,11 +5,11 @@
 {% block __base_content %}
 
 {{ navbar([
-    { 'href': url_for('sites.index'), 'value': 'Sitios históricos' },
-    { 'href': '/propuestas', 'value': 'Propuesta' },
+    { 'href': url_for('sites.index'), 'value': 'Sitios históricos', 'permission': 'sites_index' },
+    { 'href': '/propuestas', 'value': 'Propuestas' },
     { 'href': '/reseñas', 'value': 'Reseñas' },
-    { 'href': url_for('users.index'), 'value': 'Usuarios' },
-    { 'href': url_for('tags.index'), 'value': 'Tags' },
+    { 'href': url_for('users.index'), 'value': 'Usuarios', 'permission': 'users_index' },
+    { 'href': url_for('tags.index'), 'value': 'Tags', 'permission': 'tags_index' },
 ])}}
 
 <main class="container-md">
