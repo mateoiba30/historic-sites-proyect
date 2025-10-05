@@ -10,12 +10,12 @@ class FilterUsersForm(FlaskForm):
         ]
     )
 
-    is_active = SelectField(
+    is_blocked = SelectField(
         "Estado",
         choices=[
             ("all", "Todos"),
-            ("true", "Activos"),
-            ("false", "Inactivos"),
+            ("true", "Bloqueados"),
+            ("false", "No bloqueados"),
         ],
         default="all",
     )

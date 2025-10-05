@@ -13,7 +13,7 @@ def is_authenticated():
 
 
 def load_session_user():
-    g.user = get_user_by_id(session.get("user_id"))
+    g.user = get_user_by_id(session.get("user_id") if is_authenticated() else None)
 
 
 def verify_password(password: str, hashed_password: str) -> bool:
@@ -24,8 +24,14 @@ def verify_password(password: str, hashed_password: str) -> bool:
 def login(email: str, password: str):
     user = get_user_by_email(email)
 
-    if user is None or not verify_password(password, user.password):
+    if (
+        user is None
+        or not user.is_active
+        or user.is_blocked
+        or not verify_password(password, user.password)
+    ):
         return False, "Usuario o contraseña incorrectos"
+
 
     session.clear()
     regenerate = getattr(current_app.session_interface, "regenerate", None)
