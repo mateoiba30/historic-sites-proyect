@@ -13,6 +13,7 @@ from src.cli.cli_actions import register_cli_commands
 from src.web.utils.jinja_filters import register_custom_jinja_filters
 from src.web.handlers import register_error_handlers
 from web.middlewares import register_middlewares
+from web.utils.jinja_functions import register_custom_jinja_functions
 
 load_dotenv()
 
@@ -31,6 +32,7 @@ def create_app(env="development", static_folder="../../static"):
     register_blueprints(app)
     register_cli_commands(app)
     register_custom_jinja_filters(app)
+    register_custom_jinja_functions(app)
     register_error_handlers(app)
     register_middlewares(app)
 
