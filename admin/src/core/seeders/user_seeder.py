@@ -13,7 +13,6 @@ def run():
             last_name="Admin",
             role=db.session.query(Role).filter_by(name="admin").first(),
             is_sysadmin=True,
-            is_active=True,
             password=HASHED_PASSWORD,
         )
         db.session.add(sysadmin)
@@ -25,8 +24,6 @@ def run():
             first_name="Admin",
             last_name="User",
             role=db.session.query(Role).filter_by(name="admin").first(),
-            is_sysadmin=False,
-            is_active=True,
             password=HASHED_PASSWORD,
         )
         db.session.add(admin)
@@ -38,8 +35,6 @@ def run():
             first_name="Editor",
             last_name="User",
             role=db.session.query(Role).filter_by(name="editor").first(),
-            is_sysadmin=False,
-            is_active=True,
             password=HASHED_PASSWORD,
         )
         db.session.add(editor)

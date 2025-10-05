@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, request, flash, redirect, url_for, session
+from flask import Blueprint, render_template, request, flash, redirect, url_for, session, g
 from src.core.services.users_service import create_user, get_user_by_id, update_user, delete_user, get_user_by_email, get_users_filtered
 from src.web.forms.users.create import CreateUserForm
 from src.web.forms.users.update import UpdateUserForm
@@ -17,10 +17,11 @@ def index():
 
     users_pagination = get_users_filtered(
         email=request.args.get("email"),
-        is_active=request.args.get("is_active", "all"),
+        is_blocked=request.args.get("is_blocked", "all"),
         role_id=request.args.get("role_id", "all"),
         order_by=request.args.get("order_by"),
         page=int(request.args.get("page", "1")),
+        current_user=g.user,
     )
 
     args = request.args.to_dict()
@@ -40,7 +41,7 @@ def show(user_id):
     """Mostrar vista del usuario con id"""
     user = get_user_by_id(user_id)
     
-    if not user:
+    if not user or (not user.is_active and not g.user.is_sysadmin):
         flash("Usuario no encontrado", "danger")
         return redirect(url_for("users.index"))
     
@@ -64,7 +65,7 @@ def edit(user_id):
     """Mostrar vista para editar usuario con id"""
     user = get_user_by_id(user_id)
     
-    if not user:
+    if not user or (not user.is_active and not g.user.is_sysadmin):
         flash("Usuario no encontrado", "danger")
         return redirect(url_for("users.index"))
     
@@ -113,10 +114,10 @@ def store():
 @users_bp.post("/update/<int:user_id>")
 @can('users_edit')
 def update(user_id):
-    """Actualizar un usuario existente, Nicoten was here"""
+    """Actualizar un usuario existente"""
     user = get_user_by_id(user_id)
     
-    if not user:
+    if not user or (not user.is_active and not g.user.is_sysadmin):
         flash("Usuario no encontrado", "danger")
         return redirect(url_for("users.index"))
     
@@ -143,7 +144,7 @@ def update(user_id):
         data["password"] = form.password.data
     
     # Actualizar usuario
-    result = update_user(user_id, data)
+    result = update_user(user, data)
     
     if result["success"]:
         flash(result["message"], "success")

@@ -7,34 +7,40 @@ from src.core.models.users import User
 
 
 def get_user_by_email(email: str) -> Optional[User]:
-    return db.session.query(User).filter_by(email=email, is_deleted=False).first()
+    return db.session.query(User).filter_by(email=email).first()
 
 
 def get_user_by_id(user_id: int) -> Optional[User]:
     """Obtener un usuario por su ID"""
-    return db.session.query(User).filter_by(id=user_id, is_deleted=False).first()
+    return db.session.query(User).filter_by(id=user_id).first()
 
 
 def get_id_by_email(email: str) -> Optional[int]:
-    return db.session.query(User).filter_by(email=email).first().id
+    return get_user_by_email(email).id
 
 
 def get_users_filtered(
+    current_user: User,
     email: str = "",
-    is_active: str = "",
+    is_blocked: str = "",
     role_id: str = "",
     order_by: str = "",
     page: int = 1,
 ) -> List[User]:
     """Obtener usuarios filtrados por parámetros dados"""
 
-    query = db.session.query(User).filter_by(is_deleted=False)
+    query = None
+    if current_user.is_sysadmin:
+        query = db.session.query(User)
+    else:
+        query = db.session.query(User).filter_by(is_active = True, is_sysadmin = False)
+
     if email:
         query = query.filter(User.email.ilike(f"%{email}%"))
-    if is_active == "true":
-        query = query.filter_by(is_active=True)
-    elif is_active == "false":
-        query = query.filter_by(is_active=False)
+    if is_blocked == "true":
+        query = query.filter_by(is_blocked=True)
+    elif is_blocked == "false":
+        query = query.filter_by(is_blocked=False)
     if role_id and role_id != "all":
         query = query.filter_by(role_id=role_id)
     if order_by == "created_at:desc":
@@ -85,7 +91,7 @@ def get_users_filtered(
 # TODO: Poner current user después
 def create_user(data):
     """Función para crear usuario"""
-    if db.session.query(User).filter_by(email=data["email"]).first():
+    if get_user_by_email(data["email"]):
         return {
             "success": False,
             "message": f"El email '{data.get('email')}' ya está registrado",
@@ -102,18 +108,11 @@ def create_user(data):
     }
 
 
-def update_user(user_id, data):
+def update_user(user, data):
     """Actualizar un usuario existente"""
-    user = get_user_by_id(user_id)
-
-    if not user:
-        return {
-            "success": False,
-            "message": f"Usuario con id {user_id} no encontrado",
-        }
 
     # Verificar unicidad del email solo si cambió
-    if data.get("email") != user.email and db.session.query(User).filter_by(email=data["email"]).first():
+    if data.get("email") != user.email and get_user_by_email(data["email"]):
         return {
             "success": False,
             "message": f"El email '{data.get('email')}' ya está registrado",
@@ -142,7 +141,7 @@ def update_user(user_id, data):
 
 # Función para eliminar usuario
 def delete_user(user_id):
-    user = db.session.query(User).filter_by(id=user_id)
+    user = get_user_by_id(user_id)
 
     # verificamos existencia del usuario:
     if not user:
