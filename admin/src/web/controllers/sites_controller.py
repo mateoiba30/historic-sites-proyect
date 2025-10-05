@@ -12,6 +12,7 @@ from src.core.services.sites_service import (
 )
 from src.web.forms.sites.create import CreateSiteForm
 from src.web.forms.sites.index import FilterSitesForm
+from src.web.decorators.auth_decorators import can
 
 sites_bp = Blueprint("sites", __name__, url_prefix="/sites")
 
@@ -19,31 +20,29 @@ TEMPLATE_FOLDER = "/pages/sites/"
 
 
 @sites_bp.get("/")
+@can('sites_index')
 def index():
     """Mostrar vista con un listado de sitios históricos"""
-    
+
     # Crear el formulario con los argumentos de la request
     form = FilterSitesForm(request.args)
-    
-    # Obtener tags como lista (SelectMultipleField devuelve lista)
-    tags_list = request.args.getlist("tags")
-    
+
     # Manejar el checkbox de visibilidad
-    visibility_value = None
-    if form.visibility.data:  # Si el checkbox está marcado
-        visibility_value = "true"
-    
+    # visibility_value = None
+    # if form.visibility.data:  # Si el checkbox está marcado
+    #     visibility_value = "true"
+
     sites_pagination = get_sites_filtered(
-        city=request.args.get("city"),
-        province=request.args.get("province"),
-        tags=tags_list if tags_list else None,
-        state=request.args.get("state"),
-        registration_date_from=request.args.get("registration_date_from"),
-        registration_date_to=request.args.get("registration_date_to"),
-        name_or_description=request.args.get("name_or_description"),
-        order_by=request.args.get("order_by"),
-        order_type=request.args.get("order_type"),
-        visibility=visibility_value,
+        city=form.data.get("city"),
+        province=form.data.get("province"),
+        tags=form.data.get("tags"),
+        state=form.data.get("state"),
+        registration_date_from=form.data.get("registration_date_from"),
+        registration_date_to=form.data.get("registration_date_to"),
+        name_or_description=form.data.get("name_or_description"),
+        order_by=form.data.get("order_by"),
+        order_type=form.data.get("order_type"),
+        visibility=form.data.get("visibility"),
         page=int(request.args.get("page", "1")),
     )
 
@@ -54,28 +53,32 @@ def index():
     return render_template(
         TEMPLATE_FOLDER + "index.html.jinja",
         sites=sites_pagination.items,  # Los items de la paginación
-        pagination=sites_pagination,   # El objeto de paginación completo
+        pagination=sites_pagination,  # El objeto de paginación completo
         form=form,
-        args=args
+        args=args,
     )
 
 
 @sites_bp.get("/<int:site_id>")
+@can('sites_show')
 def show(site_id: int):
     """Mostrar vista del sitio histórico con id"""
     site = get_site_by_id(site_id)
     if not site:
         abort(404)
+
     return render_template(TEMPLATE_FOLDER + "show.html.jinja", site=site)
 
 
 @sites_bp.get("/create")
+@can('sites_create')
 def create():
     """Mostrar vista para crear un sitio histórico"""
     return render_template(TEMPLATE_FOLDER + "create.html.jinja", form=CreateSiteForm())
 
 
 @sites_bp.get("/edit/<int:site_id>")
+@can('sites_edit')
 def edit(site_id: int):
     """Mostrar vista para editar un sitio histórico"""
     site = get_site_by_id(site_id)
@@ -94,12 +97,15 @@ def edit(site_id: int):
         tags_ids=[tag.id for tag in site.tags],
         lat=site.lat,
         lng=site.lng,
+        province_id=site.province_id,
+        city=site.city,
     )
 
     return render_template(TEMPLATE_FOLDER + "edit.html.jinja", form=form, site=site)
 
 
 @sites_bp.post("/store")
+@can('sites_create')
 def store():
     """Crear un sitio histórico"""
     form = CreateSiteForm()
@@ -117,17 +123,20 @@ def store():
         tags_ids=form.tags_ids.data,
         lat=form.lat.data,
         lng=form.lng.data,
+        province_id=form.province_id.data,
+        city=form.city.data,
     )
 
     if site:
         flash("Sitio histórico creado con éxito", "success")
-        return redirect(url_for('sites.create'))
+        return redirect(url_for("sites.create"))
     else:
         flash("Error al crear el sitio histórico", "error")
         return render_template(TEMPLATE_FOLDER + "create.html.jinja", form=form)
 
 
 @sites_bp.post("/update/<int:site_id>")
+@can('sites_edit')
 def update(site_id: int):
     """Editar un sitio histórico"""
     site = get_site_by_id(site_id)
@@ -150,6 +159,8 @@ def update(site_id: int):
         tags_ids=form.tags_ids.data,
         lat=form.lat.data,
         lng=form.lng.data,
+        province_id=form.province_id.data,
+        city=form.city.data,
     )
 
     if updated_site:
@@ -161,6 +172,7 @@ def update(site_id: int):
 
 
 @sites_bp.post("/destroy/<int:site_id>")
+@can('sites_destroy')
 def destroy(site_id: int):
     """Eliminar un sitio histórico"""
     deleted = delete_site(site_id)
@@ -172,6 +184,7 @@ def destroy(site_id: int):
 
 
 @sites_bp.get("/csv")
+@can('sites_csv')
 def export_to_csv():
     """Exportar sitios filtrados a CSV"""
     

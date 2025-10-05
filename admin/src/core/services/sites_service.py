@@ -16,6 +16,8 @@ def create_site(
     conservation_status: ConservationStatus,
     inauguration_date: int,
     category_id: int,
+    city: str,
+    province_id: int,
     is_visible: bool,
     tags_ids: List[int],
     lat: str,
@@ -29,8 +31,10 @@ def create_site(
         inauguration_date=inauguration_date,
         category_id=category_id,
         is_visible=is_visible,
+        province_id=province_id,
+        city=city,
         location=WKTElement(f"POINT({lng} {lat})", srid=4326),
-        tags=get_tags_by_ids(tags_ids)
+        tags=get_tags_by_ids(tags_ids),
     )
     db.session.add(site)
     db.session.commit()
@@ -39,8 +43,8 @@ def create_site(
 
 def _build_sites_query(
     city: Optional[str] = None,
-    province: Optional[str] = None,
-    tags: Optional[List[str]] = None,
+    province: Optional[int] = None,
+    tags: Optional[List[int]] = None,
     state: Optional[str] = None,
     registration_date_from: Optional[str] = None,
     registration_date_to: Optional[str] = None,
@@ -56,28 +60,15 @@ def _build_sites_query(
 
     # Filtro por ciudad (comentado hasta migración de BD)
     if city and city.strip():
-        # query = query.filter(Site.city.ilike(f"%{city}%"))
-        pass
+        query = query.filter(Site.city.ilike(f"%{city}%"))
 
     # Filtro por provincia (comentado hasta migración de BD)
-    if province and province.strip() and province != "":
-        # query = query.filter(Site.province == province)
-        pass
+    if province and province != 0:
+        query = query.filter(Site.province_id == province)
 
     # Filtro por tags (SelectMultipleField devuelve lista de strings)
     if tags and len(tags) > 0:
-        # Filtrar tags vacíos y convertir a enteros
-        tag_ids = []
-        for tag in tags:
-            if tag and tag.strip():
-                try:
-                    tag_ids.append(int(tag))
-                except ValueError:
-                    continue
-
-        if tag_ids:
-            # Filtrar sitios que tengan cualquiera de los tags seleccionados
-            query = query.join(Site.tags).filter(Tag.id.in_(tag_ids))
+        query = query.join(Site.tags).filter(Tag.id.in_(tags))
 
     # Filtro por estado de conservación
     if state and state.strip():
@@ -90,7 +81,7 @@ def _build_sites_query(
     # Filtro por rango de fechas de registro
     if registration_date_from and registration_date_from.strip():
         try:
-            start_date = datetime.strptime(registration_date_from, '%Y-%m-%d')
+            start_date = datetime.strptime(registration_date_from, "%Y-%m-%d")
             # Convertir a datetime al inicio del día
             start_datetime = datetime.combine(start_date.date(), datetime.min.time())
             query = query.filter(Site.created_at >= start_datetime)
@@ -99,7 +90,7 @@ def _build_sites_query(
 
     if registration_date_to and registration_date_to.strip():
         try:
-            end_date = datetime.strptime(registration_date_to, '%Y-%m-%d')
+            end_date = datetime.strptime(registration_date_to, "%Y-%m-%d")
             # Convertir a datetime al final del día
             end_datetime = datetime.combine(end_date.date(), datetime.max.time())
             query = query.filter(Site.created_at <= end_datetime)
@@ -113,16 +104,16 @@ def _build_sites_query(
             db.or_(
                 Site.name.ilike(search_term),
                 Site.short_description.ilike(search_term),
-                Site.full_description.ilike(search_term)
+                Site.full_description.ilike(search_term),
             )
         )
 
-    # Filtro por visibilidad
-    if visibility and visibility.strip():
-        if visibility.lower() == "true":
-            query = query.filter(Site.is_visible == True)
-        elif visibility.lower() == "false":
-            query = query.filter(Site.is_visible == False)
+        # Filtro por visibilidad
+
+    if visibility == "true":
+        query = query.filter(Site.is_visible == True)
+    elif visibility == "false":
+        query = query.filter(Site.is_visible == False)
 
     # Ordenamiento
     if order_by and order_by.strip():
@@ -137,12 +128,11 @@ def _build_sites_query(
             else:
                 query = query.order_by(Site.inauguration_date.asc())
         elif order_by == "city":
-            # Comentado hasta migración de BD
-            # if order_type == "desc":
-            #     query = query.order_by(Site.city.desc())
-            # else:
-            #     query = query.order_by(Site.city.asc())
-            pass
+            if order_type == "desc":
+                query = query.order_by(Site.city.desc())
+            else:
+                query = query.order_by(Site.city.asc())
+
         else:
             # Ordenamiento por defecto si el campo no es reconocido
             query = query.order_by(Site.name.asc())
@@ -183,7 +173,7 @@ def get_sites_filtered(
     )
 
     # Paginación
-    per_page = int(getenv('PAGINATION_SIZE', 24))
+    per_page = int(getenv("PAGINATION_SIZE", 24))
     return query.paginate(page=page, per_page=per_page, error_out=False)
 
 
@@ -204,6 +194,8 @@ def update_site(
     tags_ids: List[int],
     lat: float,
     lng: float,
+    province_id: int,
+    city: str,
 ):
     """Actualizar un sitio existente"""
     # Actualizar los campos del sitio
@@ -214,6 +206,8 @@ def update_site(
     site.inauguration_date = inauguration_date
     site.category_id = category_id
     site.is_visible = is_visible
+    site.province_id = province_id
+    site.city = city
 
     # Si hay un nuevo punto en el edit, se actualiza
     if lat and lng:

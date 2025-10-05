@@ -9,12 +9,26 @@ def run():
     public = db.session.query(Role).filter_by(name="public").first()
 
     permissions = [
-        # Permisos para usuario:
-        Permission(name='user_index', roles=[admin, editor]),
-        Permission(name='user_show', roles=[admin, editor]),
-        Permission(name='user_new', roles=[admin]),
-        Permission(name='user_update', roles=[admin]),
-        Permission(name='user_destroy', roles=[admin]),
+        # Permisos para sites:
+        Permission(name='sites_index', roles=[admin, editor]),
+        Permission(name='sites_show', roles=[admin, editor]),
+        Permission(name='sites_create', roles=[admin, editor]),
+        Permission(name='sites_edit', roles=[admin, editor]),
+        Permission(name='sites_destroy', roles=[admin]),
+        Permission(name='sites_csv', roles=[admin]),
+
+        # Permisos para tags:
+        Permission(name='tags_index', roles=[admin, editor]),
+        Permission(name='tags_create', roles=[admin, editor]),
+        Permission(name='tags_edit', roles=[admin, editor]),
+        Permission(name='tags_destroy', roles=[admin, editor]),
+
+        # Permisos para users:
+        Permission(name='users_index', roles=[admin, editor]),
+        Permission(name='users_show', roles=[admin, editor]),
+        Permission(name='users_create', roles=[admin]),
+        Permission(name='users_edit', roles=[admin]),
+        Permission(name='users_destroy', roles=[admin]),
     ]
 
     for permission in permissions:

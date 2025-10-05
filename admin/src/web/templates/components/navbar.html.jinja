@@ -1,3 +1,5 @@
+{% from 'components/forms/csrf.input.jinja' import csrf %}
+
 {% macro navbar(links) -%}
 <nav class="navbar navbar-expand-md bg-body-tertiary mb-4 mb-sm-5">
     <div class="container-md">
@@ -18,17 +20,21 @@
             <!-- Links principales -->
             <ul class="navbar-nav">
                 {% for link in links %}
-                    {{ navbar_link(link) }}
+                    {{ navbar_link(**link) }}
                 {% endfor %}
             </ul>
 
             <!-- Dropdown del usuario -->
             <ul class="navbar-nav ms-auto">
                 <li class="nav-item dropdown">
-                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
-                       aria-expanded="false">
-                        John Doe
-                    </a>
+                    <button
+                        class="nav-link dropdown-toggle text-truncate"
+                        style="max-width: 20ch;"
+                        data-bs-toggle="dropdown"
+                        aria-expanded="false"
+                    >
+                        {{ g.user.first_name }} {{ g.user.last_name }}
+                    </button>
                     <ul class="dropdown-menu dropdown-menu-end">
                         <li>
                             <a class="dropdown-item" href="#">
@@ -36,9 +42,12 @@
                             </a>
                         </li>
                         <li>
-                            <a class="dropdown-item" href="#">
-                                <i class="fa-solid fa-arrow-right-from-bracket"></i> Cerrar sesión
-                            </a>
+                            <form method="POST" action="{{ url_for('auth.logout') }}">
+                                {{ csrf() }}
+                                <button class="dropdown-item" type="submit">
+                                    <i class="fa-solid fa-arrow-right-from-bracket"></i> Cerrar sesión
+                                </button>
+                            </form>
                         </li>
                     </ul>
                 </li>
@@ -49,13 +58,15 @@
 {%- endmacro %}
 
 
-{% macro navbar_link(link) -%}
-<li>
-    <a
-        href="{{ link.href }}"
-        class="{{ ('nav-link', request.path == link.href and 'active')|clsx }}"
-    >
-        {{ link.value }}
-    </a>
-</li>
+{% macro navbar_link(href, value, permission=None) -%}
+    {% if permission == None or can(permission)  %}
+        <li>
+            <a
+                href="{{ href }}"
+                class="{{ ('nav-link', request.path == href and 'active')|clsx }}"
+            >
+                {{ value }}
+            </a>
+        </li>
+    {% endif %}
 {%- endmacro %}

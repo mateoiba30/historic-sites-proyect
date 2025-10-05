@@ -37,12 +37,6 @@ class User(BaseModel):
     role: Mapped["Role"] = relationship("Role", back_populates="users")
     events: Mapped[List["SiteEvent"]] = relationship(back_populates="user")
 
-    def __init__(self, **kwargs):
-        kwargs["password"] = bcrypt.generate_password_hash(kwargs["password"]).decode(
-            "utf-8"
-        )
-        super().__init__(**kwargs)
-
     @property
     def is_admin(self):
         """Devuelve true si el usuario es un administrador"""
