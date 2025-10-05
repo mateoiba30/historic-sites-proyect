@@ -280,3 +280,26 @@ def delete_site(site_id: int) -> bool:
     db.session.commit()
 
     return True
+
+
+def restore_site(site_id: int) -> bool:
+    """
+    Restaurar un sitio eliminado (lógicamente)
+
+    Args:
+        site_id: ID del sitio a restaurar
+
+    Returns:
+        True si se restauró correctamente, False si no existe
+    """
+    site = get_site_by_id(site_id)
+
+    if not site:
+        return False
+
+    # Restaurar el sitio
+    site.is_active = True
+
+    db.session.commit()
+
+    return True

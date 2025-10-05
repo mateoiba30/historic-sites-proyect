@@ -10,6 +10,7 @@
 {'value': site.name},
 ]) %}
 <div class="d-flex gap-3 flex-wrap">
+    {% if can('sites_destroy') and site.is_active %}
     <form method="POST" action="{{ url_for('sites.destroy', site_id=site.id) }}"
         onsubmit="return confirm('¿Está seguro que desea eliminar este sitio histórico? Esta acción no se puede deshacer.');">
         {{ csrf() }}
@@ -18,6 +19,19 @@
             <i class="fa-solid fa-trash"></i>
         </button>
     </form>
+    {% endif %}
+
+    {% if can('sites_restore') and site.is_active == false %}
+    <form method="POST" action="{{ url_for('sites.restore', site_id=site.id) }}"
+        onsubmit="return confirm('¿Está seguro que desea restaurar este sitio histórico?');">
+        {{ csrf() }}
+        <button type="submit" class="btn btn-outline-success">
+            Restaurar sitio
+            <i class="fa-solid fa-undo"></i>
+        </button>
+    </form>
+    {% endif %}
+
     <a href="{{ url_for('sites.edit', site_id=site.id) }}" class="btn btn-primary">
         Editar sitio
         <i class="fa-solid fa-pen"></i>
@@ -140,7 +154,7 @@
     // Mapa para mostrar la ubicación del sitio
     const lat = {{ site.lat | float }};
     const lng = {{ site.lng | float }};
-    
+
     // Verificar que las coordenadas sean válidas
     if (lat && lng && !isNaN(lat) && !isNaN(lng)) {
         const map = L.map('map').setView([lat, lng], 13);

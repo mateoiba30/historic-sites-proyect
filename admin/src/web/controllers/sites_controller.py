@@ -19,6 +19,7 @@ from src.core.services.sites_service import (
     get_site_by_id,
     update_site,
     delete_site,
+    restore_site,
 )
 from src.web.forms.sites.create import CreateSiteForm
 from src.web.forms.sites.index import FilterSitesForm
@@ -86,6 +87,21 @@ def show(site_id: int):
 def create():
     """Mostrar vista para crear un sitio histórico"""
     return render_template(TEMPLATE_FOLDER + "create.html.jinja", form=CreateSiteForm())
+
+
+@sites_bp.post("/restore/<int:site_id>")
+@can("sites_restore")
+def restore(site_id: int):
+    """Eliminar un sitio histórico"""
+    restored = restore_site(site_id)
+
+    if restored:
+        flash("Sitio histórico restaurado con éxito", "success")
+    else:
+        flash(
+            "Error al restaurar el sitio histórico. No se encontró el sitio.", "error"
+        )
+    return redirect(url_for("sites.index"))
 
 
 @sites_bp.get("/edit/<int:site_id>")
