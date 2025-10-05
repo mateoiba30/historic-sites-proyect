@@ -7,10 +7,12 @@
 
 {% block content %}
     {% call page_header('Tags', [{'value':'Tags'}]) %}
-        <a href="{{ url_for('tags.create') }}" class="btn btn-primary">
-            Crear tag
-            <i class="fa-solid fa-plus"></i>
-        </a>
+        {% if can('tags_create') %}
+            <a href="{{ url_for('tags.create') }}" class="btn btn-primary">
+                Crear tag
+                <i class="fa-solid fa-plus"></i>
+            </a>
+        {% endif %}
     {% endcall %}
 
     {{ tags_filters(form) }}
