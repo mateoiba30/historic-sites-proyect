@@ -57,6 +57,5 @@ def can(user: User, permission: str) -> bool:
             permissions_roles.c.role_id == user.role_id,
             Permission.name == permission,
         )
-        .exists()
-        .scalar()
+        .first() is not None
     )
