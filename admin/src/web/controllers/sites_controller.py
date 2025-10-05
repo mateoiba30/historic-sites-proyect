@@ -95,7 +95,7 @@ def create():
 @can("sites_restore")
 def restore(site_id: int):
     """Eliminar un sitio histórico"""
-    restored = restore_site(site_id)
+    restored = restore_site(site_id, user_id = g.user.id)
 
     if restored:
         flash("Sitio histórico restaurado con éxito", "success")
@@ -191,6 +191,7 @@ def update(site_id: int):
         lng=form.lng.data,
         province_id=form.province_id.data,
         city=form.city.data,
+        user_id = g.user.id
     )
 
     if updated_site:
@@ -205,7 +206,7 @@ def update(site_id: int):
 @can("sites_destroy")
 def destroy(site_id: int):
     """Eliminar un sitio histórico"""
-    deleted = delete_site(site_id)
+    deleted = delete_site(site_id, user_id = g.user.id)
     if deleted:
         flash("Sitio histórico eliminado con éxito", "success")
     else:
