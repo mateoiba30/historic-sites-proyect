@@ -41,7 +41,7 @@ def create_site(
     return site
 
 
-def get_sites_filtered(
+def _build_sites_query(
     city: Optional[str] = None,
     province: Optional[int] = None,
     tags: Optional[List[int]] = None,
@@ -52,10 +52,9 @@ def get_sites_filtered(
     order_by: Optional[str] = None,
     order_type: Optional[str] = None,
     visibility: Optional[str] = None,
-    page: int = 1,
 ):
     """
-    Obtener un listado dado los parámetros dados
+    Función base para construir la query de sitios con todos los filtros aplicados
     """
     query = db.session.query(Site)
 
@@ -141,6 +140,38 @@ def get_sites_filtered(
         # Ordenamiento por defecto
         query = query.order_by(Site.name.asc())
 
+    return query
+
+
+def get_sites_filtered(
+    city: Optional[str] = None,
+    province: Optional[str] = None,
+    tags: Optional[List[str]] = None,
+    state: Optional[str] = None,
+    registration_date_from: Optional[str] = None,
+    registration_date_to: Optional[str] = None,
+    name_or_description: Optional[str] = None,
+    order_by: Optional[str] = None,
+    order_type: Optional[str] = None,
+    visibility: Optional[str] = None,
+    page: int = 1,
+):
+    """
+    Obtener un listado paginado dado los parámetros dados
+    """
+    query = _build_sites_query(
+        city=city,
+        province=province,
+        tags=tags,
+        state=state,
+        registration_date_from=registration_date_from,
+        registration_date_to=registration_date_to,
+        name_or_description=name_or_description,
+        order_by=order_by,
+        order_type=order_type,
+        visibility=visibility,
+    )
+
     # Paginación
     per_page = int(getenv("PAGINATION_SIZE", 24))
     return query.paginate(page=page, per_page=per_page, error_out=False)
@@ -189,6 +220,37 @@ def update_site(
     db.session.commit()
 
     return site
+
+
+def get_all_sites_filtered(
+    city: Optional[str] = None,
+    province: Optional[str] = None,
+    tags: Optional[List[str]] = None,
+    state: Optional[str] = None,
+    registration_date_from: Optional[str] = None,
+    registration_date_to: Optional[str] = None,
+    name_or_description: Optional[str] = None,
+    order_by: Optional[str] = None,
+    order_type: Optional[str] = None,
+    visibility: Optional[str] = None,
+):
+    """
+    Obtener todos los sitios filtrados sin paginación (para exportar a CSV)
+    """
+    query = _build_sites_query(
+        city=city,
+        province=province,
+        tags=tags,
+        state=state,
+        registration_date_from=registration_date_from,
+        registration_date_to=registration_date_to,
+        name_or_description=name_or_description,
+        order_by=order_by,
+        order_type=order_type,
+        visibility=visibility,
+    )
+
+    return query.all()
 
 
 def delete_site(site_id: int) -> bool:

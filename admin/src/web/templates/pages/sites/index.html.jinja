@@ -8,9 +8,30 @@
 {% block content %}
 {% call page_header('Sitios históricos', [{ 'value':'Sitios históricos' }]) %}
 <div class="d-flex gap-3 flex-wrap">
-    <a href="{{ url_for('sites.export_to_csv') }}" class="btn btn-outline-secondary">
-        Exportar a CSV
-    </a>
+    <div class="dropdown">
+        <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown"
+            aria-expanded="false">
+            Exportar CSV
+        </button>
+        <ul class="dropdown-menu">
+            <li>
+                <a class="dropdown-item" href="{{ url_for('sites.export_to_csv', **args) }}">
+                    <i class="fa-solid fa-table me-2"></i>
+                    Formato Compacto
+                    <small class="text-muted d-block">Un sitio por fila, tags separados por |</small>
+                </a>
+            </li>
+            <!--
+                    <li>
+                        <a class="dropdown-item" href="{{ url_for('sites.export_to_csv_expanded', **args) }}">
+                            <i class="fa-solid fa-expand me-2"></i>
+                            Formato Expandido
+                            <small class="text-muted d-block">Una fila por cada tag del sitio</small>
+                        </a>
+                    </li>
+                    -->
+        </ul>
+    </div>
     <a href="{{ url_for('sites.create') }}" class="btn btn-primary">
         Crear sitio
         <i class="fa-solid fa-plus"></i>
