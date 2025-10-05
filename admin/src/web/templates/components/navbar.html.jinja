@@ -20,7 +20,7 @@
             <!-- Links principales -->
             <ul class="navbar-nav">
                 {% for link in links %}
-                    {{ navbar_link(link) }}
+                    {{ navbar_link(**link) }}
                 {% endfor %}
             </ul>
 
@@ -58,13 +58,15 @@
 {%- endmacro %}
 
 
-{% macro navbar_link(link) -%}
-<li>
-    <a
-        href="{{ link.href }}"
-        class="{{ ('nav-link', request.path == link.href and 'active')|clsx }}"
-    >
-        {{ link.value }}
-    </a>
-</li>
+{% macro navbar_link(href, value, permission=None) -%}
+    {% if permission == None or can(permission)  %}
+        <li>
+            <a
+                href="{{ href }}"
+                class="{{ ('nav-link', request.path == href and 'active')|clsx }}"
+            >
+                {{ value }}
+            </a>
+        </li>
+    {% endif %}
 {%- endmacro %}
