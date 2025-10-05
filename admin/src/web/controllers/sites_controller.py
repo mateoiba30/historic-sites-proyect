@@ -438,3 +438,14 @@ def create_csv(sites):
     response.headers["Content-Disposition"] = f"attachment; filename={filename}"
 
     return response
+
+
+@sites_bp.get("/modifs/<int:site_id>")
+@can("sites_modifs_index")
+def modifs(site_id: int):
+    """Historial de modificaciones de un sitio histórico"""
+    site = get_site_by_id(site_id)
+    if not site:
+        abort(404)
+
+    return {"ok": True}

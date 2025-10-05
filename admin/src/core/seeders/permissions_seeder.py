@@ -17,6 +17,7 @@ def run():
         Permission(name='sites_destroy', roles=[admin]),
         Permission(name='sites_restore', roles=[]),  # solo sysadmin
         Permission(name='sites_csv', roles=[admin]),
+        Permission(name='sites_modifs_index', roles=[admin, editor]),
 
         # Permisos para tags:
         Permission(name='tags_index', roles=[admin, editor]),

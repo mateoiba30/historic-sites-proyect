@@ -32,10 +32,19 @@
     </form>
     {% endif %}
 
-    <a href="{{ url_for('sites.edit', site_id=site.id) }}" class="btn btn-primary">
-        Editar sitio
-        <i class="fa-solid fa-pen"></i>
-    </a>
+    {% if can('sites_edit') %}
+        <a href="{{ url_for('sites.edit', site_id=site.id) }}" class="btn btn-primary">
+            Editar sitio
+            <i class="fa-solid fa-pen"></i>
+        </a>
+    {% endif %}
+    
+    {% if can('sites_modifs_index') %}
+        <a href="{{ url_for('sites.modifs', site_id=site.id) }}" class="btn btn-outline-secondary">
+            Historial de modificaciones
+            <i class="fa-solid fa-history"></i>
+        </a>
+    {% endif %}
 </div>
 {% endcall %}
 
