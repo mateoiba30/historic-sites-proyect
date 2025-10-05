@@ -2,12 +2,14 @@ import factory
 from faker import Faker
 import random
 
+from src.core.utils.bcrypt import bcrypt
 from src.core.models.users import User
 from src.core.models.roles import Role
 from src.core.utils.db import db
 
 fake = Faker()
 
+HASHED_PASSWORD = bcrypt.generate_password_hash("password123").decode("utf-8")
 
 class UserFactory(factory.alchemy.SQLAlchemyModelFactory):
     class Meta:
@@ -19,7 +21,7 @@ class UserFactory(factory.alchemy.SQLAlchemyModelFactory):
 
     last_name = factory.Faker('last_name')
 
-    password = "password123"
+    password = HASHED_PASSWORD
 
     is_sysadmin = False
 

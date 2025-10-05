@@ -1,5 +1,7 @@
 from os import getenv
 from typing import Optional, List
+
+from src.core.utils.bcrypt import bcrypt
 from src.core.utils.db import db
 from src.core.models.users import User
 
@@ -88,6 +90,8 @@ def create_user(data):
             "success": False,
             "message": f"El email '{data.get('email')}' ya está registrado",
         }
+
+    data['password'] =  bcrypt.generate_password_hash(data["password"]).decode("utf-8")
 
     user = User(**data)  # Desempaqueta un diccionario y lo pasa como argumentos nombrados
     db.session.add(user)
