@@ -13,9 +13,19 @@ class SiteEventTypes(enum.Enum):
     CREATE = "Create"
     UPDATE = "Update"
     DELETE = "Delete"
-    CHANGE_STATE = "Change_State"
+    RESTORE = "Restore"
+    CHANGE_NAME = "Change_Name"
+    CHANGE_SHORT_DESCRIPTION = "Change_Short_Description"
+    CHANGE_FULL_DESCRIPTION = "Change_Full_Description"
+    CHANGE_CONSERVATION_STATUS = "Change_Conservation_Status"
+    CHANGE_INAUGURATION_DATE = "Change_Inauguration_Date"
+    CHANGE_CATEGORY = "Change_Category"
+    CHANGE_CITY = "Change_City"
+    CHANGE_PROVINCE = "Change_Province"
+    CHANGE_VISIBLE = "Change_Visible"
     CHANGE_TAGS = "Change_Tags"
     CHANGE_IMAGES = "Change_Images"
+    CHANGE_COORDINATES = "Change_Coordinates"
 
 
 class SiteEvent(BaseModel):

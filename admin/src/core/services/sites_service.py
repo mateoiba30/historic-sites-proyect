@@ -7,6 +7,8 @@ from src.core.models.sites import Site
 from src.core.services.tags_service import get_tags_by_ids
 from src.core.utils.db import db
 from src.core.models.tags import Tag
+from src.core.models.site_events import SiteEventTypes
+from src.core.services.site_events_services import create_site_event
 
 
 def create_site(
@@ -22,6 +24,7 @@ def create_site(
     tags_ids: List[int],
     lat: str,
     lng: str,
+    user_id: int,
 ):
     site = Site(
         name=name,
@@ -38,6 +41,7 @@ def create_site(
     )
     db.session.add(site)
     db.session.commit()
+    create_site_event(site.id, user_id, [SiteEventTypes.CREATE])
     return site
 
 

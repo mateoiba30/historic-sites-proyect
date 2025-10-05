@@ -1,0 +1,10 @@
+{% macro site_events_item(id, event_type, user_full_name, created_at) -%}
+    <tr>
+        <td>{{ id }}</td>
+        <td>{{ event_type }}</td>
+        <td>{{ user_full_name }}</td>
+        <td>{{ created_at }}</td>
+    </tr>
+{%- endmacro %}
+
+

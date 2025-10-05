@@ -1,0 +1,48 @@
+{% from 'components/page_header.html.jinja' import page_header %}
+{% from 'features/site_events/site_events_item.html.jinja' import site_events_item %}
+
+{% extends 'layouts/app.html.jinja' %}
+
+{% block content %}
+    {% call page_header('Historial de modificaciones', [
+        { 'value': 'Sitios históricos', 'href': url_for('sites.index') },
+        { 'value': 'Historial de modificaciones' },
+    ]) %}
+    {% endcall %}
+
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col">ID</th>
+                            <th scope="col">Evento</th>
+                            <th scope="col">Usuario</th>
+                            <th scope="col">Fecha</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for event in site_events_items %}
+                            {{ site_events_item(
+                                event.id,
+                                event.event_type.value if event.event_type else '',
+                                (event.user.first_name ~ ' ' ~ event.user.last_name) if event.user else 'N/D',
+                                event.created_at.strftime('%d/%m/%Y %H:%M') if event.created_at else ''
+                            ) }}
+                        {% else %}
+                            <tr>
+                                <td colspan="4" class="text-center text-muted p-4">
+                                    No hay eventos registrados
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+{% endblock %}
+
+

@@ -21,6 +21,7 @@ from src.core.services.sites_service import (
     delete_site,
     restore_site,
 )
+from src.core.services.site_events_services import get_site_events_filtered
 from src.web.forms.sites.create import CreateSiteForm
 from src.web.forms.sites.index import FilterSitesForm
 from src.web.decorators.auth_decorators import can
@@ -28,6 +29,7 @@ from src.web.decorators.auth_decorators import can
 sites_bp = Blueprint("sites", __name__, url_prefix="/sites")
 
 TEMPLATE_FOLDER = "/pages/sites/"
+TEMPLATE_FOLDER_EVENTS = "/pages/site_events/"
 
 
 @sites_bp.get("/")
@@ -152,6 +154,7 @@ def store():
         lng=form.lng.data,
         province_id=form.province_id.data,
         city=form.city.data,
+        user_id=g.user.id,
     )
 
     if site:
@@ -448,4 +451,5 @@ def modifs(site_id: int):
     if not site:
         abort(404)
 
-    return {"ok": True}
+    events = get_site_events_filtered(site_id)
+    return render_template(TEMPLATE_FOLDER_EVENTS + "index.html.jinja", site_events_items = events)
