@@ -15,6 +15,7 @@ def run():
         Permission(name='sites_create', roles=[admin, editor]),
         Permission(name='sites_edit', roles=[admin, editor]),
         Permission(name='sites_destroy', roles=[admin]),
+        Permission(name='sites_restore', roles=[]),  # solo sysadmin
         Permission(name='sites_csv', roles=[admin]),
 
         # Permisos para tags:
@@ -22,6 +23,7 @@ def run():
         Permission(name='tags_create', roles=[admin, editor]),
         Permission(name='tags_edit', roles=[admin, editor]),
         Permission(name='tags_destroy', roles=[admin, editor]),
+        Permission(name='tags_restore', roles=[]),  # solo sysadmin
 
         # Permisos para users:
         Permission(name='users_index', roles=[admin, editor]),
@@ -29,6 +31,7 @@ def run():
         Permission(name='users_create', roles=[admin]),
         Permission(name='users_edit', roles=[admin]),
         Permission(name='users_destroy', roles=[admin]),
+        Permission(name='users_restore', roles=[]),  # solo sysadmin
     ]
 
     for permission in permissions:
