@@ -1,7 +1,11 @@
-from flask import Blueprint, flash, render_template, request, redirect, url_for, abort
+from flask import Blueprint, flash, render_template, request, redirect, url_for, abort, make_response
+import csv
+import io
+from datetime import datetime
 from src.core.services.sites_service import (
     create_site,
     get_sites_filtered,
+    get_all_sites_filtered,
     get_site_by_id,
     update_site,
     delete_site,
@@ -169,4 +173,87 @@ def destroy(site_id: int):
 
 @sites_bp.get("/csv")
 def export_to_csv():
-    return f"Exportar a CSV"
+    """Exportar sitios filtrados a CSV"""
+    
+    # Crear el formulario con los argumentos de la request (igual que en index)
+    form = FilterSitesForm(request.args)
+    
+    # Obtener tags como lista (SelectMultipleField devuelve lista)
+    tags_list = request.args.getlist("tags")
+    
+    # Manejar el checkbox de visibilidad (igual que en index)
+    visibility_value = None
+    if form.visibility.data:  # Si el checkbox está marcado
+        visibility_value = "true"
+    
+    # Obtener todos los sitios filtrados (sin paginación)
+    sites = get_all_sites_filtered(
+        city=request.args.get("city"),
+        province=request.args.get("province"),
+        tags=tags_list if tags_list else None,
+        state=request.args.get("state"),
+        registration_date_from=request.args.get("registration_date_from"),
+        registration_date_to=request.args.get("registration_date_to"),
+        name_or_description=request.args.get("name_or_description"),
+        order_by=request.args.get("order_by"),
+        order_type=request.args.get("order_type"),
+        visibility=visibility_value,
+    )
+    
+    # Crear un buffer de memoria para el CSV
+    output = io.StringIO()
+    writer = csv.writer(output)
+    
+    # Escribir encabezados
+    writer.writerow([
+        'ID',
+        'Nombre',
+        'Descripción Corta',
+        'Descripción Completa',
+        'Estado de Conservación',
+        'Año de Inauguración',
+        'Categoría',
+        'Visible',
+        'Activo',
+        'Latitud',
+        'Longitud',
+        'Tags',
+        'Fecha de Creación',
+        'Fecha de Actualización'
+    ])
+    
+    # Escribir datos de los sitios
+    for site in sites:
+        # Obtener nombres de tags
+        tags_names = ', '.join([tag.name for tag in site.tags]) if site.tags else ''
+        
+        # Obtener nombre de categoría
+        category_name = site.category.name if site.category else ''
+        
+        writer.writerow([
+            site.id,
+            site.name,
+            site.short_description,
+            site.full_description,
+            site.conservation_status.value,
+            site.inauguration_date,
+            category_name,
+            'Sí' if site.is_visible else 'No',
+            'Sí' if site.is_active else 'No',
+            site.lat,
+            site.lng,
+            tags_names,
+            site.created_at.strftime('%Y-%m-%d %H:%M:%S'),
+            site.updated_at.strftime('%Y-%m-%d %H:%M:%S')
+        ])
+    
+    # Crear la respuesta
+    output.seek(0)
+    response = make_response(output.getvalue())
+    
+    # Configurar headers para descarga de archivo CSV
+    filename = f"sitios_historicos_{datetime.now().strftime('%Y%m%d_%H%M%S')}.csv"
+    response.headers['Content-Type'] = 'text/csv; charset=utf-8'
+    response.headers['Content-Disposition'] = f'attachment; filename={filename}'
+    
+    return response
