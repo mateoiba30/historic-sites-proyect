@@ -8,7 +8,7 @@ from src.core.services.sites_service import (
 )
 from src.web.forms.sites.create import CreateSiteForm
 from src.web.forms.sites.index import FilterSitesForm
-from src.web.decorators.auth_decorators import protected_route, can
+from src.web.decorators.auth_decorators import can
 
 sites_bp = Blueprint("sites", __name__, url_prefix="/sites")
 
@@ -16,7 +16,6 @@ TEMPLATE_FOLDER = "/pages/sites/"
 
 
 @sites_bp.get("/")
-@protected_route
 @can('sites_index')
 def index():
     """Mostrar vista con un listado de sitios históricos"""
@@ -57,7 +56,6 @@ def index():
 
 
 @sites_bp.get("/<int:site_id>")
-@protected_route
 @can('sites_show')
 def show(site_id: int):
     """Mostrar vista del sitio histórico con id"""
@@ -69,7 +67,6 @@ def show(site_id: int):
 
 
 @sites_bp.get("/create")
-@protected_route
 @can('sites_create')
 def create():
     """Mostrar vista para crear un sitio histórico"""
@@ -77,7 +74,6 @@ def create():
 
 
 @sites_bp.get("/edit/<int:site_id>")
-@protected_route
 @can('sites_edit')
 def edit(site_id: int):
     """Mostrar vista para editar un sitio histórico"""
@@ -105,7 +101,6 @@ def edit(site_id: int):
 
 
 @sites_bp.post("/store")
-@protected_route
 @can('sites_create')
 def store():
     """Crear un sitio histórico"""
@@ -137,7 +132,6 @@ def store():
 
 
 @sites_bp.post("/update/<int:site_id>")
-@protected_route
 @can('sites_edit')
 def update(site_id: int):
     """Editar un sitio histórico"""
@@ -174,7 +168,6 @@ def update(site_id: int):
 
 
 @sites_bp.post("/destroy/<int:site_id>")
-@protected_route
 @can('sites_destroy')
 def destroy(site_id: int):
     """Eliminar un sitio histórico"""
@@ -187,7 +180,6 @@ def destroy(site_id: int):
 
 
 @sites_bp.get("/csv")
-@protected_route
 @can('sites_csv')
 def export_to_csv():
     return f"Exportar a CSV"

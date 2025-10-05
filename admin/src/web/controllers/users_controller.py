@@ -3,7 +3,7 @@ from src.core.services.users_service import create_user, get_user_by_id, update_
 from src.web.forms.users.create import CreateUserForm
 from src.web.forms.users.update import UpdateUserForm
 from src.web.forms.users.index import FilterUsersForm
-from src.web.decorators.auth_decorators import protected_route, can
+from src.web.decorators.auth_decorators import can
 
 users_bp = Blueprint("users", __name__, url_prefix="/users")
 
@@ -11,7 +11,6 @@ TEMPLATE_FOLDER = "/pages/users/"
 
 
 @users_bp.get("/")
-@protected_route
 @can('users_index')
 def index():
     """Listar todos los usuarios"""
@@ -36,7 +35,6 @@ def index():
 
 
 @users_bp.get("/<int:user_id>")
-@protected_route
 @can('users_show')
 def show(user_id):
     """Mostrar vista del usuario con id"""
@@ -53,7 +51,6 @@ def show(user_id):
 
 
 @users_bp.get("/create")
-@protected_route
 @can('users_create')
 def create():
     """Mostrar vista para crear un usuario"""
@@ -62,7 +59,6 @@ def create():
 
 
 @users_bp.get("/edit/<int:user_id>")
-@protected_route
 @can('users_edit')
 def edit(user_id):
     """Mostrar vista para editar usuario con id"""
@@ -89,7 +85,6 @@ def edit(user_id):
 
 
 @users_bp.post("/store")
-@protected_route
 @can('users_create')
 def store():
     """Crear un nuevo usuario"""
@@ -116,7 +111,6 @@ def store():
 
 
 @users_bp.post("/update/<int:user_id>")
-@protected_route
 @can('users_edit')
 def update(user_id):
     """Actualizar un usuario existente, Nicoten was here"""
@@ -160,7 +154,6 @@ def update(user_id):
 
 
 @users_bp.post("/destroy/<int:user_id>")
-@protected_route
 @can('users_destroy')
 def destroy(user_id):
     """Eliminar usuario (baja lógica)"""
