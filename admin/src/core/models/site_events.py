@@ -36,6 +36,8 @@ class SiteEvent(BaseModel):
         onupdate=lambda: datetime.now(UTC),
         nullable=False,
     )
+
+    # Este campo no deberia ser necesario si es que es solo de lectura. Pero lo dejamos por si en algum momento hay modificaciones al historial
     is_active: Mapped[bool] = mapped_column(db.Boolean, nullable=False, default=True)
     # Relaciones:
     site: Mapped["Site"] = relationship(back_populates="events")
