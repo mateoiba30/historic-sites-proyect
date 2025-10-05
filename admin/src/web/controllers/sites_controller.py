@@ -95,7 +95,7 @@ def create():
 @can("sites_restore")
 def restore(site_id: int):
     """Eliminar un sitio histórico"""
-    restored = restore_site(site_id, user_id = g.user.id)
+    restored = restore_site(site_id, user_id=g.user.id)
 
     if restored:
         flash("Sitio histórico restaurado con éxito", "success")
@@ -191,7 +191,7 @@ def update(site_id: int):
         lng=form.lng.data,
         province_id=form.province_id.data,
         city=form.city.data,
-        user_id = g.user.id
+        user_id=g.user.id,
     )
 
     if updated_site:
@@ -206,7 +206,7 @@ def update(site_id: int):
 @can("sites_destroy")
 def destroy(site_id: int):
     """Eliminar un sitio histórico"""
-    deleted = delete_site(site_id, user_id = g.user.id)
+    deleted = delete_site(site_id, user_id=g.user.id)
     if deleted:
         flash("Sitio histórico eliminado con éxito", "success")
     else:
@@ -451,6 +451,8 @@ def modifs(site_id: int):
     site = get_site_by_id(site_id)
     if not site:
         abort(404)
-
-    events = get_site_events_filtered(site_id)
-    return render_template(TEMPLATE_FOLDER_EVENTS + "index.html.jinja", site_events_items = events)
+    page = int(request.args.get("page"))
+    events = get_site_events_filtered(site_id, page=page)
+    return render_template(
+        TEMPLATE_FOLDER_EVENTS + "index.html.jinja", site_events_items=events
+    )

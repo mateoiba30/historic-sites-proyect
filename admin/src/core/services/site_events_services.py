@@ -8,8 +8,16 @@ from src.core.services.tags_service import get_tags_by_ids
 from src.core.utils.db import db
 from src.core.models.site_events import SiteEvent, SiteEventTypes
 
-def get_site_events_filtered(site_id: int):
-    return db.session.query(SiteEvent).filter_by(site_id=site_id).all()
+
+def get_site_events_filtered(site_id: int, page: int = 1):
+    return (
+        db.session.query(SiteEvent)
+        .filter_by(site_id=site_id)
+        .paginate(
+            page=page, per_page=int(getenv("PAGINATION_SIZE", 24)), error_out=False
+        )
+    )
+
 
 def create_site_event(site_id: int, user_id: int, events: List[SiteEventTypes]):
     for event in events:
