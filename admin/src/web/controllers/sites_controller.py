@@ -217,15 +217,29 @@ def export_to_csv():
         'Activo',
         'Latitud',
         'Longitud',
-        'Tags',
+        'Tags (Nombres)',
+        'Tags (IDs)',
+        'Tags (Slugs)',
+        'Cantidad de Tags',
         'Fecha de Creación',
         'Fecha de Actualización'
     ])
     
     # Escribir datos de los sitios
     for site in sites:
-        # Obtener nombres de tags
-        tags_names = ', '.join([tag.name for tag in site.tags]) if site.tags else ''
+        # Obtener información detallada de tags
+        if site.tags:
+            # Ordenar tags por nombre para consistencia
+            sorted_tags = sorted(site.tags, key=lambda tag: tag.name)
+            tags_names = ' | '.join([tag.name for tag in sorted_tags])
+            tags_ids = ' | '.join([str(tag.id) for tag in sorted_tags])
+            tags_slugs = ' | '.join([tag.slug for tag in sorted_tags])
+            tags_count = len(site.tags)
+        else:
+            tags_names = ''
+            tags_ids = ''
+            tags_slugs = ''
+            tags_count = 0
         
         # Obtener nombre de categoría
         category_name = site.category.name if site.category else ''
@@ -243,6 +257,9 @@ def export_to_csv():
             site.lat,
             site.lng,
             tags_names,
+            tags_ids,
+            tags_slugs,
+            tags_count,
             site.created_at.strftime('%Y-%m-%d %H:%M:%S'),
             site.updated_at.strftime('%Y-%m-%d %H:%M:%S')
         ])
@@ -253,6 +270,122 @@ def export_to_csv():
     
     # Configurar headers para descarga de archivo CSV
     filename = f"sitios_historicos_{datetime.now().strftime('%Y%m%d_%H%M%S')}.csv"
+    response.headers['Content-Type'] = 'text/csv; charset=utf-8'
+    response.headers['Content-Disposition'] = f'attachment; filename={filename}'
+    
+    return response
+
+
+@sites_bp.get("/csv-expanded")
+def export_to_csv_expanded():
+    """Exportar sitios filtrados a CSV en formato expandido (una fila por cada tag)"""
+    
+    # Crear el formulario con los argumentos de la request (igual que en index)
+    form = FilterSitesForm(request.args)
+    
+    # Obtener tags como lista (SelectMultipleField devuelve lista)
+    tags_list = request.args.getlist("tags")
+    
+    # Manejar el checkbox de visibilidad (igual que en index)
+    visibility_value = None
+    if form.visibility.data:  # Si el checkbox está marcado
+        visibility_value = "true"
+    
+    # Obtener todos los sitios filtrados (sin paginación)
+    sites = get_all_sites_filtered(
+        city=request.args.get("city"),
+        province=request.args.get("province"),
+        tags=tags_list if tags_list else None,
+        state=request.args.get("state"),
+        registration_date_from=request.args.get("registration_date_from"),
+        registration_date_to=request.args.get("registration_date_to"),
+        name_or_description=request.args.get("name_or_description"),
+        order_by=request.args.get("order_by"),
+        order_type=request.args.get("order_type"),
+        visibility=visibility_value,
+    )
+    
+    # Crear un buffer de memoria para el CSV
+    output = io.StringIO()
+    writer = csv.writer(output)
+    
+    # Escribir encabezados para formato expandido
+    writer.writerow([
+        'Sitio ID',
+        'Sitio Nombre',
+        'Sitio Descripción Corta',
+        'Sitio Descripción Completa',
+        'Estado de Conservación',
+        'Año de Inauguración',
+        'Categoría',
+        'Visible',
+        'Activo',
+        'Latitud',
+        'Longitud',
+        'Tag ID',
+        'Tag Nombre',
+        'Tag Slug',
+        'Total Tags del Sitio',
+        'Fecha de Creación',
+        'Fecha de Actualización'
+    ])
+    
+    # Escribir datos expandidos (una fila por tag)
+    for site in sites:
+        # Obtener nombre de categoría
+        category_name = site.category.name if site.category else ''
+        
+        if site.tags:
+            # Una fila por cada tag
+            sorted_tags = sorted(site.tags, key=lambda tag: tag.name)
+            for tag in sorted_tags:
+                writer.writerow([
+                    site.id,
+                    site.name,
+                    site.short_description,
+                    site.full_description,
+                    site.conservation_status.value,
+                    site.inauguration_date,
+                    category_name,
+                    'Sí' if site.is_visible else 'No',
+                    'Sí' if site.is_active else 'No',
+                    site.lat,
+                    site.lng,
+                    tag.id,
+                    tag.name,
+                    tag.slug,
+                    len(site.tags),
+                    site.created_at.strftime('%Y-%m-%d %H:%M:%S'),
+                    site.updated_at.strftime('%Y-%m-%d %H:%M:%S')
+                ])
+        else:
+            # Si no tiene tags, crear una fila con campos de tag vacíos
+            writer.writerow([
+                site.id,
+                site.name,
+                site.short_description,
+                site.full_description,
+                site.conservation_status.value,
+                site.inauguration_date,
+                category_name,
+                'Sí' if site.is_visible else 'No',
+                'Sí' if site.is_active else 'No',
+                site.lat,
+                site.lng,
+                '',  # Tag ID vacío
+                '',  # Tag nombre vacío
+                '',  # Tag slug vacío
+                0,   # Total tags = 0
+                site.created_at.strftime('%Y-%m-%d %H:%M:%S'),
+                site.updated_at.strftime('%Y-%m-%d %H:%M:%S')
+            ])
+    
+    # Crear la respuesta
+    output.seek(0)
+    response = make_response(output.getvalue())
+    
+    # Configurar headers para descarga de archivo CSV
+    filename = f"sitios_historicos_expandido_{datetime.now().strftime('%Y%m%d_%H%M%S')}.csv"
     response.headers['Content-Type'] = 'text/csv; charset=utf-8'
     response.headers['Content-Disposition'] = f'attachment; filename={filename}'
     
