@@ -12,8 +12,9 @@
     <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-4">
         <h2 class="m-0">Ver usuario</h2>
         <div class="d-flex gap-3">
+        {%if can('users_block')%}
             {% if user.is_active %}
-            <form method="POST" action="{{ url_for('users.destroy', user_id=user.id) }}">
+            <form method="POST" action="{{ url_for('users.block', user_id=user.id) }}">
                 {{csrf()}}
                 <button class="btn btn-outline-danger" type="submit">
                     Bloquear
@@ -21,11 +22,15 @@
                 </button>
             </form>
             {% else %}
-                <button class="btn btn-outline-success">
-                    Desbloquear
-                    <i class="fa-solid fa-user-check"></i>
-                </button>
+                <form method="POST" action="{{ url_for('users.block', user_id=user.id) }}">
+                    {{csrf()}}
+                    <button class="btn btn-outline-success" type="submit">
+                        Desbloquear
+                        <i class="fa-solid fa-user-check"></i>
+                    </button>
+                </form>
             {% endif %}
+        {% endif %}
             <a href="{{ url_for('users.edit', user_id=user.id) }}" class="btn btn-primary">
                 Editar usuario
                 <i class="fa-solid fa-pen"></i>

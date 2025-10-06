@@ -1,5 +1,5 @@
 from flask import Blueprint, render_template, request, flash, redirect, url_for, session, g
-from src.core.services.users_service import create_user, get_user_by_id, update_user, delete_user, get_user_by_email, get_users_filtered
+from src.core.services.users_service import create_user, get_user_by_id, update_user, delete_user, get_user_by_email, get_users_filtered, block_user
 from src.web.forms.users.create import CreateUserForm
 from src.web.forms.users.update import UpdateUserForm
 from src.web.forms.users.index import FilterUsersForm
@@ -169,3 +169,17 @@ def destroy(user_id):
         flash(result, "danger")
     
     return redirect(url_for("users.index"))
+
+
+@users_bp.post("/block/<int:user_id>")
+@can('users_block')
+def block(user_id):
+    result = block_user(user_id, g.user.is_sysadmin)
+
+    if "blockeado correctamente" in result:
+        flash(result, "success")
+    else:
+        flash(result, "danger")
+    
+    return redirect(url_for("users.index"))
+

@@ -33,6 +33,7 @@ def run():
         Permission(name='users_edit', roles=[admin]),
         Permission(name='users_destroy', roles=[admin]),
         Permission(name='users_restore', roles=[]),  # solo sysadmin
+        Permission(name='users_block', roles=[admin]),
     ]
 
     for permission in permissions:

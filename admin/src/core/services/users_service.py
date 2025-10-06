@@ -168,8 +168,40 @@ def delete_user(user_id):
         return "No se puede eliminar un administrador"
 
     # Baja lógica - marcar como eliminado:
-    user.is_deleted = True
     user.is_active = False
     db.session.commit()
 
     return f"Usuario '{user.first_name} {user.last_name}' eliminado correctamente"
+
+
+# Función para bloquear usuarios
+def block_user(user_id, is_sysadmin):
+    user = get_user_by_id(user_id)
+
+    print("el user que quiere bloquear ES SYSADMIN",is_sysadmin)
+    # verificamos existencia del usuario:
+    if not user:
+        return f"Usuario con id {user_id} no encontrado"
+
+   
+    if user.is_sysadmin:
+        return "No se puede bloquear/desbloquear a un sysadmin"
+
+    if not is_sysadmin:
+        # si no soy sysadmin (es decir, soy admin o menos)
+        if user.role.name == "admin":
+            return "No se puede bloquear/desbloquear a otro administrador"
+        # Continúa la ejecución si no es admin
+        pass
+
+    #   
+    is_blocked = user.is_blocked
+    if is_blocked == True:
+        user.is_blocked = False
+    else:
+        user.is_blocked = True
+
+    db.session.commit()
+
+    return f"Usuario '{user.first_name} {user.last_name}' blockeado correctamente"
+    
