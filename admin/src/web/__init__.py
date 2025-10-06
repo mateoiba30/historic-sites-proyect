@@ -14,6 +14,7 @@ from src.web.utils.jinja_filters import register_custom_jinja_filters
 from src.web.handlers.http_errors import register_error_handlers
 from src.web.middlewares import register_middlewares
 from src.web.utils.jinja_functions import register_custom_jinja_functions
+from src.core.services.auth_service import is_authenticated
 
 load_dotenv()
 
@@ -39,6 +40,6 @@ def create_app(env="development", static_folder="../../static"):
 
     @app.get("/")
     def home():
-        return redirect(url_for('sites.index'))
+        return redirect(url_for('sites.index') if is_authenticated() else url_for("auth.login"))
 
     return app

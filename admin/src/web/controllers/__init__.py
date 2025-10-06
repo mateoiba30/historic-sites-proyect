@@ -2,6 +2,7 @@ from src.web.controllers.auth_controller import auth_bp
 from src.web.controllers.sites_controller import sites_bp
 from src.web.controllers.tags_controller import tags_bp
 from src.web.controllers.users_controller import users_bp
+from src.web.controllers.feature_flags_controller import feature_flags_bp
 
 
 def register_blueprints(app):
@@ -9,3 +10,4 @@ def register_blueprints(app):
     app.register_blueprint(sites_bp)
     app.register_blueprint(tags_bp)
     app.register_blueprint(users_bp)
+    app.register_blueprint(feature_flags_bp)

@@ -1,4 +1,4 @@
-from core.factories.tag_factory import TagFactory
+from src.core.factories.tag_factory import TagFactory
 
 
 def run():

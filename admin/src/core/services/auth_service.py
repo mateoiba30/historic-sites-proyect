@@ -12,10 +12,12 @@ def is_authenticated():
     return session.get("user_id") is not None
 
 
+def current_user():
+    return get_user_by_id(session.get("user_id") if is_authenticated() else None)
+
 def load_session_user():
-    g.user = get_user_by_id(session.get("user_id") if is_authenticated() else None)
-
-
+    g.user = current_user()
+    
 def verify_password(password: str, hashed_password: str) -> bool:
     """Verifica que la contraseña ingresada coincida con el hash guardado."""
     return bcrypt.check_password_hash(hashed_password, password)

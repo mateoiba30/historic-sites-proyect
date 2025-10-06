@@ -1,0 +1,51 @@
+{% from 'components/breadcrumb.html.jinja' import breadcrumb %}
+{% from 'components/forms/csrf.input.jinja' import csrf %}
+{% extends 'layouts/__base.html.jinja' %}
+
+{% block content %}
+<div class="container mt-4">
+  <h1 class="mb-4">Feature Flags</h1>
+
+  <table class="table table-striped align-middle">
+    <thead>
+      <tr>
+        <th>Nombre</th>
+        <th>Descripción</th>
+        <th>Estado</th>
+        <th>Acción</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for flag in flags %}
+      <tr>
+        <td>{{ flag.name }}</td>
+        <td>{{ flag.description }}</td>
+        <td>
+          {% if flag.is_active %}
+            <span class="badge bg-success">Activo</span>
+          {% else %}
+            <span class="badge bg-danger">Inactivo</span>
+          {% endif %}
+        </td>
+        <td>
+          {% if g.user.is_sysadmin %}
+            <form action="{{ url_for('feature_flags.toggle', name=flag.name) }}" method="post">
+              {{csrf()}}
+              <input type="hidden" name="maintenance_message" value="{{ flag.maintenance_message }}">
+              <button type="submit" class="btn btn-sm {% if flag.is_active %}btn-danger{% else %}btn-success{% endif %}">
+                {% if flag.is_active %}Desactivar{% else %}Activar{% endif %}
+              </button>
+            </form>
+          {% else %}
+            <span class="badge {% if flag.is_active %}bg-success{% else %}bg-danger{% endif %}">
+              {% if flag.is_active %}Activo{% else %}Inactivo{% endif %}
+            </span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
+

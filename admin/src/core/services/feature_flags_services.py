@@ -1,0 +1,46 @@
+import logging
+from datetime import datetime, timezone
+from typing import Optional
+from src.core.models.feature_flags import FeatureFlag
+from src.core.utils.db import db
+
+
+logging.basicConfig(level=logging.INFO)
+
+def get_flag(name_flag: str) -> Optional[FeatureFlag]:
+    """
+    Retorna el flag correspondiente al nombre pasado como parámetro
+    Si el mismo existe
+    """
+    return db.session.query(FeatureFlag).filter_by(name=name_flag).first()
+
+
+def list_flags() -> list[FeatureFlag]:
+    # Retorna todos los feature flags existentes
+    return db.session.query(FeatureFlag).all()
+
+
+def toggle_flag(flag: FeatureFlag, user_id: int, maintenance_message: Optional[str] = None) -> FeatureFlag:
+    """
+    Se invierte el estado del flag y se registran datos del hecho para auditoría
+    Dependiendo del flag, incluye mensaje de mantenimiento o no
+    """
+    old_state = flag.is_active
+    flag.is_active = not flag.is_active  # Invertimos el estado del flag
+
+    # Actualizamos el mensaje de mantenimiento solo si se recibe uno como parámetro, sino se usa el default
+    if maintenance_message is not None:
+        flag.maintenance_message = maintenance_message
+
+    # Registramos datos para auditoría
+    flag.updated_by = user_id
+    flag.updated_at = datetime.now(timezone.utc)  # datetime.now(timezone.utc) te da el horario coordinado universalmente
+
+    db.session.commit()
+
+    logging.info(
+        "Feature flag '%s' actualizado por user=%s: %s -> %s, mensaje='%s'",
+        flag.name, user_id, old_state, flag.is_active, flag.maintenance_message
+    )
+
+    return flag

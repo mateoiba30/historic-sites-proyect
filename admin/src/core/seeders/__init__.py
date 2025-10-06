@@ -5,6 +5,7 @@ from src.core.seeders import (
     site_categories_seeder,
     tags_seeder,
     provinces_seeder,
+    feature_flags_seeders,
 )
 
 
@@ -28,4 +29,8 @@ def seed():
 
     print("🌱 Sembrando provincias...")
     provinces_seeder.run()
+    
+    print("🌱 Sembrando feature flags...")
+    feature_flags_seeders.run()
+    
     print("🌳 Base de datos sembrada con éxito.")

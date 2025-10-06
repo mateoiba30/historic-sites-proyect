@@ -32,7 +32,9 @@ def run():
         Permission(name='users_create', roles=[admin]),
         Permission(name='users_edit', roles=[admin]),
         Permission(name='users_destroy', roles=[admin]),
-        Permission(name='users_restore', roles=[]),  # solo sysadmin
+        Permission(name='users_restore', roles=[]), # solo sysadmin
+        Permission(name='feature_flag_index', roles=[]), # solo sysadmin
+        Permission(name='feature_flag_toggle', roles=[]),# solo sysadmin
     ]
 
     for permission in permissions:
