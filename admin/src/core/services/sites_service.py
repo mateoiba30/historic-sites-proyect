@@ -7,6 +7,7 @@ from src.core.models.sites import Site
 from src.core.services.tags_service import get_tags_by_ids
 from src.core.utils.db import db
 from src.core.models.tags import Tag
+from src.core.services.site_events_services import create_site_event, SiteEventTypes
 
 
 def create_site(
@@ -22,6 +23,7 @@ def create_site(
     tags_ids: List[int],
     lat: str,
     lng: str,
+    user_id: int,
 ):
     site = Site(
         name=name,
@@ -38,6 +40,7 @@ def create_site(
     )
     db.session.add(site)
     db.session.commit()
+    create_site_event(site.id, user_id, [SiteEventTypes.CREATE])
     return site
 
 
@@ -202,8 +205,26 @@ def update_site(
     lng: float,
     province_id: int,
     city: str,
+    user_id: int,
 ):
     """Actualizar un sitio existente"""
+
+    events = get_site_changes(
+        site=site,
+        name=name,
+        short_description=short_description,
+        full_description=full_description,
+        conservation_status=conservation_status,
+        inauguration_date=inauguration_date,
+        category_id=category_id,
+        is_visible=is_visible,
+        tags_ids=tags_ids,
+        lat=lat,
+        lng=lng,
+        province_id=province_id,
+        city=city,
+    )
+
     # Actualizar los campos del sitio
     site.name = name
     site.short_description = short_description
@@ -214,10 +235,7 @@ def update_site(
     site.is_visible = is_visible
     site.province_id = province_id
     site.city = city
-
-    # Si hay un nuevo punto en el edit, se actualiza
-    if lat and lng:
-        site.location = WKTElement(f"POINT({lng} {lat})", srid=4326)
+    site.location = WKTElement(f"POINT({lng} {lat})", srid=4326)
 
     # Actualizar los tags
     tags = get_tags_by_ids(tags_ids)
@@ -225,7 +243,60 @@ def update_site(
 
     db.session.commit()
 
+    if len(events) > 0:
+        create_site_event(site_id=site.id, user_id=user_id, events=events)
     return site
+
+
+def get_site_changes(
+    site: Site,
+    name: str,
+    short_description: str,
+    full_description: str,
+    conservation_status: ConservationStatus,
+    inauguration_date: int,
+    category_id: int,
+    is_visible: bool,
+    tags_ids: List[int],
+    lat: float,
+    lng: float,
+    province_id: int,
+    city: str,
+):
+    events: List[SiteEventTypes] = []
+
+    if site.name != name:
+        events.append(SiteEventTypes.CHANGE_NAME)
+    if site.short_description != short_description:
+        events.append(SiteEventTypes.CHANGE_SHORT_DESCRIPTION)
+    if site.full_description != full_description:
+        events.append(SiteEventTypes.CHANGE_FULL_DESCRIPTION)
+    if site.conservation_status != conservation_status:
+        events.append(SiteEventTypes.CHANGE_CONSERVATION_STATUS)
+    if site.inauguration_date != inauguration_date:
+        events.append(SiteEventTypes.CHANGE_INAUGURATION_DATE)
+    if site.category_id != category_id:
+        events.append(SiteEventTypes.CHANGE_CATEGORY)
+    if site.city != city:
+        events.append(SiteEventTypes.CHANGE_CITY)
+    if site.province_id != province_id:
+        events.append(SiteEventTypes.CHANGE_PROVINCE)
+    if site.is_visible != is_visible:
+        events.append(SiteEventTypes.CHANGE_VISIBLE)
+
+    # Comparación de tags (conjuntos de IDs)
+    current_tag_ids = sorted([tag.id for tag in site.tags]) if site.tags else []
+    incoming_tag_ids = sorted(tags_ids) if tags_ids else []
+    if current_tag_ids != incoming_tag_ids:
+        events.append(SiteEventTypes.CHANGE_TAGS)
+
+    # Cambio de coordenadas
+    if lng != site.lng and lat != site.lat:
+        events.append(SiteEventTypes.CHANGE_COORDINATES)
+
+    print(len(events))
+
+    return events
 
 
 def get_all_sites_filtered(
@@ -259,7 +330,7 @@ def get_all_sites_filtered(
     return query.all()
 
 
-def delete_site(site_id: int) -> bool:
+def delete_site(site_id: int, user_id: int) -> bool:
     """
     Eliminar un sitio y sus relaciones en la tabla pivote
 
@@ -278,11 +349,11 @@ def delete_site(site_id: int) -> bool:
     site.is_active = False
 
     db.session.commit()
-
+    create_site_event(site.id, user_id, [SiteEventTypes.DELETE])
     return True
 
 
-def restore_site(site_id: int) -> bool:
+def restore_site(site_id: int, user_id: int) -> bool:
     """
     Restaurar un sitio eliminado (lógicamente)
 
@@ -301,5 +372,5 @@ def restore_site(site_id: int) -> bool:
     site.is_active = True
 
     db.session.commit()
-
+    create_site_event(site.id, user_id, [SiteEventTypes.RESTORE])
     return True

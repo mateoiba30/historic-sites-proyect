@@ -1,0 +1,87 @@
+{% macro site_events_item(id, event_type, user_full_name, created_at, event_type_enum) -%}
+    <tr class="border-bottom">
+        <td class="px-4 py-3">
+            <span class="badge bg-dark text-white fw-normal">#{{ id }}</span>
+        </td>
+        <td class="px-4 py-3">
+            {% if event_type_enum %}
+                {% set event_icon = {
+                    'Create': 'fas fa-plus-circle text-muted',
+                    'Update': 'fas fa-edit text-muted',
+                    'Delete': 'fas fa-trash text-muted',
+                    'Restore': 'fas fa-undo text-muted',
+                    'Change_Name': 'fas fa-tag text-muted',
+                    'Change_Short_Description': 'fas fa-align-left text-muted',
+                    'Change_Full_Description': 'fas fa-align-justify text-muted',
+                    'Change_Conservation_Status': 'fas fa-shield-alt text-muted',
+                    'Change_Inauguration_Date': 'fas fa-calendar text-muted',
+                    'Change_Category': 'fas fa-folder text-muted',
+                    'Change_City': 'fas fa-map-marker-alt text-muted',
+                    'Change_Province': 'fas fa-map text-muted',
+                    'Change_Visible': 'fas fa-eye text-muted',
+                    'Change_Tags': 'fas fa-tags text-muted',
+                    'Change_Images': 'fas fa-image text-muted',
+                    'Change_Coordinates': 'fas fa-crosshairs text-muted'
+                } %}
+                {% set event_color = {
+                    'Create': 'secondary',
+                    'Update': 'secondary',
+                    'Delete': 'secondary',
+                    'Restore': 'secondary',
+                    'Change_Name': 'secondary',
+                    'Change_Short_Description': 'secondary',
+                    'Change_Full_Description': 'secondary',
+                    'Change_Conservation_Status': 'secondary',
+                    'Change_Inauguration_Date': 'secondary',
+                    'Change_Category': 'secondary',
+                    'Change_City': 'secondary',
+                    'Change_Province': 'secondary',
+                    'Change_Visible': 'secondary',
+                    'Change_Tags': 'secondary',
+                    'Change_Images': 'secondary',
+                    'Change_Coordinates': 'secondary'
+                } %}
+                {% set event_names = {
+                    'Create': 'Crear',
+                    'Update': 'Actualizar',
+                    'Delete': 'Eliminar',
+                    'Restore': 'Restaurar',
+                    'Change_Name': 'Cambiar nombre',
+                    'Change_Short_Description': 'Cambiar descripción corta',
+                    'Change_Full_Description': 'Cambiar descripción completa',
+                    'Change_Conservation_Status': 'Cambiar estado de conservación',
+                    'Change_Inauguration_Date': 'Cambiar fecha de inauguración',
+                    'Change_Category': 'Cambiar categoría',
+                    'Change_City': 'Cambiar ciudad',
+                    'Change_Province': 'Cambiar provincia',
+                    'Change_Visible': 'Cambiar visibilidad',
+                    'Change_Tags': 'Cambiar tags',
+                    'Change_Images': 'Cambiar imágenes',
+                    'Change_Coordinates': 'Cambiar coordenadas'
+                } %}
+                <div class="d-flex align-items-center">
+                    <i class="{{ event_icon.get(event_type_enum.value, 'fas fa-circle text-light') }} me-2"></i>
+                    <span class="badge bg-{{ event_color.get(event_type_enum.value, 'secondary') }} text-white border-0 px-3 py-2 fw-normal">
+                        {{ event_names.get(event_type_enum.value, event_type) }}
+                    </span>
+                </div>
+            {% else %}
+                <span class="text-light">{{ event_type or 'N/D' }}</span>
+            {% endif %}
+        </td>
+        <td class="px-4 py-3">
+            <div class="d-flex align-items-center">
+                <i class="fas fa-user text-info me-2"></i>
+                <span class="fw-medium text-light">{{ user_full_name or 'N/D' }}</span>
+            </div>
+        </td>
+        <td class="px-4 py-3">
+            <div class="d-flex align-items-center text-light opacity-75">
+                <i class="fas fa-clock me-2 small"></i>
+                <span class="small">{{ created_at or 'N/D' }}</span>
+            </div>
+        </td>
+    </tr>
+{%- endmacro %}
+
+

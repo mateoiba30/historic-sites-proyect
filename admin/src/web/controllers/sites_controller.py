@@ -21,13 +21,16 @@ from src.core.services.sites_service import (
     delete_site,
     restore_site,
 )
+from src.core.services.site_events_services import get_site_events_filtered
 from src.web.forms.sites.create import CreateSiteForm
 from src.web.forms.sites.index import FilterSitesForm
+from src.web.forms.site_events.index import FilterSiteEventsForm
 from src.web.decorators.auth_decorators import can
 
 sites_bp = Blueprint("sites", __name__, url_prefix="/sites")
 
 TEMPLATE_FOLDER = "/pages/sites/"
+TEMPLATE_FOLDER_EVENTS = "/pages/site_events/"
 
 
 @sites_bp.get("/")
@@ -93,7 +96,7 @@ def create():
 @can("sites_restore")
 def restore(site_id: int):
     """Eliminar un sitio histórico"""
-    restored = restore_site(site_id)
+    restored = restore_site(site_id, user_id=g.user.id)
 
     if restored:
         flash("Sitio histórico restaurado con éxito", "success")
@@ -152,6 +155,7 @@ def store():
         lng=form.lng.data,
         province_id=form.province_id.data,
         city=form.city.data,
+        user_id=g.user.id,
     )
 
     if site:
@@ -188,6 +192,7 @@ def update(site_id: int):
         lng=form.lng.data,
         province_id=form.province_id.data,
         city=form.city.data,
+        user_id=g.user.id,
     )
 
     if updated_site:
@@ -202,7 +207,7 @@ def update(site_id: int):
 @can("sites_destroy")
 def destroy(site_id: int):
     """Eliminar un sitio histórico"""
-    deleted = delete_site(site_id)
+    deleted = delete_site(site_id, user_id=g.user.id)
     if deleted:
         flash("Sitio histórico eliminado con éxito", "success")
     else:
@@ -438,3 +443,38 @@ def create_csv(sites):
     response.headers["Content-Disposition"] = f"attachment; filename={filename}"
 
     return response
+
+
+@sites_bp.get("/modifs/<int:site_id>")
+@can("sites_modifs_index")
+def modifs(site_id: int):
+    """Historial de modificaciones de un sitio histórico"""
+
+    form = FilterSiteEventsForm(request.args)
+
+    site = get_site_by_id(site_id)
+    if not site:
+        abort(404)
+
+    # TODO Ingresar tambien dates y hacerlo con el form
+
+    # Get date values safely
+
+    # Convert date objects to strings
+
+    events = get_site_events_filtered(
+        site_id,
+        page=int(request.args.get("page", "1")),
+        event_type=form.event_type.data,
+        user_id=form.user_id.data,
+        from_date=str(form.date_from.data),
+        to_date=str(form.date_to.data),
+    )
+
+    return render_template(
+        TEMPLATE_FOLDER_EVENTS + "index.html.jinja",
+        site_events_items=events,
+        form=form,
+        site_id=site_id,
+        site_name=site.name,
+    )
