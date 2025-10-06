@@ -1,0 +1,22 @@
+{% extends layout %}
+
+{% block content %}
+    <div class="mx-auto mb-5 pt-5 text-center" style="max-width: 30rem;">
+        <h1 class="fw-bold text-secondary m-0" style="opacity: 0.25; font-size: clamp(5rem, 20vw, 10rem)">
+            {{ code }}
+        </h1>
+
+        <h2 class="h4 mb-2">{{ message }}</h2>
+
+        <p class="text-secondary mb-4">{{ description }}</p>
+
+        <a href="/" class="btn btn-primary mb-5">Volver al inicio</a>
+
+        {% if error %}
+            <dl class="small text-secondary border border-secondary-subtle rounded p-3 mt-4 text-start">
+                <dt class="mb-2">Detalles técnicos:</dt>
+                <dd class="m-0">{{ error }}</dd>
+            </dl>
+        {% endif %}
+    </div>
+{% endblock %}
