@@ -71,30 +71,82 @@
   color: #fff;
 }
 
-/* Event type specific colors */
+/* Event type specific colors - More subdued */
 .event-create {
-  background-color: rgba(40, 167, 69, 0.1);
-  color: #28a745;
+  background-color: rgba(40, 167, 69, 0.15);
+  color: #6c757d;
 }
 
 .event-update {
-  background-color: rgba(0, 123, 255, 0.1);
-  color: #007bff;
+  background-color: rgba(0, 123, 255, 0.15);
+  color: #6c757d;
 }
 
 .event-delete {
-  background-color: rgba(220, 53, 69, 0.1);
-  color: #dc3545;
+  background-color: rgba(220, 53, 69, 0.15);
+  color: #6c757d;
 }
 
 .event-restore {
-  background-color: rgba(255, 193, 7, 0.1);
-  color: #ffc107;
+  background-color: rgba(255, 193, 7, 0.15);
+  color: #6c757d;
 }
 
 .event-change {
-  background-color: rgba(23, 162, 184, 0.1);
-  color: #17a2b8;
+  background-color: rgba(23, 162, 184, 0.15);
+  color: #6c757d;
+}
+
+/* Make badges more subdued */
+.badge.bg-success {
+  background-color: rgba(40, 167, 69, 0.8) !important;
+  color: #fff !important;
+}
+
+.badge.bg-primary {
+  background-color: rgba(0, 123, 255, 0.8) !important;
+  color: #fff !important;
+}
+
+.badge.bg-danger {
+  background-color: rgba(220, 53, 69, 0.8) !important;
+  color: #fff !important;
+}
+
+.badge.bg-warning {
+  background-color: rgba(255, 193, 7, 0.8) !important;
+  color: #000 !important;
+}
+
+.badge.bg-info {
+  background-color: rgba(23, 162, 184, 0.8) !important;
+  color: #fff !important;
+}
+
+.badge.bg-dark {
+  background-color: rgba(33, 37, 41, 0.8) !important;
+  color: #fff !important;
+}
+
+/* Make icons more subdued */
+.text-success {
+  color: rgba(40, 167, 69, 0.7) !important;
+}
+
+.text-primary {
+  color: rgba(0, 123, 255, 0.7) !important;
+}
+
+.text-danger {
+  color: rgba(220, 53, 69, 0.7) !important;
+}
+
+.text-warning {
+  color: rgba(255, 193, 7, 0.7) !important;
+}
+
+.text-info {
+  color: rgba(23, 162, 184, 0.7) !important;
 }
 
 /* Responsive improvements */

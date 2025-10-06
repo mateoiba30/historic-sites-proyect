@@ -476,4 +476,5 @@ def modifs(site_id: int):
         site_events_items=events,
         form=form,
         site_id=site_id,
+        site_name=site.name,
     )

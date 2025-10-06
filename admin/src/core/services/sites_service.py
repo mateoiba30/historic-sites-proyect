@@ -7,8 +7,7 @@ from src.core.models.sites import Site
 from src.core.services.tags_service import get_tags_by_ids
 from src.core.utils.db import db
 from src.core.models.tags import Tag
-from src.core.models.site_events import SiteEventTypes
-from src.core.services.site_events_services import create_site_event
+from src.core.services.site_events_services import create_site_event, SiteEventTypes
 
 
 def create_site(
@@ -206,7 +205,7 @@ def update_site(
     lng: float,
     province_id: int,
     city: str,
-    user_id: int
+    user_id: int,
 ):
     """Actualizar un sitio existente"""
 
@@ -220,8 +219,8 @@ def update_site(
         category_id=category_id,
         is_visible=is_visible,
         tags_ids=tags_ids,
-        lat = lat,
-        lng = lng,
+        lat=lat,
+        lng=lng,
         province_id=province_id,
         city=city,
     )
@@ -243,10 +242,11 @@ def update_site(
     site.tags = tags
 
     db.session.commit()
-    
+
     if len(events) > 0:
-        create_site_event(site_id= site.id, user_id = user_id, events = events)
+        create_site_event(site_id=site.id, user_id=user_id, events=events)
     return site
+
 
 def get_site_changes(
     site: Site,
@@ -261,7 +261,8 @@ def get_site_changes(
     lat: float,
     lng: float,
     province_id: int,
-    city: str):
+    city: str,
+):
     events: List[SiteEventTypes] = []
 
     if site.name != name:
@@ -296,6 +297,7 @@ def get_site_changes(
     print(len(events))
 
     return events
+
 
 def get_all_sites_filtered(
     city: Optional[str] = None,
