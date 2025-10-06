@@ -7,11 +7,6 @@ from src.core.models.tags import Tag
 from src.core.utils.db import db
 
 
-# TODO: pensar que hacer con los slugs duplicados con tags inactivos
-# Actualmente `slug_exists` tiene en cuenta los slugs inactivos, por lo que la creación y edición de tags puede fallar por duplicación con elementos que no están siendo utilizados.
-# La solución más fácil que se me ocurre es simplemente hacer eliminaciones duras en lugar de blandas.
-# La otra opción sería reactivar los tags desactivados en caso de haber una duplicación. Esto podría funcionar bien para el caso de la creación, pero genera un montón de otros inconvenientes con la edición.
-
 def generate_slug(name: str) -> str:
     """Devuelve el slug para el nombre recibido por parámetro."""
     return slugify(
@@ -100,8 +95,8 @@ def find_by_id(tag_id: int):
     return db.session.query(Tag).filter_by(id=tag_id).first()
 
 
-def get_tags_name_asc():
-    return db.session.query(Tag).order_by(Tag.name).all()
+def get_active_tags_name_asc():
+    return db.session.query(Tag).filter_by(is_active=True).order_by(Tag.name).all()
 
 
 def get_tags_by_ids(tags_ids: Sequence[int]) -> list[Tag]:

@@ -9,7 +9,7 @@ from wtforms import (
 from wtforms.validators import Length, Optional
 from src.core.services.provinces_service import get_provinces_name_asc
 from src.core.models.sites import ConservationStatus
-from src.core.services.tags_service import get_tags_name_asc
+from src.core.services.tags_service import get_active_tags_name_asc
 from src.web.utils.form_filters import converter_builder
 from src.core.services.users_service import get_users_ids_by_site_id
 from src.core.models.site_events import SiteEventTypes
