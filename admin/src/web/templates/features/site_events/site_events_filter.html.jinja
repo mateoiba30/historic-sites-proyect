@@ -1,0 +1,44 @@
+{% from 'components/forms/input.html.jinja' import input %}
+{% from 'components/forms/select.html.jinja' import select %}
+{% from 'components/forms/boolean.html.jinja' import boolean %}
+{% from 'components/forms/multiselect.html.jinja' import multiselect %}
+
+{% macro site_events_filters(form, site_id) -%}
+<button class="btn btn-sm btn-outline-secondary d-block ms-auto" type="button" data-bs-toggle="collapse"
+    data-bs-target="#collapseFilters" aria-expanded="false" aria-controls="collapseFilters">
+    Filtros
+    <i class="fa-solid fa-filter"></i>
+</button>
+
+<div class="collapse mt-2" id="collapseFilters">
+    <form method="GET" action="" class="d-flex gap-3 flex-wrap">
+
+        <div class="col-lg-4">
+            {{ select(form.event_type) }}
+        </div>
+
+        <div class="col-lg-4">
+            {{ select(form.user_id) }}
+        </div>
+
+        <div class="col-lg-4">
+            {{ input(form.date_from) }}
+        </div>
+
+        <div class="col-lg-4">
+            {{ input(form.date_to) }}
+        </div>
+
+        <div class="w-100 d-flex gap-2 justify-content-end">
+            <a href="{{ url_for('sites.modifs', site_id=site_id)}}" class="btn btn-outline-secondary">
+                Resetear filtros
+                <i class="fa-solid fa-arrow-rotate-left"></i>
+            </a>
+            <button class="btn btn-secondary">
+                Aplicar filtros
+                <i class="fa-solid fa-magnifying-glass"></i>
+            </button>
+        </div>
+    </form>
+</div>
+{%- endmacro %}

@@ -1,48 +1,87 @@
 {% from 'components/page_header.html.jinja' import page_header %}
 {% from 'features/site_events/site_events_item.html.jinja' import site_events_item %}
-
+{% from 'features/site_events/site_events_filter.html.jinja' import site_events_filters %}
+{% from 'components/paginator.html.jinja' import paginator %}
 {% extends 'layouts/app.html.jinja' %}
 
-{% block content %}
-    {% call page_header('Historial de modificaciones', [
-        { 'value': 'Sitios históricos', 'href': url_for('sites.index') },
-        { 'value': 'Historial de modificaciones' },
-    ]) %}
-    {% endcall %}
-
-    <div class="card">
-        <div class="card-body">
-            <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
-                    <thead>
-                        <tr>
-                            <th scope="col">ID</th>
-                            <th scope="col">Evento</th>
-                            <th scope="col">Usuario</th>
-                            <th scope="col">Fecha</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for event in site_events_items %}
-                            {{ site_events_item(
-                                event.id,
-                                event.event_type.value if event.event_type else '',
-                                (event.user.first_name ~ ' ' ~ event.user.last_name) if event.user else 'N/D',
-                                event.created_at.strftime('%d/%m/%Y %H:%M') if event.created_at else ''
-                            ) }}
-                        {% else %}
-                            <tr>
-                                <td colspan="4" class="text-center text-muted p-4">
-                                    No hay eventos registrados
-                                </td>
-                            </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </div>
-
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='site_events.css') }}">
 {% endblock %}
 
+{% block content %}
+{% call page_header('Historial de modificaciones', [
+{ 'value': 'Sitios históricos', 'href': url_for('sites.index') },
+{ 'value': 'Historial de modificaciones' },
+]) %}
+{% endcall %}
 
+{{ site_events_filters(form, site_id) }}
+
+<div class="card shadow-sm border-0 bg-dark">
+    <div class="card-header bg-dark border-0 py-3">
+        <div class="d-flex justify-content-between align-items-center">
+            <h5 class="card-title mb-0 text-white">
+                <i class="fas fa-history me-2 text-primary"></i>
+                Historial de Modificaciones
+            </h5>
+            <span class="badge bg-primary text-white">
+                {{ site_events_items.total }} eventos
+            </span>
+        </div>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-dark table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col" class="border-0 py-3 px-4 fw-semibold text-light small text-uppercase">
+                            <i class="fas fa-hashtag me-1"></i>
+                            ID
+                        </th>
+                        <th scope="col" class="border-0 py-3 px-4 fw-semibold text-light small text-uppercase">
+                            <i class="fas fa-tag me-1"></i>
+                            Evento
+                        </th>
+                        <th scope="col" class="border-0 py-3 px-4 fw-semibold text-light small text-uppercase">
+                            <i class="fas fa-user me-1"></i>
+                            Usuario
+                        </th>
+                        <th scope="col" class="border-0 py-3 px-4 fw-semibold text-light small text-uppercase">
+                            <i class="fas fa-clock me-1"></i>
+                            Fecha
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for event in site_events_items %}
+                    {{ site_events_item(
+                    event.id,
+                    event.event_type.value if event.event_type else '',
+                    (event.user.first_name ~ ' ' ~ event.user.last_name) if event.user else 'N/D',
+                    event.created_at.strftime('%d/%m/%Y %H:%M') if event.created_at else '',
+                    event.event_type
+                    ) }}
+                    {% else %}
+                    <tr>
+                        <td colspan="4" class="text-center text-light py-5">
+                            <div class="d-flex flex-column align-items-center">
+                                <i class="fas fa-inbox fa-3x text-light mb-3 opacity-50"></i>
+                                <h6 class="text-light mb-1">No hay eventos registrados</h6>
+                                <small class="text-light opacity-75">Los eventos aparecerán aquí cuando se realicen modificaciones</small>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+{% if site_events_items.pages > 1 %}
+<div class="mt-3">
+    {{ paginator(site_events_items, 'sites.modifs', {'site_id': site_id}) }}
+</div>
+{% endif %}
+
+{% endblock %}

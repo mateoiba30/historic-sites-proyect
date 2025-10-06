@@ -1,9 +1,68 @@
-{% macro site_events_item(id, event_type, user_full_name, created_at) -%}
-    <tr>
-        <td>{{ id }}</td>
-        <td>{{ event_type }}</td>
-        <td>{{ user_full_name }}</td>
-        <td>{{ created_at }}</td>
+{% macro site_events_item(id, event_type, user_full_name, created_at, event_type_enum) -%}
+    <tr class="border-bottom">
+        <td class="px-4 py-3">
+            <span class="badge bg-primary text-white fw-normal">#{{ id }}</span>
+        </td>
+        <td class="px-4 py-3">
+            {% if event_type_enum %}
+                {% set event_icon = {
+                    'Create': 'fas fa-plus-circle text-success',
+                    'Update': 'fas fa-edit text-primary',
+                    'Delete': 'fas fa-trash text-danger',
+                    'Restore': 'fas fa-undo text-warning',
+                    'Change_Name': 'fas fa-tag text-info',
+                    'Change_Short_Description': 'fas fa-align-left text-info',
+                    'Change_Full_Description': 'fas fa-align-justify text-info',
+                    'Change_Conservation_Status': 'fas fa-shield-alt text-warning',
+                    'Change_Inauguration_Date': 'fas fa-calendar text-info',
+                    'Change_Category': 'fas fa-folder text-info',
+                    'Change_City': 'fas fa-map-marker-alt text-info',
+                    'Change_Province': 'fas fa-map text-info',
+                    'Change_Visible': 'fas fa-eye text-info',
+                    'Change_Tags': 'fas fa-tags text-info',
+                    'Change_Images': 'fas fa-image text-info',
+                    'Change_Coordinates': 'fas fa-crosshairs text-info'
+                } %}
+                {% set event_color = {
+                    'Create': 'success',
+                    'Update': 'primary',
+                    'Delete': 'danger',
+                    'Restore': 'warning',
+                    'Change_Name': 'info',
+                    'Change_Short_Description': 'info',
+                    'Change_Full_Description': 'info',
+                    'Change_Conservation_Status': 'warning',
+                    'Change_Inauguration_Date': 'info',
+                    'Change_Category': 'info',
+                    'Change_City': 'info',
+                    'Change_Province': 'info',
+                    'Change_Visible': 'info',
+                    'Change_Tags': 'info',
+                    'Change_Images': 'info',
+                    'Change_Coordinates': 'info'
+                } %}
+                <div class="d-flex align-items-center">
+                    <i class="{{ event_icon.get(event_type_enum.value, 'fas fa-circle text-light') }} me-2"></i>
+                    <span class="badge bg-{{ event_color.get(event_type_enum.value, 'secondary') }} text-white border-0 px-3 py-2 fw-normal">
+                        {{ event_type }}
+                    </span>
+                </div>
+            {% else %}
+                <span class="text-light">{{ event_type or 'N/D' }}</span>
+            {% endif %}
+        </td>
+        <td class="px-4 py-3">
+            <div class="d-flex align-items-center">
+                <i class="fas fa-user text-primary me-2"></i>
+                <span class="fw-medium text-light">{{ user_full_name or 'N/D' }}</span>
+            </div>
+        </td>
+        <td class="px-4 py-3">
+            <div class="d-flex align-items-center text-light opacity-75">
+                <i class="fas fa-clock me-2 small"></i>
+                <span class="small">{{ created_at or 'N/D' }}</span>
+            </div>
+        </td>
     </tr>
 {%- endmacro %}
 

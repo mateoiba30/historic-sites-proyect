@@ -24,6 +24,7 @@ from src.core.services.sites_service import (
 from src.core.services.site_events_services import get_site_events_filtered
 from src.web.forms.sites.create import CreateSiteForm
 from src.web.forms.sites.index import FilterSitesForm
+from src.web.forms.site_events.index import FilterSiteEventsForm
 from src.web.decorators.auth_decorators import can
 
 sites_bp = Blueprint("sites", __name__, url_prefix="/sites")
@@ -448,19 +449,31 @@ def create_csv(sites):
 @can("sites_modifs_index")
 def modifs(site_id: int):
     """Historial de modificaciones de un sitio histórico"""
+
+    form = FilterSiteEventsForm(request.args)
+
     site = get_site_by_id(site_id)
     if not site:
         abort(404)
 
-    page = int(request.args.get("page"))
-    event_type = str(request.args.get("event_type", ""))
-    user_id = int(request.args.get("user_id", 0))
-
     # TODO Ingresar tambien dates y hacerlo con el form
 
+    # Get date values safely
+
+    # Convert date objects to strings
+
     events = get_site_events_filtered(
-        site_id, page=page, event_type=event_type, user_id=user_id
+        site_id,
+        page=int(request.args.get("page", "1")),
+        event_type=form.event_type.data,
+        user_id=form.user_id.data,
+        from_date=str(form.date_from.data),
+        to_date=str(form.date_to.data),
     )
+
     return render_template(
-        TEMPLATE_FOLDER_EVENTS + "index.html.jinja", site_events_items=events
+        TEMPLATE_FOLDER_EVENTS + "index.html.jinja",
+        site_events_items=events,
+        form=form,
+        site_id=site_id,
     )

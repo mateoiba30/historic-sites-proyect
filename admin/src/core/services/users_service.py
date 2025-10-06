@@ -4,6 +4,7 @@ from typing import Optional, List
 from src.core.utils.bcrypt import bcrypt
 from src.core.utils.db import db
 from src.core.models.users import User
+from src.core.models.site_events import SiteEvent
 
 
 def get_user_by_email(email: str) -> Optional[User]:
@@ -17,6 +18,16 @@ def get_user_by_id(user_id: int) -> Optional[User]:
 
 def get_id_by_email(email: str) -> Optional[int]:
     return db.session.query(User).filter_by(email=email).first().id
+
+
+def get_users_ids_by_site_id(site_id: int):
+    return (
+        db.session.query(User)
+        .join(SiteEvent)
+        .filter(SiteEvent.site_id == site_id)
+        .distinct()
+        .all()
+    )
 
 
 def get_users_filtered(
@@ -42,8 +53,9 @@ def get_users_filtered(
     elif order_by == "created_at:asc":
         query = query.order_by(User.created_at.asc())
 
-    users = query.paginate(page=page, per_page=int(getenv('PAGINATION_SIZE')))
+    users = query.paginate(page=page, per_page=int(getenv("PAGINATION_SIZE")))
     return users
+
 
 # TODO: borrar. No se usan en ningún lado
 # def get_all_users() -> Optional[List[dict]]:
@@ -91,9 +103,11 @@ def create_user(data):
             "message": f"El email '{data.get('email')}' ya está registrado",
         }
 
-    data['password'] =  bcrypt.generate_password_hash(data["password"]).decode("utf-8")
+    data["password"] = bcrypt.generate_password_hash(data["password"]).decode("utf-8")
 
-    user = User(**data)  # Desempaqueta un diccionario y lo pasa como argumentos nombrados
+    user = User(
+        **data
+    )  # Desempaqueta un diccionario y lo pasa como argumentos nombrados
     db.session.add(user)
     db.session.commit()
     return {
@@ -113,7 +127,10 @@ def update_user(user_id, data):
         }
 
     # Verificar unicidad del email solo si cambió
-    if data.get("email") != user.email and db.session.query(User).filter_by(email=data["email"]).first():
+    if (
+        data.get("email") != user.email
+        and db.session.query(User).filter_by(email=data["email"]).first()
+    ):
         return {
             "success": False,
             "message": f"El email '{data.get('email')}' ya está registrado",
@@ -124,15 +141,17 @@ def update_user(user_id, data):
     user.first_name = data.get("first_name", user.first_name)
     user.last_name = data.get("last_name", user.last_name)
     user.is_active = data.get("is_active", user.is_active)
-    
+
     # Actualizar rol si se proporciona
     if data.get("role_id"):
         user.role_id = data["role_id"]
-    
+
     # Actualizar contraseña solo si se proporciona
     if data.get("password"):
-        user.password = data["password"]  # El modelo User ya maneja el hash automáticamente
-    
+        user.password = data[
+            "password"
+        ]  # El modelo User ya maneja el hash automáticamente
+
     db.session.commit()
     return {
         "success": True,

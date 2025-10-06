@@ -13,8 +13,8 @@ def get_site_events_filtered(
     site_id: int,
     page: int = 1,
     event_type: str = "",
-    from_date: str = "",
-    to_date: str = "",
+    from_date: str = None,
+    to_date: str = None,
     user_id: int = None,
 ):
     query = db.session.query(SiteEvent).filter_by(site_id=site_id)
@@ -25,6 +25,25 @@ def get_site_events_filtered(
 
     if user_id:
         query = query.filter_by(user_id=user_id)
+
+    # Filtro por rango de fechas de registro
+    if from_date and from_date.strip():
+        try:
+            start_date = datetime.strptime(from_date, "%Y-%m-%d")
+            # Convertir a datetime al inicio del día
+            start_datetime = datetime.combine(start_date.date(), datetime.min.time())
+            query = query.filter(SiteEvent.created_at >= start_datetime)
+        except ValueError:
+            pass
+
+    if to_date and to_date.strip():
+        try:
+            end_date = datetime.strptime(to_date, "%Y-%m-%d")
+            # Convertir a datetime al final del día
+            end_datetime = datetime.combine(end_date.date(), datetime.max.time())
+            query = query.filter(SiteEvent.created_at <= end_datetime)
+        except ValueError:
+            pass
 
     return query.paginate(
         page=page, per_page=int(getenv("PAGINATION_SIZE", 24)), error_out=False
