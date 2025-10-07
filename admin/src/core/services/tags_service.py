@@ -45,8 +45,8 @@ def create_tag(name: str):
     return True, 'Tag creado correctamente'
 
 
-def update_tag(tag: Tag, name: str):
-    if not tag or not tag.is_active:
+def update_tag(current_user: User, tag: Tag, name: str):
+    if not tag or (not tag.is_active and not current_user.is_sysadmin):
         return False, 'El tag no existe o fue eliminado'
 
     slug = generate_slug(name)
@@ -59,13 +59,23 @@ def update_tag(tag: Tag, name: str):
     return True, 'Tag actualizado correctamente'
 
 
-def soft_delete_tag(tag: Tag):
+def delete_tag(tag: Tag):
     """
     Marca un tag como inactivo (soft delete).
     La operación falla si el tag tiene sitios asociados.
     """
     if not tag or not tag.is_active:
         return False, 'El tag no existe o fue eliminado'
+
+    has_active_sites = db.session.query((
+        db.session.query(Site)
+        .with_parent(tag, tag.sites)
+        .filter(Site.is_active == True)
+        .exists()
+    ))
+
+    if has_active_sites:
+        return False, 'No se pudo eliminar el tag porque existen sitios activos asociados'
 
     tag.is_active = False
     db.session.commit()

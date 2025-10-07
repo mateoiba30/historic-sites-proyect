@@ -1,6 +1,6 @@
 from flask import Blueprint, render_template, request, flash, redirect, url_for, abort, g
 
-from src.core.services.tags_service import get_tags_filtered, create_tag, find_by_id, update_tag, soft_delete_tag
+from src.core.services.tags_service import get_tags_filtered, create_tag, find_by_id, update_tag, delete_tag
 from src.web.forms.tags.create import CreateTagForm
 from src.web.forms.tags.update import UpdateTagForm
 from src.web.forms.tags.index import FilterTagsForm
@@ -85,7 +85,7 @@ def update(tag_id: int):
     if not form.validate_on_submit():
         return render_template(TEMPLATE_FOLDER + 'edit.html.jinja', form=form, tag=tag)
 
-    ok, msg = update_tag(tag, form.name.data)
+    ok, msg = update_tag(g.user, tag, form.name.data)
 
     if not ok:
         flash(msg, 'danger')
@@ -103,11 +103,7 @@ def destroy(tag_id: int):
     if not tag or not tag.is_active:
         abort(404)
 
-    ok, msg = soft_delete_tag(tag)
+    ok, msg = delete_tag(tag)
 
-    if not ok:
-        flash(msg, 'danger')
-        return render_template(TEMPLATE_FOLDER + 'edit.html.jinja', form=CreateTagForm(), tag=tag)
-
-    flash(msg, 'success')
+    flash(msg, 'success' if ok else 'danger')
     return redirect(url_for('tags.index'))
