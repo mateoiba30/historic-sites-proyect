@@ -41,9 +41,14 @@ def show(user_id):
     """Mostrar vista del usuario con id"""
     user = get_user_by_id(user_id)
     
-    if not user or (not user.is_active and not g.user.is_sysadmin):
+    if user and (user.is_sysadmin and not g.user.is_sysadmin):
+        flash("Permisos insuficientes", "danger")
+        return redirect(url_for("users.index")) 
+
+    if not user or (not user.is_active and not g.user.is_sysadmin) or (user.is_sysadmin and not g.user.is_sysadmin):
         flash("Usuario no encontrado", "danger")
         return redirect(url_for("users.index"))
+    
     
     return render_template(
         TEMPLATE_FOLDER + "show.html.jinja",
