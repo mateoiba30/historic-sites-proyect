@@ -82,6 +82,14 @@ def delete_tag(tag: Tag):
     return True, 'Tag eliminado correctamente'
 
 
+def restore_tag(tag: Tag):
+    if not tag:
+        return False, 'El tag no existe'
+    tag.is_active = True
+    db.session.commit()
+    return True, 'Tag restaurado correctamente'
+
+
 def get_tags_filtered(current_user: User, name: str = "", order_by: str = "name:asc", page: int = 1):
     """
     Devuelve los tags activos filtrados y paginados, incluyendo un conteo de los sitios activos.

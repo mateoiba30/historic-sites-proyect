@@ -1,6 +1,6 @@
 from flask import Blueprint, render_template, request, flash, redirect, url_for, abort, g
 
-from src.core.services.tags_service import get_tags_filtered, create_tag, find_by_id, update_tag, delete_tag
+from src.core.services.tags_service import get_tags_filtered, create_tag, find_by_id, update_tag, delete_tag, restore_tag
 from src.web.forms.tags.create import CreateTagForm
 from src.web.forms.tags.update import UpdateTagForm
 from src.web.forms.tags.index import FilterTagsForm
@@ -104,6 +104,21 @@ def destroy(tag_id: int):
         abort(404)
 
     ok, msg = delete_tag(tag)
+
+    flash(msg, 'success' if ok else 'danger')
+    return redirect(url_for('tags.index'))
+
+@tags_bp.post('/restore/<int:tag_id>')
+@can('tags_restore')
+def restore(tag_id: int):
+    """Restaurar un tag eliminado"""
+    tag = find_by_id(tag_id)
+    if not tag:
+        abort(404)
+    if tag.is_active:
+        abort(400)
+
+    ok, msg = restore_tag(tag)
 
     flash(msg, 'success' if ok else 'danger')
     return redirect(url_for('tags.index'))

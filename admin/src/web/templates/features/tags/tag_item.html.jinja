@@ -1,9 +1,8 @@
 {% from 'components/forms/csrf.input.jinja' import csrf %}
 
 {% macro tag_item(tag, count) -%}
-
     <div class="tag__item py-3 px-3 d-block w-100 border-bottom border-muted d-flex justify-content-between align-items-center flex-wrap gap-2">
-        <p class="{{ ('m-0', not tag.is_active and 'text-secondary')|clsx }}">
+        <p class="{{ ('m-0', not tag.is_active and 'text-secondary')|clsx  }}">
             {{ tag.name }} - {{ count }}
         </p>
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
@@ -13,7 +12,7 @@
                 </a>
             {% endif %}
 
-            {% if can('tags_destroy') %}
+            {% if can('tags_destroy') and tag.is_active %}
                 {% if count != 0 %}
                     <span
                         class="d-inline-block"
@@ -32,6 +31,13 @@
                 {% if count != 0 %}
                     </span>
                 {% endif %}
+            {% elif can('tags_restore') and not tag.is_active %}
+                <form method="post" action="{{ url_for('tags.restore', tag_id=tag.id) }}" >
+                    {{ csrf() }}
+                    <button class="btn btn-sm btn-outline-success" type="submit">
+                        <i class="fa-solid fa-undo"></i>
+                    </button>
+                </form>
             {% endif %}
         </div>
     </div>
