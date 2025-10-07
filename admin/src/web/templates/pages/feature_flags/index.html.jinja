@@ -3,6 +3,8 @@
 
 {% extends 'layouts/app.html.jinja' %}
 
+{% block title %} Feature flags | {{ super() }} {% endblock %}
+
 {% block content %}
 <div class="container mt-4">
   {{ page_header('Feature Flags', [{ 'value': 'Feature Flags' }]) }}

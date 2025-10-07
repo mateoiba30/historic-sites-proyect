@@ -4,6 +4,8 @@
 
 {% extends 'layouts/app.html.jinja' %}
 
+{% block title %} Ver sitio histórico | {{ super() }} {% endblock %}
+
 {% block content %}
 {% call page_header('Ver sitio histórico', [
     {'value': 'Sitios históricos', 'href': url_for('sites.index')},

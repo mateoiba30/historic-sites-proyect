@@ -7,6 +7,8 @@
 
 {% extends 'layouts/app.html.jinja' %}
 
+{% block title %} Editar sitio histórico | {{ super() }} {% endblock %}
+
 {% block content %}
 {{ page_header('Editar sitio histórico', [
 {'value': 'Sitios históricos', 'href': url_for('sites.index')},

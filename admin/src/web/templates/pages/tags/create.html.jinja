@@ -3,6 +3,8 @@
 
 {% extends 'layouts/app.html.jinja' %}
 
+{% block title %} Crear tag | {{ super() }} {% endblock %}
+
 {% block content %}
     {{ page_header('Crear tag', [
         {'value': 'Tags', 'href': url_for('tags.index')},

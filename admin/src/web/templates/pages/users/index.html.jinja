@@ -6,6 +6,8 @@
 
 {% extends 'layouts/app.html.jinja' %}
 
+{% block title %} Usuarios | {{ super() }} {% endblock %}
+
 
 {% block content %}
     {% call page_header('Usuarios', [{'value': 'Usuarios'}]) %}

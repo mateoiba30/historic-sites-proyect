@@ -5,6 +5,8 @@
 
 {% extends 'layouts/app.html.jinja' %}
 
+{% block title %} Tags | {{ super() }} {% endblock %}
+
 {% block content %}
     {% call page_header('Tags', [{'value':'Tags'}]) %}
         {% if can('tags_create') %}

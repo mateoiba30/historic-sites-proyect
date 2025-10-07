@@ -4,9 +4,12 @@
 {% from 'components/paginator.html.jinja' import paginator %}
 {% extends 'layouts/app.html.jinja' %}
 
+{# TODO: revisar. No aplica los estilos, el block debería ser styles. Revisar si es necesario, sino borrar esto y el archivo #}
 {% block extra_css %}
 <link rel="stylesheet" href="{{ url_for('static', filename='site_events.css') }}">
 {% endblock %}
+
+{% block title %} Historial de modificaciones | {{ super() }} {% endblock %}
 
 {% block content %}
 {{ page_header('Historial de modificaciones', [

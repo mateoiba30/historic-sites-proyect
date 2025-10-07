@@ -7,6 +7,8 @@
 
 {%set is_profile = g.user.id == user.id%}
 
+{% block title %} {{ 'Editar perfil' if is_profile else 'Editar usuario'  }} | {{ super() }} {% endblock %}
+
 {% block content %}
     {% call page_header('Editar perfil' if is_profile else 'Editar usuario', [
         {'value':'Usuarios', 'href': url_for('users.index')},

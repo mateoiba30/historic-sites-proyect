@@ -2,7 +2,7 @@
 
 {% extends "layouts/auth.html.jinja" %}
 
-{% block title %} Iniciar sesión {% endblock %}
+{% block title %} Iniciar sesión | {{ super() }} {% endblock %}
 
 {% block content %}
 <form class="d-flex flex-column gap-3" method="POST" action="{{ url_for('auth.login_post') }}">

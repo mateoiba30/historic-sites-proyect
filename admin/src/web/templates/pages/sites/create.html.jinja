@@ -8,6 +8,8 @@
 
 {% extends 'layouts/app.html.jinja' %}
 
+{% block title %} Crear sitio histórico | {{ super() }} {% endblock %}
+
 {% block content %}
 {{ page_header('Crear sitio histórico', [
 {'value': 'Sitios históricos', 'href': url_for('sites.index')},

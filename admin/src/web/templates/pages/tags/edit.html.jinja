@@ -3,6 +3,8 @@
 
 {% extends 'layouts/app.html.jinja' %}
 
+{% block title %} Editar tag | {{ super() }} {% endblock %}
+
 {% block content %}
     {{ page_header('Editar tag', [
         {'value': 'Tags', 'href': url_for('tags.index')},
