@@ -2,15 +2,13 @@ from os import getenv
 from typing import Sequence
 
 from slugify import slugify
+from sqlalchemy import func, case
 
 from src.core.models.tags import Tag
+from src.core.models.users import User
+from src.core.models.sites import Site
 from src.core.utils.db import db
 
-
-# TODO: pensar que hacer con los slugs duplicados con tags inactivos
-# Actualmente `slug_exists` tiene en cuenta los slugs inactivos, por lo que la creación y edición de tags puede fallar por duplicación con elementos que no están siendo utilizados.
-# La solución más fácil que se me ocurre es simplemente hacer eliminaciones duras en lugar de blandas.
-# La otra opción sería reactivar los tags desactivados en caso de haber una duplicación. Esto podría funcionar bien para el caso de la creación, pero genera un montón de otros inconvenientes con la edición.
 
 def generate_slug(name: str) -> str:
     """Devuelve el slug para el nombre recibido por parámetro."""
@@ -47,8 +45,8 @@ def create_tag(name: str):
     return True, 'Tag creado correctamente'
 
 
-def update_tag(tag: Tag, name: str):
-    if not tag or not tag.is_active:
+def update_tag(current_user: User, tag: Tag, name: str):
+    if not tag or (not tag.is_active and not current_user.is_sysadmin):
         return False, 'El tag no existe o fue eliminado'
 
     slug = generate_slug(name)
@@ -61,7 +59,7 @@ def update_tag(tag: Tag, name: str):
     return True, 'Tag actualizado correctamente'
 
 
-def soft_delete_tag(tag: Tag):
+def delete_tag(tag: Tag):
     """
     Marca un tag como inactivo (soft delete).
     La operación falla si el tag tiene sitios asociados.
@@ -69,28 +67,56 @@ def soft_delete_tag(tag: Tag):
     if not tag or not tag.is_active:
         return False, 'El tag no existe o fue eliminado'
 
+    has_active_sites = db.session.query((
+        db.session.query(Site)
+        .with_parent(tag, tag.sites)
+        .filter(Site.is_active == True)
+        .exists()
+    ))
+
+    if has_active_sites:
+        return False, 'No se pudo eliminar el tag porque existen sitios activos asociados'
+
     tag.is_active = False
     db.session.commit()
     return True, 'Tag eliminado correctamente'
 
 
-def get_tags_filtered(name: str = "", order_by: str = "name:asc", page: int = 1):
+def restore_tag(tag: Tag):
+    if not tag:
+        return False, 'El tag no existe'
+    tag.is_active = True
+    db.session.commit()
+    return True, 'Tag restaurado correctamente'
+
+
+def get_tags_filtered(current_user: User, name: str = "", order_by: str = "name:asc", page: int = 1):
     """
-    Devuelve los tags activos filtrados y paginados
+    Devuelve los tags activos filtrados y paginados, incluyendo un conteo de los sitios activos.
     - name: nombre del tag
     - order_by: un string con la forma 'campo:dirección'
-        - campo: puede ser cualquier campo válido del modelo (default a name si no existe). Es el campo que se usará como criterio de orden
+        - campo: puede ser cualquier campo válido del modelo o 'active_sites_count' (default a name si no existe). Es el campo que se usará como criterio de orden
         - dirección: puede ser asc o desc (default a asc). Es la dirección en la que se ordenaran los campos
     """
-    query = db.session.query(Tag).filter_by(is_active=True)
+    active_sites_count = func.count(case((Site.is_active, Site.id))).label('active_sites_count')
+
+    query = (
+        db.session.query(Tag, active_sites_count)
+        .outerjoin(Tag.sites)
+        .group_by(Tag)
+    )
+
+    if not current_user.is_sysadmin:
+        query = query.filter(Tag.is_active == True)
 
     if name:
         query = query.filter(Tag.name.ilike(f"%{name}%"))
 
     if order_by:
         field, direction = order_by.split(":")
-        column = getattr(Tag, field, Tag.name)
-        query = query.order_by(getattr(column, direction, column.asc)())
+        column = active_sites_count if field == 'active_sites_count' else getattr(Tag, field, Tag.name)
+        direction = 'desc' if direction == 'desc' else 'asc'
+        query = query.order_by(getattr(column, direction)())
 
     return query.paginate(page=page, per_page=int(getenv('PAGINATION_SIZE')))
 
@@ -100,8 +126,8 @@ def find_by_id(tag_id: int):
     return db.session.query(Tag).filter_by(id=tag_id).first()
 
 
-def get_tags_name_asc():
-    return db.session.query(Tag).order_by(Tag.name).all()
+def get_active_tags_name_asc():
+    return db.session.query(Tag).filter_by(is_active=True).order_by(Tag.name).all()
 
 
 def get_tags_by_ids(tags_ids: Sequence[int]) -> list[Tag]:

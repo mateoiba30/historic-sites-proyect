@@ -12,7 +12,7 @@ from wtforms.validators import DataRequired, Length, Optional
 from wtforms import ValidationError
 from datetime import datetime
 from src.core.models.sites import ConservationStatus
-from src.core.services.tags_service import get_tags_name_asc
+from src.core.services.tags_service import get_active_tags_name_asc
 from src.core.services.site_categories_service import get_categories_name_asc
 from src.core.services.provinces_service import get_provinces_name_asc
 from src.web.utils.form_filters import strip_or_none, converter_builder, convert_or_none
@@ -122,7 +122,7 @@ class CreateSiteForm(FlaskForm):
             ("", "-- seleccione una opción --", {"disabled": True})
         ] + [(cat.id, cat.name) for cat in get_categories_name_asc()]
 
-        self.tags_ids.choices = [(tag.id, tag.name) for tag in get_tags_name_asc()]
+        self.tags_ids.choices = [(tag.id, tag.name) for tag in get_active_tags_name_asc()]
 
         self.province_id.choices = [
             ("", "-- seleccione una opción --", {"disabled": True})

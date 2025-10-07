@@ -1,6 +1,6 @@
-from flask import Blueprint, render_template, request, flash, redirect, url_for, abort
+from flask import Blueprint, render_template, request, flash, redirect, url_for, abort, g
 
-from src.core.services.tags_service import get_tags_filtered, create_tag, find_by_id, update_tag, soft_delete_tag
+from src.core.services.tags_service import get_tags_filtered, create_tag, find_by_id, update_tag, delete_tag, restore_tag
 from src.web.forms.tags.create import CreateTagForm
 from src.web.forms.tags.update import UpdateTagForm
 from src.web.forms.tags.index import FilterTagsForm
@@ -17,6 +17,7 @@ def index():
     """Mostrar vista con un listado de tags"""
 
     tags_pagination = get_tags_filtered(
+        current_user=g.user,
         name=request.args.get('name'),
         order_by=request.args.get('order_by', 'name:asc'),
         page=int(request.args.get('page', '1')),
@@ -77,14 +78,14 @@ def store():
 def update(tag_id: int):
     """Editar un tag"""
     tag = find_by_id(tag_id)
-    if not tag or not tag.is_active:
+    if not tag or (not tag.is_active and not g.user.is_sysadmin):
         abort(404)
 
     form = UpdateTagForm(current_tag=tag)
     if not form.validate_on_submit():
         return render_template(TEMPLATE_FOLDER + 'edit.html.jinja', form=form, tag=tag)
 
-    ok, msg = update_tag(tag, form.name.data)
+    ok, msg = update_tag(g.user, tag, form.name.data)
 
     if not ok:
         flash(msg, 'danger')
@@ -102,11 +103,22 @@ def destroy(tag_id: int):
     if not tag or not tag.is_active:
         abort(404)
 
-    ok, msg = soft_delete_tag(tag)
+    ok, msg = delete_tag(tag)
 
-    if not ok:
-        flash(msg, 'danger')
-        return render_template(TEMPLATE_FOLDER + 'edit.html.jinja', form=CreateTagForm(), tag=tag)
+    flash(msg, 'success' if ok else 'danger')
+    return redirect(url_for('tags.index'))
 
-    flash(msg, 'success')
+@tags_bp.post('/restore/<int:tag_id>')
+@can('tags_restore')
+def restore(tag_id: int):
+    """Restaurar un tag eliminado"""
+    tag = find_by_id(tag_id)
+    if not tag:
+        abort(404)
+    if tag.is_active:
+        abort(400)
+
+    ok, msg = restore_tag(tag)
+
+    flash(msg, 'success' if ok else 'danger')
     return redirect(url_for('tags.index'))

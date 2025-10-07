@@ -26,7 +26,8 @@ class Tag(BaseModel):
         nullable=False,
     )
     is_active: Mapped[bool] = mapped_column(db.Boolean, nullable=False, default=True)
-    # relación hacia Permission a través de la tabla role_permissions
+
+    # Relaciones:
     sites: Mapped[List["Site"]] = relationship(
         "Site", secondary=sites_tags, back_populates="tags"
     )
