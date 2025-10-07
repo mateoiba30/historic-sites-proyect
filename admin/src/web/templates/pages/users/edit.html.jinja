@@ -14,12 +14,20 @@
         {'value':'Editar Usuario'}
     ]) %}
         <div class="d-flex gap-3">
-            {%if can('users_destroy') and not is_profile%}
+            {%if can('users_destroy') and not is_profile and user.is_active%}
                 <form method="POST" action="{{ url_for('users.destroy', user_id=user.id) }}" style="display: inline;" onsubmit="return confirm('¿Estás seguro que queres eliminar este usuario? Esta acción no se puede deshacer.');">
                     {{ csrf() }}
                     <button type="submit" class="btn btn-outline-danger">
                         Eliminar usuario
                         <i class="fa-solid fa-trash"></i>
+                    </button>
+                </form>
+            {%elif can('users_restore')%}
+                <form method="POST" action="{{ url_for('users.restore', user_id=user.id) }}">
+                    {{csrf()}}
+                    <button class="btn btn-outline-success" type="submit">
+                        Restaurar usuario
+                        <i class="fa-solid fa-undo"></i>
                     </button>
                 </form>
             {%endif%}
