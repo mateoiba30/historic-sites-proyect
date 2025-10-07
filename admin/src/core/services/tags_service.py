@@ -2,8 +2,11 @@ from os import getenv
 from typing import Sequence
 
 from slugify import slugify
+from sqlalchemy import func, case
 
 from src.core.models.tags import Tag
+from src.core.models.users import User
+from src.core.models.sites import Site
 from src.core.utils.db import db
 
 
@@ -69,23 +72,33 @@ def soft_delete_tag(tag: Tag):
     return True, 'Tag eliminado correctamente'
 
 
-def get_tags_filtered(name: str = "", order_by: str = "name:asc", page: int = 1):
+def get_tags_filtered(current_user: User, name: str = "", order_by: str = "name:asc", page: int = 1):
     """
-    Devuelve los tags activos filtrados y paginados
+    Devuelve los tags activos filtrados y paginados, incluyendo un conteo de los sitios activos.
     - name: nombre del tag
     - order_by: un string con la forma 'campo:dirección'
-        - campo: puede ser cualquier campo válido del modelo (default a name si no existe). Es el campo que se usará como criterio de orden
+        - campo: puede ser cualquier campo válido del modelo o 'active_sites_count' (default a name si no existe). Es el campo que se usará como criterio de orden
         - dirección: puede ser asc o desc (default a asc). Es la dirección en la que se ordenaran los campos
     """
-    query = db.session.query(Tag).filter_by(is_active=True)
+    active_sites_count = func.count(case((Site.is_active, Site.id))).label('active_sites_count')
+
+    query = (
+        db.session.query(Tag, active_sites_count)
+        .outerjoin(Tag.sites)
+        .group_by(Tag)
+    )
+
+    if not current_user.is_sysadmin:
+        query = query.filter(Tag.is_active == True)
 
     if name:
         query = query.filter(Tag.name.ilike(f"%{name}%"))
 
     if order_by:
         field, direction = order_by.split(":")
-        column = getattr(Tag, field, Tag.name)
-        query = query.order_by(getattr(column, direction, column.asc)())
+        column = active_sites_count if field == 'active_sites_count' else getattr(Tag, field, Tag.name)
+        direction = 'desc' if direction == 'desc' else 'asc'
+        query = query.order_by(getattr(column, direction)())
 
     return query.paginate(page=page, per_page=int(getenv('PAGINATION_SIZE')))
 

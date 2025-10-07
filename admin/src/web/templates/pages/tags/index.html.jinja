@@ -18,8 +18,8 @@
     {{ tags_filters(form) }}
 
     <div class="mt-2">
-        {% for tag in pagination.items %}
-            {{ tag_item(tag.id, tag.name, tag.sites|length) }}
+        {% for tag, count in pagination.items %}
+            {{ tag_item(tag, count) }}
         {% endfor %}
     </div>
 

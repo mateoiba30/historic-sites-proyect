@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, request, flash, redirect, url_for, abort
+from flask import Blueprint, render_template, request, flash, redirect, url_for, abort, g
 
 from src.core.services.tags_service import get_tags_filtered, create_tag, find_by_id, update_tag, soft_delete_tag
 from src.web.forms.tags.create import CreateTagForm
@@ -17,6 +17,7 @@ def index():
     """Mostrar vista con un listado de tags"""
 
     tags_pagination = get_tags_filtered(
+        current_user=g.user,
         name=request.args.get('name'),
         order_by=request.args.get('order_by', 'name:asc'),
         page=int(request.args.get('page', '1')),
@@ -77,7 +78,7 @@ def store():
 def update(tag_id: int):
     """Editar un tag"""
     tag = find_by_id(tag_id)
-    if not tag or not tag.is_active:
+    if not tag or (not tag.is_active and not g.user.is_sysadmin):
         abort(404)
 
     form = UpdateTagForm(current_tag=tag)
