@@ -5,6 +5,7 @@
 
 {% extends 'layouts/app.html.jinja'%}
 
+{%set is_profile = g.user.id == user.id%}
 
 {% block content %}
     {{ breadcrumb([
@@ -14,19 +15,31 @@
     ])}}
     
     <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-4">
-        <h2 class="m-0">Editar usuario</h2>
+        <h2 class="m-0">{%if is_profile%} Editar Perfil {%else%} Editar Usuario {%endif%}</h2>
         <div class="d-flex gap-3">
-            <form method="POST" action="{{ url_for('users.destroy', user_id=user.id) }}" style="display: inline;" onsubmit="return confirm('¿Estás seguro que queres eliminar este usuario? Esta acción no se puede deshacer.');">
-                {{ csrf() }}
-                <button type="submit" class="btn btn-outline-danger">
-                    Eliminar usuario
-                    <i class="fa-solid fa-trash"></i>
-                </button>
-            </form>
+            {%if can('users_destroy') and not is_profile%}
+                <form method="POST" action="{{ url_for('users.destroy', user_id=user.id) }}" style="display: inline;" onsubmit="return confirm('¿Estás seguro que queres eliminar este usuario? Esta acción no se puede deshacer.');">
+                    {{ csrf() }}
+                    <button type="submit" class="btn btn-outline-danger">
+                        Eliminar usuario
+                        <i class="fa-solid fa-trash"></i>
+                    </button>
+                </form>
+            {%endif%}
         </div>
     </div>
 
-    <form class="me-auto row gy-3 gx-4 mt-2" style="max-width:60ch" method="POST" action="{{ url_for('users.update', user_id=user.id)}}">
+    <form 
+        class="me-auto row gy-3 gx-4 mt-2" 
+        style="max-width:60ch" 
+        method="POST" 
+        {%if is_profile%}
+            action="{{ url_for('users.update_profile')}}"
+        {%else%}
+            action="{{ url_for('users.update', user_id=user.id)}}"
+        {%endif%}
+
+    >
         {{ form.csrf_token }}
 
         <div class="col-12">
@@ -49,14 +62,14 @@
             {{ input(form.confirm_password) }}
         </div>
 
-        <div class="col-12">
+        <div class="{{ ("col-12", is_profile and "d-none")|clsx }}">
             {{ select(form.role) }}
         </div>
 
         <div class="col-12 d-flex justify-content-end gap-3">
             <input type="reset" class="btn btn-outline-secondary" value="Restablecer">
             <button type="submit" class="btn btn-primary">
-                Actualizar Usuario
+                {%if is_profile%} Actualizar Perfil {%else%} Actualizar Usuario {%endif%}
             </button>
         </div>
     </form>

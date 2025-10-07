@@ -1,9 +1,9 @@
 from flask import Blueprint, render_template, request, flash, redirect, url_for, session, g
-from src.core.services.users_service import create_user, get_user_by_id, update_user, delete_user, get_user_by_email, get_users_filtered
+from src.core.services.users_service import create_user, get_user_by_id, update_user, delete_user, get_user_by_email, get_users_filtered, block_user
 from src.web.forms.users.create import CreateUserForm
 from src.web.forms.users.update import UpdateUserForm
 from src.web.forms.users.index import FilterUsersForm
-from src.web.decorators.auth_decorators import can
+from src.web.decorators.auth_decorators import can, protected_route
 
 users_bp = Blueprint("users", __name__, url_prefix="/users")
 
@@ -50,6 +50,16 @@ def show(user_id):
         user=user
     )
 
+@users_bp.get("/profile")
+@protected_route
+def show_profile():
+    """Mostrar perfil del usuario actual"""
+    
+    return render_template(
+        TEMPLATE_FOLDER + "show.html.jinja",
+        user=g.user
+    )
+
 
 @users_bp.get("/create")
 @can('users_create')
@@ -81,6 +91,26 @@ def edit(user_id):
     return render_template(
         TEMPLATE_FOLDER + "edit.html.jinja",
         user=user,
+        form=form
+    )
+
+@users_bp.get("/edit/profile")
+@protected_route
+def edit_profile():
+    """Editar perfil del usuario actual"""
+
+    # Crear formulario con datos del usuario
+    form = UpdateUserForm(
+        user=g.user,
+        email=g.user.email,
+        first_name=g.user.first_name,
+        last_name=g.user.last_name,
+        role=g.user.role.name if g.user.role else ""
+    )
+    
+    return render_template(
+        TEMPLATE_FOLDER + "edit.html.jinja",
+        user=g.user,
         form=form
     )
 
@@ -154,6 +184,43 @@ def update(user_id):
         return redirect(url_for("users.edit", user_id=user_id))
 
 
+@users_bp.post("/update/profile")
+@protected_route
+def update_profile():
+    """Actualizar un usuario existente"""
+    
+    form = UpdateUserForm(user=g.user)
+    
+    if not form.validate_on_submit():
+        return render_template(
+            TEMPLATE_FOLDER + "edit.html.jinja",
+            user=g.user,
+            form=form
+        )
+    
+    # Preparar datos para actualización
+    data = {
+        "email": form.email.data,
+        "first_name": form.first_name.data,
+        "last_name": form.last_name.data,
+        "role_id": form.role.role_obj.id,
+        "is_active": g.user.is_active  # Mantener el estado actual
+    }
+    
+    # Solo incluir contraseña si se proporciona
+    if form.password.data:
+        data["password"] = form.password.data
+    
+    # Actualizar usuario
+    result = update_user(g.user, data)
+    
+    if result["success"]:
+        flash(result["message"], "success")
+        return redirect(url_for("users.show_profile"))
+    else:
+        flash(result["message"], "danger")
+        return redirect(url_for("users.edit_profile"))
+
 @users_bp.post("/destroy/<int:user_id>")
 @can('users_destroy')
 def destroy(user_id):
@@ -169,3 +236,19 @@ def destroy(user_id):
         flash(result, "danger")
     
     return redirect(url_for("users.index"))
+
+
+@users_bp.post("/block/<int:user_id>")
+@can('users_block')
+def block(user_id):
+    result = block_user(user_id, g.user)
+
+    if "blockeado correctamente" in result:
+        flash(result, "success")
+    else:
+        flash(result, "danger")
+    
+    return redirect(url_for("users.index"))
+
+
+
