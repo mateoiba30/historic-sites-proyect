@@ -22,7 +22,7 @@ class Config:
 
 
 class ProductionConfig(Config):
-    SQLALCHEMY_ENGINES = {"default": os.getenv("DATABASE_URL")}
+    SQLALCHEMY_DATABASE_URI = os.getenv("DATABASE_URL", "")
 
 
 class DevelopmentConfig(Config):
