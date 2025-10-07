@@ -10,6 +10,13 @@
 {'value': site.name},
 ]) %}
 <div class="d-flex gap-3 flex-wrap">
+    {% if can('sites_modifs_index') %}
+        <a href="{{ url_for('sites.modifs', site_id=site.id) }}" class="btn btn-outline-secondary">
+            Historial de modificaciones
+            <i class="fa-solid fa-history"></i>
+        </a>
+    {% endif %}
+
     {% if can('sites_destroy') and site.is_active %}
     <form method="POST" action="{{ url_for('sites.destroy', site_id=site.id) }}"
         onsubmit="return confirm('¿Está seguro que desea eliminar este sitio histórico? Esta acción no se puede deshacer.');">
@@ -36,13 +43,6 @@
         <a href="{{ url_for('sites.edit', site_id=site.id) }}" class="btn btn-primary">
             Editar sitio
             <i class="fa-solid fa-pen"></i>
-        </a>
-    {% endif %}
-    
-    {% if can('sites_modifs_index') %}
-        <a href="{{ url_for('sites.modifs', site_id=site.id) }}" class="btn btn-outline-secondary">
-            Historial de modificaciones
-            <i class="fa-solid fa-history"></i>
         </a>
     {% endif %}
 </div>

@@ -9,11 +9,11 @@
 {% endblock %}
 
 {% block content %}
-{% call page_header('Historial de modificaciones', [
-{ 'value': 'Sitios históricos', 'href': url_for('sites.index') },
-{ 'value': 'Historial de modificaciones' },
-]) %}
-{% endcall %}
+{{ page_header('Historial de modificaciones', [
+    { 'value': 'Sitios históricos', 'href': url_for('sites.index') },
+    { 'value': site_name, 'href': url_for('sites.show', site_id=site_id)},
+    { 'value': 'Historial de modificaciones' },
+]) }}
 
 {{ site_events_filters(form, site_id) }}
 
