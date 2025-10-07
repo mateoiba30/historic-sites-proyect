@@ -5,142 +5,136 @@
 
 {%set is_profile = g.user.id == user.id%}
 
-{% block title %} {{ 'Ver perfil' if is_profile else 'Ver usuario'  }} | {{ super() }} {% endblock %}
+{% block title %} {{ 'Ver perfil' if is_profile else 'Ver usuario' }} | {{ super() }} {% endblock %}
 
 
 {% block content %}
-    {% call page_header('Ver perfil' if is_profile else 'Ver usuario', [
-        {'value': 'Usuarios', 'href': url_for('users.index')},
-        {'value': user.first_name + ' ' + user.last_name}
-    ]) %}
-        <div class="d-flex gap-3">
-        {%if can('users_block') and not is_profile%}
-            {% if user.is_active%}
-            <form method="POST" action="{{ url_for('users.block', user_id=user.id) }}">
-                {{csrf()}}
-                <button class="btn btn-outline-danger" type="submit">
-                    Bloquear
-                    <i class="fa-solid fa-user-xmark"></i>
-                </button>
-            </form>
-            {% else %}
-                <form method="POST" action="{{ url_for('users.block', user_id=user.id) }}">
-                    {{csrf()}}
-                    <button class="btn btn-outline-success" type="submit">
-                        Desbloquear
-                        <i class="fa-solid fa-user-check"></i>
-                    </button>
-                </form>
-            {% endif %}
-        {% endif %}
-            <a
-                class="btn btn-primary"
-                {%if is_profile%}
-                    href="{{ url_for('users.edit_profile')}}"
-                {%else%}
-                    href="{{ url_for('users.edit', user_id=user.id) }}" 
-                {%endif%}
-            >
-                {%if is_profile%} Editar Perfil {%else%} Editar Usuario {%endif%}
-                <i class="fa-solid fa-pen"></i>
-            </a>
-        </div>
-    {% endcall %}
+{% call page_header('Ver perfil' if is_profile else 'Ver usuario', [
+{'value': 'Usuarios', 'href': url_for('users.index')},
+{'value': user.first_name + ' ' + user.last_name}
+]) %}
+<div class="d-flex gap-3">
+    {%if can('users_block') and not is_profile%}
+    {% if not user.is_blocked %}
+    <form method="POST" action="{{ url_for('users.block', user_id=user.id) }}">
+        {{csrf()}}
+        <button class="btn btn-outline-danger" type="submit">
+            Bloquear
+            <i class="fa-solid fa-user-xmark"></i>
+        </button>
+    </form>
+    {% elif user.is_blocked%}
+    <form method="POST" action="{{ url_for('users.block', user_id=user.id) }}">
+        {{csrf()}}
+        <button class="btn btn-outline-success" type="submit">
+            Desbloquear
+            <i class="fa-solid fa-user-check"></i>
+        </button>
+    </form>
+    {% endif %}
+    {% endif %}
+    <a class="btn btn-primary" {%if is_profile%} href="{{ url_for('users.edit_profile')}}" {%else%}
+        href="{{ url_for('users.edit', user_id=user.id) }}" {%endif%}>
+        {%if is_profile%} Editar Perfil {%else%} Editar Usuario {%endif%}
+        <i class="fa-solid fa-pen"></i>
+    </a>
+</div>
+{% endcall %}
 
-    {# Información del usuario #}
-    <div class="row g-4">
-        <div class="col-lg-9">
-            <div class="card h-100">
-                <div class="card-header">
-                    <h5 class="card-title mb-0">Información del usuario</h5>
-                </div>
-                <div class="card-body">
-                    <div class="row g-3">
-                        <div class="col-sm-6">
-                            <div class="mb-3">
-                                <label class="form-label fw-bold">Nombre:</label>
-                                <p class="form-control-plaintext">{{ user.first_name }}</p>
-                            </div>
-                        </div>
-                        <div class="col-sm-6">
-                            <div class="mb-3">
-                                <label class="form-label fw-bold">Apellido:</label>
-                                <p class="form-control-plaintext">{{ user.last_name }}</p>
-                            </div>
-                        </div>
-
-                        <div class="col-sm-6">
-                            <div class="mb-3">
-                                <label class="form-label fw-bold">Email:</label>
-                                <p class="form-control-plaintext">{{ user.email }}</p>
-                            </div>
-                        </div>
-                        <div class="col-sm-6">
-                            <div class="mb-3">
-                                <label class="form-label fw-bold">Rol:</label>
-                                <p class="form-control-plaintext">
-                                    {{ user.role.name|default('Sin rol asignado')|title }}
-                                </p>
-                            </div>
-                        </div>
-                        
-                        <div class="col-sm-6">
-                            <div class="mb-3">
-                                <label class="form-label fw-bold">Estado:</label>
-                                <p class="form-control-plaintext">
-                                    {% if user.is_active %}
-                                        <span class="badge bg-success">Activo</span>
-                                    {% else %}
-                                        <span class="badge bg-danger">Inactivo</span>
-                                    {% endif %}
-                                </p>
-                            </div>
-                        </div>
-                        <div class="col-sm-6">
-                            <div class="mb-3">
-                                <label class="form-label fw-bold">Tipo de usuario:</label>
-                                <p class="form-control-plaintext">
-                                    {% if user.is_sysadmin %}
-                                        <span class="badge bg-warning">Administrador del sistema</span>
-                                    {% else %}
-                                        <span class="badge bg-info">Usuario normal</span>
-                                    {% endif %}
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+{# Información del usuario #}
+<div class="row g-4">
+    <div class="col-lg-9">
+        <div class="card h-100">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Información del usuario</h5>
             </div>
-        </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-sm-6">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Nombre:</label>
+                            <p class="form-control-plaintext">{{ user.first_name }}</p>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Apellido:</label>
+                            <p class="form-control-plaintext">{{ user.last_name }}</p>
+                        </div>
+                    </div>
 
-        {# Información adicional del usuario #}
-        <div class="col-lg-3">
-            <div class="card h-100">
-                <div class="card-header">
-                    <h5 class="card-title mb-0">Información adicional</h5>
-                </div>
-                <div class="card-body">
-                    <div class="mb-3">
-                        <label class="form-label fw-bold">Fecha de creación:</label>
-                        <p class="form-control-plaintext">
-                            {{ user.created_at.strftime('%d/%m/%Y a las %H:%M') if user.created_at else 'N/A' }}
-                        </p>
+                    <div class="col-sm-6">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Email:</label>
+                            <p class="form-control-plaintext">{{ user.email }}</p>
+                        </div>
                     </div>
-                    
-                    <div class="mb-3">
-                        <label class="form-label fw-bold">Última actualización:</label>
-                        <p class="form-control-plaintext">
-                            {{ user.updated_at.strftime('%d/%m/%Y a las %H:%M') if user.updated_at else 'N/A' }}
-                        </p>
+                    <div class="col-sm-6">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Rol:</label>
+                            <p class="form-control-plaintext">
+                                {{ user.role.name|default('Sin rol asignado')|title }}
+                            </p>
+                        </div>
                     </div>
-                    
-                    <div class="mb-3">
-                        <label class="form-label fw-bold">ID del usuario:</label>
-                        <p class="form-control-plaintext text-muted">{{ user.id }}</p>
+
+                    <div class="col-sm-6">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Estado:</label>
+                            <p class="form-control-plaintext">
+                                {% if user.is_active %}
+                                <span class="badge bg-success">Activo</span>
+                                {% else %}
+                                <span class="badge bg-danger">Inactivo</span>
+                                {% endif %}
+                            </p>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Tipo de usuario:</label>
+                            <p class="form-control-plaintext">
+                                {% if user.is_sysadmin %}
+                                <span class="badge bg-warning">Administrador del sistema</span>
+                                {% else %}
+                                <span class="badge bg-info">Usuario normal</span>
+                                {% endif %}
+                            </p>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
+
+    {# Información adicional del usuario #}
+    <div class="col-lg-3">
+        <div class="card h-100">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Información adicional</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Fecha de creación:</label>
+                    <p class="form-control-plaintext">
+                        {{ user.created_at.strftime('%d/%m/%Y a las %H:%M') if user.created_at else 'N/A' }}
+                    </p>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Última actualización:</label>
+                    <p class="form-control-plaintext">
+                        {{ user.updated_at.strftime('%d/%m/%Y a las %H:%M') if user.updated_at else 'N/A' }}
+                    </p>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">ID del usuario:</label>
+                    <p class="form-control-plaintext text-muted">{{ user.id }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 
 {% endblock %}

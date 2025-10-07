@@ -123,10 +123,9 @@ def create_user(data):
 
 
 def update_user(user, data):
-
     """Actualizar un usuario existente"""
     from src.core.services.auth_service import can
-    
+
     # Verificar unicidad del email solo si cambió
     if data.get("email") != user.email and get_user_by_email(data["email"]):
         return {
@@ -141,7 +140,7 @@ def update_user(user, data):
     user.is_active = data.get("is_active", user.is_active)
 
     # Actualizar rol si se proporciona
-    if data.get("role_id") and can(g.user, 'users_edit'):
+    if data.get("role_id") and can(g.user, "users_edit"):
         user.role_id = data["role_id"]
 
     # Actualizar contraseña solo si se proporciona
@@ -178,23 +177,22 @@ def delete_user(user_id):
 def block_user(user_id, current_user):
     user = get_user_by_id(user_id)
 
-    print("el user que quiere bloquear ES SYSADMIN",current_user.is_sysadmin)
+    print("el user que quiere bloquear ES SYSADMIN", current_user.is_sysadmin)
     # verificamos existencia del usuario:
     if not user:
-        return f"Usuario con id {user_id} no encontrado"
+        return False
 
-   
     if user.is_sysadmin:
-        return "No se puede bloquear/desbloquear a un sysadmin"
+        return False
 
     if not current_user.is_sysadmin:
         # si no soy sysadmin (es decir, soy admin o menos)
         if user.role.name == "admin":
-            return "No se puede bloquear/desbloquear a otro administrador"
+            print("----------------------- ENTRO")
+            return None
         # Continúa la ejecución si no es admin
         pass
-
-    #   
+    #
     is_blocked = user.is_blocked
     if is_blocked == True:
         user.is_blocked = False
@@ -203,8 +201,8 @@ def block_user(user_id, current_user):
 
     db.session.commit()
 
-    return f"Usuario '{user.first_name} {user.last_name}' blockeado correctamente"
-    
+    return user.is_blocked
+
 
 def restore_user(user_id: int, current_user: User) -> str:
     """Restaurar (reactivar) un usuario inactivo. Solo sysadmin puede restaurar."""
