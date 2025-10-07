@@ -273,7 +273,7 @@ def export_to_csv_expanded():
 
     # Crear un buffer de memoria para el CSV
     output = io.StringIO()
-    writer = csv.writer(output)
+    writer = csv.writer(output, delimiter=',', quoting=csv.QUOTE_NONNUMERIC)
 
     # Escribir encabezados para formato expandido
     writer.writerow(
@@ -324,8 +324,8 @@ def export_to_csv_expanded():
                         tag.name,
                         tag.slug,
                         len(site.tags),
-                        site.created_at.strftime("%Y-%m-%d %H:%M:%S"),
-                        site.updated_at.strftime("%Y-%m-%d %H:%M:%S"),
+                        site.created_at.isoformat(),
+                        site.updated_at.isoformat(),
                     ]
                 )
         else:
@@ -347,8 +347,8 @@ def export_to_csv_expanded():
                     "",  # Tag nombre vacío
                     "",  # Tag slug vacío
                     0,  # Total tags = 0
-                    site.created_at.strftime("%Y-%m-%d %H:%M:%S"),
-                    site.updated_at.strftime("%Y-%m-%d %H:%M:%S"),
+                    site.created_at.isoformat(),
+                    site.updated_at.isoformat(),
                 ]
             )
 
@@ -367,7 +367,7 @@ def export_to_csv_expanded():
 def create_csv(sites):
     # Crear un buffer de memoria para el CSV
     output = io.StringIO()
-    writer = csv.writer(output)
+    writer = csv.writer(output, delimiter=',', quoting=csv.QUOTE_NONNUMERIC)
 
     # Escribir encabezados
     writer.writerow(
@@ -383,8 +383,6 @@ def create_csv(sites):
             "Activo",
             "Latitud",
             "Longitud",
-            "Tags (Nombres)",
-            "Tags (IDs)",
             "Tags (Slugs)",
             "Cantidad de Tags",
             "Fecha de Creación",
@@ -398,13 +396,9 @@ def create_csv(sites):
         if site.tags:
             # Ordenar tags por nombre para consistencia
             sorted_tags = sorted(site.tags, key=lambda tag: tag.name)
-            tags_names = " | ".join([tag.name for tag in sorted_tags])
-            tags_ids = " | ".join([str(tag.id) for tag in sorted_tags])
-            tags_slugs = " | ".join([tag.slug for tag in sorted_tags])
+            tags_slugs = ";".join([tag.slug for tag in sorted_tags])
             tags_count = len(site.tags)
         else:
-            tags_names = ""
-            tags_ids = ""
             tags_slugs = ""
             tags_count = 0
 
@@ -424,12 +418,10 @@ def create_csv(sites):
                 "Sí" if site.is_active else "No",
                 site.lat,
                 site.lng,
-                tags_names,
-                tags_ids,
                 tags_slugs,
                 tags_count,
-                site.created_at.strftime("%Y-%m-%d %H:%M:%S"),
-                site.updated_at.strftime("%Y-%m-%d %H:%M:%S"),
+                site.created_at.isoformat(),
+                site.updated_at.isoformat(),
             ]
         )
 
