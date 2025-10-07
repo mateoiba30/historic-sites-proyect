@@ -205,3 +205,21 @@ def block_user(user_id, current_user):
 
     return f"Usuario '{user.first_name} {user.last_name}' blockeado correctamente"
     
+
+def restore_user(user_id: int, current_user: User) -> str:
+    """Restaurar (reactivar) un usuario inactivo. Solo sysadmin puede restaurar."""
+    user = get_user_by_id(user_id)
+
+    if not user:
+        return f"Usuario con id {user_id} no encontrado"
+
+    if user.is_active:
+        return f"El usuario '{user.first_name} {user.last_name}' ya está activo"
+
+    if not current_user.is_sysadmin:
+        return "No se puede restaurar un usuario: requiere permisos de sysadmin"
+
+    user.is_active = True
+    db.session.commit()
+
+    return f"Usuario '{user.first_name} {user.last_name}' restaurado correctamente"
