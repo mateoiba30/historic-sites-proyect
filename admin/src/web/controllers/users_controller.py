@@ -1,5 +1,5 @@
 from flask import Blueprint, render_template, request, flash, redirect, url_for, session, g
-from src.core.services.users_service import create_user, get_user_by_id, update_user, delete_user, get_user_by_email, get_users_filtered, block_user
+from src.core.services.users_service import create_user, get_user_by_id, update_user, delete_user, get_user_by_email, get_users_filtered, block_user, restore_user
 from src.web.forms.users.create import CreateUserForm
 from src.web.forms.users.update import UpdateUserForm
 from src.web.forms.users.index import FilterUsersForm
@@ -41,9 +41,14 @@ def show(user_id):
     """Mostrar vista del usuario con id"""
     user = get_user_by_id(user_id)
     
-    if not user or (not user.is_active and not g.user.is_sysadmin):
+    if user and (user.is_sysadmin and not g.user.is_sysadmin):
+        flash("Permisos insuficientes", "danger")
+        return redirect(url_for("users.index")) 
+
+    if not user or (not user.is_active and not g.user.is_sysadmin) or (user.is_sysadmin and not g.user.is_sysadmin):
         flash("Usuario no encontrado", "danger")
         return redirect(url_for("users.index"))
+    
     
     return render_template(
         TEMPLATE_FOLDER + "show.html.jinja",
@@ -225,10 +230,8 @@ def update_profile():
 @can('users_destroy')
 def destroy(user_id):
     """Eliminar usuario (baja lógica)"""
-    # TODO: Obtener usuario actual de la sesión cuando esté implementado
-    current_user = get_user_by_email(session["user"])
     
-    result = delete_user(current_user, user_id)
+    result = delete_user(user_id)
     
     if "eliminado correctamente" in result:
         flash(result, "success")
@@ -249,6 +252,20 @@ def block(user_id):
         flash(result, "danger")
     
     return redirect(url_for("users.index"))
+
+
+@users_bp.post("/restore/<int:user_id>")
+@can('users_restore')
+def restore(user_id):
+    """Restaurar un usuario (solo sysadmin)."""
+    result = restore_user(user_id, g.user)
+
+    if "restaurado correctamente" in result:
+        flash(result, "success")
+    else:
+        flash(result, "danger")
+
+    return redirect(url_for("users.show", user_id=user_id))
 
 
 

@@ -11,10 +11,12 @@
 
 {% block content %}
     {% call page_header('Usuarios', [{'value': 'Usuarios'}]) %}
-        <a href="{{ url_for('users.create') }}" class="btn btn-primary">
-            Crear usuario
-            <i class="fa-solid fa-plus"></i>
-        </a>
+        {%if can('users_create')%}
+            <a href="{{ url_for('users.create') }}" class="btn btn-primary">
+                Crear usuario
+                <i class="fa-solid fa-plus"></i>
+            </a>
+        {%endif%}
     {% endcall %}
 
     {{ users_filters(form) }}
