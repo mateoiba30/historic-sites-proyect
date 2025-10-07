@@ -1,6 +1,6 @@
 from os import getenv
 from typing import Optional, List
-
+from flask import g
 from src.core.utils.bcrypt import bcrypt
 from src.core.utils.db import db
 from src.core.models.users import User
@@ -123,8 +123,10 @@ def create_user(data):
 
 
 def update_user(user, data):
-    """Actualizar un usuario existente"""
 
+    """Actualizar un usuario existente"""
+    from src.core.services.auth_service import can
+    
     # Verificar unicidad del email solo si cambió
     if data.get("email") != user.email and get_user_by_email(data["email"]):
         return {
@@ -139,14 +141,12 @@ def update_user(user, data):
     user.is_active = data.get("is_active", user.is_active)
 
     # Actualizar rol si se proporciona
-    if data.get("role_id"):
+    if data.get("role_id") and can(g.user, 'users_edit'):
         user.role_id = data["role_id"]
 
     # Actualizar contraseña solo si se proporciona
     if data.get("password"):
-        user.password = data[
-            "password"
-        ]  # El modelo User ya maneja el hash automáticamente
+        user.password = bcrypt.generate_password_hash(data["password"]).decode("utf-8")
 
     db.session.commit()
     return {
@@ -175,10 +175,10 @@ def delete_user(user_id):
 
 
 # Función para bloquear usuarios
-def block_user(user_id, is_sysadmin):
+def block_user(user_id, current_user):
     user = get_user_by_id(user_id)
 
-    print("el user que quiere bloquear ES SYSADMIN",is_sysadmin)
+    print("el user que quiere bloquear ES SYSADMIN",current_user.is_sysadmin)
     # verificamos existencia del usuario:
     if not user:
         return f"Usuario con id {user_id} no encontrado"
@@ -187,7 +187,7 @@ def block_user(user_id, is_sysadmin):
     if user.is_sysadmin:
         return "No se puede bloquear/desbloquear a un sysadmin"
 
-    if not is_sysadmin:
+    if not current_user.is_sysadmin:
         # si no soy sysadmin (es decir, soy admin o menos)
         if user.role.name == "admin":
             return "No se puede bloquear/desbloquear a otro administrador"

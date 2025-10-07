@@ -3,6 +3,8 @@
 
 {% extends 'layouts/app.html.jinja' %}
 
+{%set is_profile = g.user.id == user.id%}
+
 {% block content %}
     {{ breadcrumb([
         {'value': 'Usuarios', 'href': url_for('users.index')},
@@ -10,10 +12,11 @@
     ]) }}
     
     <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-4">
-        <h2 class="m-0">Ver usuario</h2>
+        
+        <h2 class="m-0">{%if is_profile%} Ver Perfil {%else%} Ver Usuario {%endif%}</h2>
         <div class="d-flex gap-3">
-        {%if can('users_block')%}
-            {% if user.is_active %}
+        {%if can('users_block') and not is_profile%}
+            {% if user.is_active%}
             <form method="POST" action="{{ url_for('users.block', user_id=user.id) }}">
                 {{csrf()}}
                 <button class="btn btn-outline-danger" type="submit">
@@ -31,8 +34,15 @@
                 </form>
             {% endif %}
         {% endif %}
-            <a href="{{ url_for('users.edit', user_id=user.id) }}" class="btn btn-primary">
-                Editar usuario
+            <a
+                class="btn btn-primary"
+                {%if is_profile%}
+                    href="{{ url_for('users.edit_profile')}}"
+                {%else%}
+                    href="{{ url_for('users.edit', user_id=user.id) }}" 
+                {%endif%}
+            >
+                {%if is_profile%} Editar Perfil {%else%} Editar Usuario {%endif%}
                 <i class="fa-solid fa-pen"></i>
             </a>
         </div>
