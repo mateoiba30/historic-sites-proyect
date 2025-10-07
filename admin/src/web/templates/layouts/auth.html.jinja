@@ -3,7 +3,10 @@
 {% block __base_content %}
 
 <div class="container">
-    <h1 class="text-center pt-5 mb-4 h3">nombre de la app</h1>
+    <h1 class="justify-content-center pt-5 mb-4 h2 d-flex align-items-center gap-1">
+        <img src="{{ url_for('static', filename='images/logo.png') }}" alt="" width="28" height="28">
+        <span>histori<span class="text-celeste">.ar</span></span>
+    </h1>
     <div class="shadow p-4 mx-auto mb-5 bg-body-tertiary rounded" style="max-width: 25rem">
         {% block content %} {% endblock %}
     </div>

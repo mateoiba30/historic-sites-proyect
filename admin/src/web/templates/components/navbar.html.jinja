@@ -3,7 +3,10 @@
 {% macro navbar(links) -%}
 <nav class="navbar navbar-expand-md bg-body-tertiary mb-4 mb-sm-5">
     <div class="container-md">
-        <a class="navbar-brand" href="#">Navbar</a>
+        <a class="navbar-brand d-flex align-items-center gap-1" href="/">
+            <img src="{{ url_for('static', filename='images/logo.png') }}" alt="" width="24" height="24">
+            <span>histori<span class="text-celeste">.ar</span></span>
+        </a>
 
         <button
             class="navbar-toggler border-0"
