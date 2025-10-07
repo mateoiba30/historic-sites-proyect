@@ -59,7 +59,7 @@ def get_users_filtered(
     elif order_by == "created_at:asc":
         query = query.order_by(User.created_at.asc())
 
-    users = query.paginate(page=page, per_page=int(getenv("PAGINATION_SIZE")))
+    users = query.paginate(page=page, per_page=int(getenv("PAGINATION_SIZE", 24)))
     return users
 
 

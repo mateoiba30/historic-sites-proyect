@@ -1,10 +1,5 @@
-from dotenv import load_dotenv
-from flask import app
 import os
 from datetime import timedelta
-
-load_dotenv()  # tener cuidado proi que en produ esto no sirve y hay que usar otra
-# libreria para el os.getenv
 
 
 class Config:
@@ -22,7 +17,8 @@ class Config:
 
 
 class ProductionConfig(Config):
-    SQLALCHEMY_ENGINES = {"default": os.getenv("DATABASE_URL")}
+    SQLALCHEMY_DATABASE_URI = os.getenv("DATABASE_URL", "")
+    DEBUG = False
 
 
 class DevelopmentConfig(Config):

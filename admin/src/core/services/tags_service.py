@@ -118,7 +118,7 @@ def get_tags_filtered(current_user: User, name: str = "", order_by: str = "name:
         direction = 'desc' if direction == 'desc' else 'asc'
         query = query.order_by(getattr(column, direction)())
 
-    return query.paginate(page=page, per_page=int(getenv('PAGINATION_SIZE')))
+    return query.paginate(page=page, per_page=int(getenv('PAGINATION_SIZE', 24)))
 
 
 def find_by_id(tag_id: int):
