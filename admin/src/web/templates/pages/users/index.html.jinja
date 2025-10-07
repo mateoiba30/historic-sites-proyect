@@ -1,6 +1,6 @@
+{% from 'components/page_header.html.jinja' import page_header %}
 {% from 'features/users/users_filters.html.jinja' import users_filters %}
 {% from 'features/users/user_item.html.jinja' import user_item %}
-{% from 'components/breadcrumb.html.jinja' import breadcrumb%}
 {% from 'components/paginator.html.jinja' import paginator %}
 
 
@@ -8,30 +8,26 @@
 
 
 {% block content %}
-    {{ breadcrumb([{'value': 'Usuarios'}]) }}
-    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
-        <h2 class="m-0">Usuarios</h2>
+    {% call page_header('Usuarios', [{'value': 'Usuarios'}]) %}
         <a href="{{ url_for('users.create') }}" class="btn btn-primary">
             Crear usuario
             <i class="fa-solid fa-plus"></i>
         </a>
-    </div>
+    {% endcall %}
 
     {{ users_filters(form) }}
-    
-    {% if pagination.items %}
-        <div class="row g-4 mt-2">
-            {% for user in pagination.items %}
-                <div class="col-sm-6 col-lg-4">
-                    {{ user_item(user.id, user.first_name, user.last_name, user.email, user.is_active, user.role_id) }}
-                </div>
-            {% endfor %}
-        </div>
-    {% else %}
-        <div class="alert alert-info mt-2">
-            No se encontraron usuarios con ese filtro
-        </div>
-    {% endif %}
+
+    <div class="row g-4 mt-2">
+        {% for user in pagination.items %}
+            <div class="col-sm-6 col-lg-4">
+                {{ user_item(user.id, user.first_name, user.last_name, user.email, user.is_active, user.role_id) }}
+            </div>
+        {% else %}
+            <div class="alert alert-info mt-4">
+                No se encontraron usuarios con ese filtro
+            </div>
+        {% endfor %}
+    </div>
 
     {{ paginator(pagination, 'users.index', args) }}
 

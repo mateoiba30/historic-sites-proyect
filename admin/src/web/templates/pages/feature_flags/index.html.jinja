@@ -1,11 +1,11 @@
-{% from 'components/breadcrumb.html.jinja' import breadcrumb %}
+{% from 'components/page_header.html.jinja' import page_header %}
 {% from 'components/forms/csrf.html.jinja' import csrf %}
 
 {% extends 'layouts/app.html.jinja' %}
 
 {% block content %}
 <div class="container mt-4">
-  <h1 class="mb-4">Feature Flags</h1>
+  {{ page_header('Feature Flags', [{ 'value': 'Feature Flags' }]) }}
 
   <table class="table table-striped align-middle">
     <thead>

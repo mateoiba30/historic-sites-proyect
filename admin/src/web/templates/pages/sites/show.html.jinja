@@ -6,46 +6,46 @@
 
 {% block content %}
 {% call page_header('Ver sitio histórico', [
-{'value': 'Sitios históricos', 'href': url_for('sites.index')},
-{'value': site.name},
+    {'value': 'Sitios históricos', 'href': url_for('sites.index')},
+    {'value': site.name},
 ]) %}
-<div class="d-flex gap-3 flex-wrap">
-    {% if can('sites_modifs_index') %}
-        <a href="{{ url_for('sites.modifs', site_id=site.id) }}" class="btn btn-outline-secondary">
-            Historial de modificaciones
-            <i class="fa-solid fa-history"></i>
-        </a>
-    {% endif %}
+    <div class="d-flex gap-3 flex-wrap">
+        {% if can('sites_modifs_index') %}
+            <a href="{{ url_for('sites.modifs', site_id=site.id) }}" class="btn btn-outline-secondary">
+                Historial de modificaciones
+                <i class="fa-solid fa-history"></i>
+            </a>
+        {% endif %}
 
-    {% if can('sites_destroy') and site.is_active %}
-    <form method="POST" action="{{ url_for('sites.destroy', site_id=site.id) }}"
-        onsubmit="return confirm('¿Está seguro que desea eliminar este sitio histórico? Esta acción no se puede deshacer.');">
-        {{ csrf() }}
-        <button type="submit" class="btn btn-outline-danger">
-            Eliminar sitio
-            <i class="fa-solid fa-trash"></i>
-        </button>
-    </form>
-    {% endif %}
+        {% if can('sites_destroy') and site.is_active %}
+        <form method="POST" action="{{ url_for('sites.destroy', site_id=site.id) }}"
+            onsubmit="return confirm('¿Está seguro que desea eliminar este sitio histórico? Esta acción no se puede deshacer.');">
+            {{ csrf() }}
+            <button type="submit" class="btn btn-outline-danger">
+                Eliminar sitio
+                <i class="fa-solid fa-trash"></i>
+            </button>
+        </form>
+        {% endif %}
 
-    {% if can('sites_restore') and site.is_active == false %}
-    <form method="POST" action="{{ url_for('sites.restore', site_id=site.id) }}"
-        onsubmit="return confirm('¿Está seguro que desea restaurar este sitio histórico?');">
-        {{ csrf() }}
-        <button type="submit" class="btn btn-outline-success">
-            Restaurar sitio
-            <i class="fa-solid fa-undo"></i>
-        </button>
-    </form>
-    {% endif %}
+        {% if can('sites_restore') and site.is_active == false %}
+        <form method="POST" action="{{ url_for('sites.restore', site_id=site.id) }}"
+            onsubmit="return confirm('¿Está seguro que desea restaurar este sitio histórico?');">
+            {{ csrf() }}
+            <button type="submit" class="btn btn-outline-success">
+                Restaurar sitio
+                <i class="fa-solid fa-undo"></i>
+            </button>
+        </form>
+        {% endif %}
 
-    {% if can('sites_edit') %}
-        <a href="{{ url_for('sites.edit', site_id=site.id) }}" class="btn btn-primary">
-            Editar sitio
-            <i class="fa-solid fa-pen"></i>
-        </a>
-    {% endif %}
-</div>
+        {% if can('sites_edit') %}
+            <a href="{{ url_for('sites.edit', site_id=site.id) }}" class="btn btn-primary">
+                Editar sitio
+                <i class="fa-solid fa-pen"></i>
+            </a>
+        {% endif %}
+    </div>
 {% endcall %}
 
 <div class="pb-4">

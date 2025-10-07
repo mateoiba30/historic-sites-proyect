@@ -1,4 +1,4 @@
-{% from 'components/breadcrumb.html.jinja' import breadcrumb %}
+{% from 'components/page_header.html.jinja' import page_header %}
 {% from 'components/forms/input.html.jinja' import input %}
 {% from 'components/forms/select.html.jinja' import select %}
 
@@ -6,11 +6,10 @@
 
 
 {% block content %}
-    {{ breadcrumb([
+    {{ page_header('Crear usuario', [
         {'value':'Usuarios', 'href': url_for('users.index')},
         {'value': 'Crear Usuario'}]
     ) }}
-    <h2>Crear usuario</h2>
 
     <form class="me-auto row gy-3 gx-4 mt-2" style="max-width:60ch" method="POST" action="{{ url_for('users.store') }}">
         {{ form.csrf_token }}

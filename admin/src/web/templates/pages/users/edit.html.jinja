@@ -1,4 +1,4 @@
-{% from 'components/breadcrumb.html.jinja' import breadcrumb%}
+{% from 'components/page_header.html.jinja' import page_header %}
 {% from 'components/forms/input.html.jinja' import input %}
 {% from 'components/forms/select.html.jinja' import select %}
 {% from 'components/forms/csrf.html.jinja' import csrf %}
@@ -8,14 +8,11 @@
 {%set is_profile = g.user.id == user.id%}
 
 {% block content %}
-    {{ breadcrumb([
+    {% call page_header('Editar perfil' if is_profile else 'Editar usuario', [
         {'value':'Usuarios', 'href': url_for('users.index')},
         {'value': user.first_name + ' ' + user.last_name, 'href' : url_for('users.show', user_id=user.id)},
         {'value':'Editar Usuario'}
-    ])}}
-    
-    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-4">
-        <h2 class="m-0">{%if is_profile%} Editar Perfil {%else%} Editar Usuario {%endif%}</h2>
+    ]) %}
         <div class="d-flex gap-3">
             {%if can('users_destroy') and not is_profile%}
                 <form method="POST" action="{{ url_for('users.destroy', user_id=user.id) }}" style="display: inline;" onsubmit="return confirm('¿Estás seguro que queres eliminar este usuario? Esta acción no se puede deshacer.');">
@@ -27,7 +24,7 @@
                 </form>
             {%endif%}
         </div>
-    </div>
+    {% endcall %}
 
     <form 
         class="me-auto row gy-3 gx-4 mt-2" 

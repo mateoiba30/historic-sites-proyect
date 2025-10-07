@@ -4,10 +4,10 @@
 {% extends 'layouts/app.html.jinja' %}
 
 {% block content %}
-    {{page_header('Crear tag', [
+    {{ page_header('Crear tag', [
         {'value': 'Tags', 'href': url_for('tags.index')},
         {'value': 'Crear tag'}
-    ])}}
+    ]) }}
 
     <form
         method="POST"

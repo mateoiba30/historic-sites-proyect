@@ -1,4 +1,4 @@
-{% from 'components/breadcrumb.html.jinja' import breadcrumb %}
+{% from 'components/page_header.html.jinja' import page_header %}
 {% from 'components/forms/csrf.html.jinja' import csrf %}
 
 {% extends 'layouts/app.html.jinja' %}
@@ -6,14 +6,10 @@
 {%set is_profile = g.user.id == user.id%}
 
 {% block content %}
-    {{ breadcrumb([
+    {% call page_header('Ver perfil' if is_profile else 'Ver usuario', [
         {'value': 'Usuarios', 'href': url_for('users.index')},
         {'value': user.first_name + ' ' + user.last_name}
-    ]) }}
-    
-    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-4">
-        
-        <h2 class="m-0">{%if is_profile%} Ver Perfil {%else%} Ver Usuario {%endif%}</h2>
+    ]) %}
         <div class="d-flex gap-3">
         {%if can('users_block') and not is_profile%}
             {% if user.is_active%}
@@ -46,7 +42,7 @@
                 <i class="fa-solid fa-pen"></i>
             </a>
         </div>
-    </div>
+    {% endcall %}
 
     {# Información del usuario #}
     <div class="row g-4">
