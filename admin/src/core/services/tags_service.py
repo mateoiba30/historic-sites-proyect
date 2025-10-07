@@ -69,10 +69,10 @@ def delete_tag(tag: Tag):
 
     has_active_sites = db.session.query((
         db.session.query(Site)
-        .with_parent(tag, tag.sites)
+        .with_parent(tag, Tag.sites)
         .filter(Site.is_active == True)
         .exists()
-    ))
+    )).scalar()
 
     if has_active_sites:
         return False, 'No se pudo eliminar el tag porque existen sitios activos asociados'
