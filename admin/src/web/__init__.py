@@ -24,6 +24,8 @@ def create_app(env="development", static_folder="../../static"):
     app.config.from_object(config[env])
 
     print(f"------------------------------- App environment: {env}")
+    print(f"------------------------------- Debug: {app.config[env]}")
+
     # Initializers:
     bcrypt_init(app)
     csrf_init(app)
