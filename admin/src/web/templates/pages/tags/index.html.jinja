@@ -20,6 +20,10 @@
     <div class="mt-2">
         {% for tag, count in pagination.items %}
             {{ tag_item(tag, count) }}
+        {% else %}
+            <div class="alert alert-info mt-5">
+                No se encontraron usuarios con ese filtro
+            </div>
         {% endfor %}
     </div>
 
