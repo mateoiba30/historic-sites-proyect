@@ -2,12 +2,15 @@ from typing import List, Optional
 from geoalchemy2 import WKTElement
 from datetime import datetime
 from os import getenv
+from src.core.utils.logging_config import get_logger
 from src.core.models.sites import ConservationStatus
 from src.core.models.sites import Site
 from src.core.services.tags_service import get_tags_by_ids
 from src.core.utils.db import db
 from src.core.models.tags import Tag
 from src.core.services.site_events_services import create_site_event, SiteEventTypes
+
+logger = get_logger(__name__)
 
 
 def create_site(
@@ -25,23 +28,30 @@ def create_site(
     lng: str,
     user_id: int,
 ):
-    site = Site(
-        name=name,
-        short_description=short_description,
-        full_description=full_description,
-        conservation_status=conservation_status,
-        inauguration_date=inauguration_date,
-        category_id=category_id,
-        is_visible=is_visible,
-        province_id=province_id,
-        city=city,
-        location=WKTElement(f"POINT({lng} {lat})", srid=4326),
-        tags=get_tags_by_ids(tags_ids),
-    )
-    db.session.add(site)
-    db.session.commit()
-    create_site_event(site.id, user_id, [SiteEventTypes.CREATE])
-    return site
+    try:
+        logger.info(f"Creando nuevo sitio: {name}")
+        site = Site(
+            name=name,
+            short_description=short_description,
+            full_description=full_description,
+            conservation_status=conservation_status,
+            inauguration_date=inauguration_date,
+            category_id=category_id,
+            is_visible=is_visible,
+            province_id=province_id,
+            city=city,
+            location=WKTElement(f"POINT({lng} {lat})", srid=4326),
+            tags=get_tags_by_ids(tags_ids),
+        )
+        db.session.add(site)
+        db.session.commit()
+        create_site_event(site.id, user_id, [SiteEventTypes.CREATE])
+        logger.info(f"Sitio creado exitosamente - ID: {site.id}, Nombre: {name}")
+        return site
+    except Exception as e:
+        logger.error(f"Error al crear sitio {name}: {str(e)}")
+        db.session.rollback()
+        return None
 
 
 def _build_sites_query(
@@ -225,27 +235,38 @@ def update_site(
         city=city,
     )
 
-    # Actualizar los campos del sitio
-    site.name = name
-    site.short_description = short_description
-    site.full_description = full_description
-    site.conservation_status = conservation_status
-    site.inauguration_date = inauguration_date
-    site.category_id = category_id
-    site.is_visible = is_visible
-    site.province_id = province_id
-    site.city = city
-    site.location = WKTElement(f"POINT({lng} {lat})", srid=4326)
+    try:
+        logger.info(f"Actualizando sitio ID: {site.id}")
+        
+        # Actualizar los campos del sitio
+        site.name = name
+        site.short_description = short_description
+        site.full_description = full_description
+        site.conservation_status = conservation_status
+        site.inauguration_date = inauguration_date
+        site.category_id = category_id
+        site.is_visible = is_visible
+        site.province_id = province_id
+        site.city = city
+        site.location = WKTElement(f"POINT({lng} {lat})", srid=4326)
 
-    # Actualizar los tags
-    tags = get_tags_by_ids(tags_ids)
-    site.tags = tags
+        # Actualizar los tags
+        tags = get_tags_by_ids(tags_ids)
+        site.tags = tags
 
-    db.session.commit()
+        db.session.commit()
 
-    if len(events) > 0:
-        create_site_event(site_id=site.id, user_id=user_id, events=events)
-    return site
+        if len(events) > 0:
+            create_site_event(site_id=site.id, user_id=user_id, events=events)
+            logger.info(f"Sitio actualizado con {len(events)} cambios - ID: {site.id}")
+        else:
+            logger.info(f"Sitio actualizado sin cambios - ID: {site.id}")
+        
+        return site
+    except Exception as e:
+        logger.error(f"Error al actualizar sitio ID {site.id}: {str(e)}")
+        db.session.rollback()
+        return None
 
 
 def get_site_changes(
@@ -340,17 +361,26 @@ def delete_site(site_id: int, user_id: int) -> bool:
     Returns:
         True si se eliminó correctamente, False si no existe
     """
-    site = get_site_by_id(site_id)
+    try:
+        site = get_site_by_id(site_id)
 
-    if not site:
+        if not site:
+            logger.warning(f"Intento de eliminar sitio inexistente - ID: {site_id}")
+            return False
+
+        logger.info(f"Eliminando sitio ID: {site_id} - {site.name}")
+        
+        # Eliminar el sitio de manera logica
+        site.is_active = False
+
+        db.session.commit()
+        create_site_event(site.id, user_id, [SiteEventTypes.DELETE])
+        logger.info(f"Sitio eliminado exitosamente - ID: {site_id}")
+        return True
+    except Exception as e:
+        logger.error(f"Error al eliminar sitio ID {site_id}: {str(e)}")
+        db.session.rollback()
         return False
-
-    # Eliminar el sitio de manera logica
-    site.is_active = False
-
-    db.session.commit()
-    create_site_event(site.id, user_id, [SiteEventTypes.DELETE])
-    return True
 
 
 def restore_site(site_id: int, user_id: int) -> bool:
@@ -363,14 +393,23 @@ def restore_site(site_id: int, user_id: int) -> bool:
     Returns:
         True si se restauró correctamente, False si no existe
     """
-    site = get_site_by_id(site_id)
+    try:
+        site = get_site_by_id(site_id)
 
-    if not site:
+        if not site:
+            logger.warning(f"Intento de restaurar sitio inexistente - ID: {site_id}")
+            return False
+
+        logger.info(f"Restaurando sitio ID: {site_id} - {site.name}")
+        
+        # Restaurar el sitio
+        site.is_active = True
+
+        db.session.commit()
+        create_site_event(site.id, user_id, [SiteEventTypes.RESTORE])
+        logger.info(f"Sitio restaurado exitosamente - ID: {site_id}")
+        return True
+    except Exception as e:
+        logger.error(f"Error al restaurar sitio ID {site_id}: {str(e)}")
+        db.session.rollback()
         return False
-
-    # Restaurar el sitio
-    site.is_active = True
-
-    db.session.commit()
-    create_site_event(site.id, user_id, [SiteEventTypes.RESTORE])
-    return True

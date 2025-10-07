@@ -12,6 +12,7 @@ from flask import (
 import csv
 import io
 from datetime import datetime
+from src.core.utils.logging_config import get_logger
 from src.core.services.sites_service import (
     create_site,
     get_sites_filtered,
@@ -32,11 +33,14 @@ sites_bp = Blueprint("sites", __name__, url_prefix="/sites")
 TEMPLATE_FOLDER = "/pages/sites/"
 TEMPLATE_FOLDER_EVENTS = "/pages/site_events/"
 
+logger = get_logger(__name__)
+
 
 @sites_bp.get("/")
 @can("sites_index")
 def index():
     """Mostrar vista con un listado de sitios históricos"""
+    logger.info(f"Usuario {g.user.email} accedió al listado de sitios")
 
     # Crear el formulario con los argumentos de la request
     form = FilterSitesForm(request.args)
@@ -96,11 +100,15 @@ def create():
 @can("sites_restore")
 def restore(site_id: int):
     """Eliminar un sitio histórico"""
+    logger.info(f"Usuario {g.user.email} restaurando sitio ID: {site_id}")
+    
     restored = restore_site(site_id, user_id=g.user.id)
 
     if restored:
+        logger.info(f"Sitio histórico restaurado exitosamente - ID: {site_id}")
         flash("Sitio histórico restaurado con éxito", "success")
     else:
+        logger.warning(f"Intento de restaurar sitio inexistente - ID: {site_id}")
         flash(
             "Error al restaurar el sitio histórico. No se encontró el sitio.", "error"
         )
@@ -142,6 +150,8 @@ def store():
     if not form.validate_on_submit():
         return render_template(TEMPLATE_FOLDER + "create.html.jinja", form=form)
 
+    logger.info(f"Usuario {g.user.email} intentando crear sitio: {form.name.data}")
+    
     site = create_site(
         name=form.name.data,
         short_description=form.short_description.data,
@@ -159,9 +169,11 @@ def store():
     )
 
     if site:
+        logger.info(f"Sitio histórico creado exitosamente - ID: {site.id}, Nombre: {site.name}")
         flash("Sitio histórico creado con éxito", "success")
         return redirect(url_for("sites.create"))
     else:
+        logger.error(f"Error al crear sitio histórico para usuario {g.user.email}")
         flash("Error al crear el sitio histórico", "error")
         return render_template(TEMPLATE_FOLDER + "create.html.jinja", form=form)
 
@@ -178,6 +190,8 @@ def update(site_id: int):
     if not form.validate_on_submit():
         return render_template(TEMPLATE_FOLDER + "edit.html.jinja", form=form)
 
+    logger.info(f"Usuario {g.user.email} actualizando sitio ID: {site_id}")
+    
     updated_site = update_site(
         site=site,
         name=form.name.data,
@@ -196,9 +210,11 @@ def update(site_id: int):
     )
 
     if updated_site:
+        logger.info(f"Sitio histórico actualizado exitosamente - ID: {site_id}")
         flash("Sitio histórico actualizado con éxito", "success")
         return redirect(url_for("sites.show", site_id=site_id))
     else:
+        logger.error(f"Error al actualizar sitio histórico ID: {site_id}")
         flash("Error al actualizar el sitio histórico", "error")
         return redirect(url_for("sites.edit", site_id=site_id))
 
@@ -207,10 +223,14 @@ def update(site_id: int):
 @can("sites_destroy")
 def destroy(site_id: int):
     """Eliminar un sitio histórico"""
+    logger.info(f"Usuario {g.user.email} eliminando sitio ID: {site_id}")
+    
     deleted = delete_site(site_id, user_id=g.user.id)
     if deleted:
+        logger.info(f"Sitio histórico eliminado exitosamente - ID: {site_id}")
         flash("Sitio histórico eliminado con éxito", "success")
     else:
+        logger.warning(f"Intento de eliminar sitio inexistente - ID: {site_id}")
         flash("Error al eliminar el sitio histórico. No se encontró el sitio.", "error")
     return redirect(url_for("sites.index"))
 
@@ -219,6 +239,7 @@ def destroy(site_id: int):
 @can("sites_csv")
 def export_to_csv():
     """Exportar sitios filtrados a CSV"""
+    logger.info(f"Usuario {g.user.email} exportando sitios a CSV")
 
     # Crear el formulario con los argumentos de la request (igual que en index)
     form = FilterSitesForm(request.args)
@@ -245,6 +266,7 @@ def export_to_csv():
 @sites_bp.get("/csv-expanded")
 def export_to_csv_expanded():
     """Exportar sitios filtrados a CSV en formato expandido (una fila por cada tag)"""
+    logger.info(f"Usuario {g.user.email} exportando sitios a CSV expandido")
 
     # Crear el formulario con los argumentos de la request (igual que en index)
     form = FilterSitesForm(request.args)

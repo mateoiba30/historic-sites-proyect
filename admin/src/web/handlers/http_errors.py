@@ -1,5 +1,8 @@
-from flask import render_template, g
+from flask import render_template, g, request
 from src.core.services.auth_service import is_authenticated, load_session_user
+from src.core.utils.logging_config import get_logger
+
+logger = get_logger(__name__)
 
 
 def render_error(code: int, message: str, description: str, error: str):
@@ -23,6 +26,8 @@ def register_error_handlers(app):
     @app.errorhandler(400)
     def bad_request(error):
         """Controlador para el código de error HTTP 400 (Bad Request)"""
+        user_info = f" - Usuario: {g.user.email}" if hasattr(g, 'user') and g.user else ""
+        logger.warning(f"Error 400 en {request.url}{user_info} - {str(error)}")
         return render_error(
             code=400,
             message="Petición incorrecta",
@@ -33,6 +38,7 @@ def register_error_handlers(app):
     @app.errorhandler(401)
     def unauthorized(error):
         """Controlador para el código de error HTTP 401 (Unauthorized)"""
+        logger.warning(f"Error 401 - Acceso no autorizado a {request.url}")
         return render_error(
             code=401,
             message="No autorizado",
@@ -43,6 +49,8 @@ def register_error_handlers(app):
     @app.errorhandler(403)
     def forbidden(error):
         """Controlador para el código de error HTTP 403 (Forbidden)"""
+        user_info = f" - Usuario: {g.user.email}" if hasattr(g, 'user') and g.user else ""
+        logger.warning(f"Error 403 - Acceso denegado a {request.url}{user_info}")
         return render_error(
             code=403,
             message="Acceso denegado",
@@ -53,6 +61,7 @@ def register_error_handlers(app):
     @app.errorhandler(404)
     def not_found(error):
         """Controlador para el código de error HTTP 404 (Not Found)"""
+        logger.info(f"Error 404 - Página no encontrada: {request.url}")
         return render_error(
             code=404,
             message="Página no encontrada",
@@ -93,6 +102,8 @@ def register_error_handlers(app):
     @app.errorhandler(500)
     def internal_server_error(error):
         """Controlador para el código de error HTTP 500 (Internal Server Error)"""
+        user_info = f" - Usuario: {g.user.email}" if hasattr(g, 'user') and g.user else ""
+        logger.error(f"Error 500 - Error interno del servidor en {request.url}{user_info} - {str(error)}")
         return render_error(
             code=500,
             message="Error interno del servidor",
