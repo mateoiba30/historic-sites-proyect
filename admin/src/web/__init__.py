@@ -1,7 +1,7 @@
 from dotenv import load_dotenv
 from flask import Flask, redirect, url_for
 
-from src.cli.cli_actions import register_cli_commands
+# from src.cli.cli_actions import register_cli_commands
 
 from src.core.utils.config import config
 from src.core.utils.bcrypt import bcrypt_init
