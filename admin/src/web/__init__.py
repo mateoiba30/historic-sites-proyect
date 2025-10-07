@@ -32,8 +32,7 @@ def create_app(env="development", static_folder="../../static"):
 
     # Registers:
     register_blueprints(app)
-    if env == "development":
-        register_cli_commands(app)
+    # register_cli_commands(app)
     register_custom_jinja_filters(app)
     register_custom_jinja_functions(app)
     register_error_handlers(app)
