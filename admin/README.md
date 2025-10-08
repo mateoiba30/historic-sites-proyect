@@ -70,7 +70,7 @@ Al seguir esta estructura, se puede deducir rápidamente la ubicación de una vi
 - Instalar dependencias: `shell poetry install`
 - Activar el entorno virtual: `source .venv/bin/activate`
 - Reiniciar la base de datos _(eliminar y reconstruir las tablas)_: `flask --app main.py db-reset`
-    - Las opciones `--seed` o `-s` _seedea_ la base de datos luego de reconstruirla: `flask --app main.py db-reset -s`
+    - Las opciones `--seed` o `-s` _seedean_ la base de datos luego de reconstruirla: `flask --app main.py db-reset -s`
 - _Seedear_ la base de datos: `flask --app main.py db-seed`
 - **Levantar la aplicación `flask --app main.py run --debug`**
     - http://localhost:5000/
@@ -87,3 +87,14 @@ Al seguir esta estructura, se puede deducir rápidamente la ubicación de una vi
   - operamos normalmente con `select \* from tabla`, por ejemplo
 
 
+## Usuarios precargados en el sistema
+
+- System admin:
+  - correo: `sysadmin@example.com`
+  - contraseña: `password123`
+- Administrador:
+  - correo: `admin@example.com`
+  - contraseña: `password123`
+- Editor:
+  - correo: `editor@example.com`
+  - contraseña: `password123`
