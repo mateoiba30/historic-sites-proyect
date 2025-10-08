@@ -1,4 +1,5 @@
 import os
+import logging
 from datetime import timedelta
 
 
@@ -14,6 +15,11 @@ class Config:
     # -------- CONFIGURACIÓN DE SESSION EN FILESYSTEM --------
     PERMANENT_SESSION_LIFETIME = timedelta(minutes=30)
     SESSION_FILE_THRESHOLD = 500  # opcional
+    
+    # -------- CONFIGURACIÓN DE LOGGING --------
+    LOG_LEVEL = logging.INFO
+    LOG_FORMAT = '%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+    LOG_FILE = 'app.log'
 
 
 class ProductionConfig(Config):

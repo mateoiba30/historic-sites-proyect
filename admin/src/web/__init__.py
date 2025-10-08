@@ -6,6 +6,7 @@ from src.core.utils.bcrypt import bcrypt_init
 from src.core.utils.csrf import csrf_init
 from src.core.utils.db import db_init
 from src.core.utils.session import session_init
+from src.core.utils.logging_config import setup_logging
 from src.web.controllers import register_blueprints
 from src.web.utils.jinja_filters import register_custom_jinja_filters
 from src.web.handlers.http_errors import register_error_handlers
@@ -22,6 +23,7 @@ def create_app(env="development", static_folder="../../static"):
     app.config.from_object(config[env])
 
     # Initializers:
+    setup_logging(app)
     bcrypt_init(app)
     csrf_init(app)
     db_init(app)
