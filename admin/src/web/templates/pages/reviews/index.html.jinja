@@ -1,0 +1,42 @@
+{% from 'components/page_header.html.jinja' import page_header %}
+{% from 'components/paginator.html.jinja' import paginator %}
+<!-- {% from 'features/reviews/reviews_advanced_filters.html.jinja' import reviews_advanced_filters %} -->
+{% from 'features/reviews/review_item.html.jinja' import review_item %}
+
+{% extends 'layouts/app.html.jinja' %}
+
+{% block title %} Reseñas | {{ super() }} {% endblock %}
+
+{% block content %}
+{% call page_header('Reseñas', [{ 'value':'Reseñas' }]) %}
+
+
+{% endcall %}
+
+<!-- {{ reviews_advanced_filters(form) }} -->
+
+{% if reviews %}
+<div class="row g-4 mt-2">
+    {% for review in reviews %}
+    <div class="col-sm-6 col-lg-4">
+        {{ review_item(
+        review.id,
+        review.site_id,
+        review.user_email,
+        review.rating,
+        review.content,
+        review.status,
+        review.rejection_reason
+        ) }}
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="alert alert-info mt-2">
+    No se encontraron reseñas
+</div>
+{% endif %}
+
+{{ paginator(pagination, 'reviews.index', args) }}
+
+{% endblock %}
