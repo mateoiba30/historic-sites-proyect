@@ -1,0 +1,76 @@
+{% from 'components/forms/input.html.jinja' import input %}
+{% from 'components/forms/select.html.jinja' import select %}
+
+{% macro reviews_filters(form) -%}
+    <button
+        class="btn btn-sm btn-outline-secondary d-block ms-auto" type="button"
+        data-bs-toggle="collapse"
+        data-bs-target="#collapseFilters"
+        aria-expanded="false"
+        aria-controls="collapseFilters"
+    >
+        Filtros
+        <i class="fa-solid fa-filter"></i>
+    </button>
+
+    <div class="collapse mt-2" id="collapseFilters">
+        <form
+            method="GET"
+            action="{{url_for('reviews.index')}}"
+            class="d-flex gap-3 flex-wrap"
+        >
+            <!-- Estado (Pendiente/Aprobada/Rechazada) -->
+            <div class="col-lg-3">
+                {{ select(form.status) }}
+            </div>
+
+            <!-- Sitio (selector) -->
+            <div class="col-lg-3">
+                {{ select(form.site_id) }}
+            </div>
+
+            <!-- Calificación (rango 1-5) -->
+            <div class="col-lg-3">
+                {{ select(form.rating) }}
+            </div>
+
+            <!-- Usuario (email, texto) -->
+            <div class="col-lg-3">
+                {{ input(form.user_email) }}
+            </div>
+
+            <!-- Fecha desde -->
+            <div class="col-lg-3">
+                {{ input(form.created_at_from) }}
+            </div>
+
+            <!-- Fecha hasta -->
+            <div class="col-lg-3">
+                {{ input(form.created_at_to) }}
+            </div>
+
+            <!-- Ordenar por -->
+            <div class="col-lg-2">
+                {{ select(form.order_by) }}
+            </div>
+
+            <!-- Tipo de orden -->
+            <div class="col-lg-2">
+                {{ select(form.order_type) }}
+            </div>
+
+            <!-- Botones -->
+            <div class="w-100 d-flex gap-2 justify-content-end">
+                <a href="{{ url_for('reviews.index') }}" class="btn btn-outline-secondary">
+                    Resetear filtros
+                    <i class="fa-solid fa-arrow-rotate-left"></i>
+                </a>
+                <button class="btn btn-secondary" type="submit">
+                    Aplicar filtros
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                </button>
+            </div>
+        </form>
+    </div>
+{%- endmacro %}
+

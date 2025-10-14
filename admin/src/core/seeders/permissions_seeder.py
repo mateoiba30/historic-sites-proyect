@@ -35,6 +35,9 @@ def run():
         Permission(name='users_restore', roles=[]),  # solo sysadmin
         Permission(name='users_block', roles=[admin]),
 
+        # Permisos para reviews:
+        Permission(name='reviews_index', roles=[admin, editor]),
+
         # Permisos para feature flags:
         Permission(name='feature_flag_index', roles=[]),   # solo sysadmin
         Permission(name='feature_flag_toggle', roles=[]),  # solo sysadmin
