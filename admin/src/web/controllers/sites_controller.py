@@ -101,7 +101,7 @@ def create():
 def restore(site_id: int):
     """Eliminar un sitio histórico"""
     logger.info(f"Usuario {g.user.email} restaurando sitio ID: {site_id}")
-    
+
     restored = restore_site(site_id, user_id=g.user.id)
 
     if restored:
@@ -151,7 +151,7 @@ def store():
         return render_template(TEMPLATE_FOLDER + "create.html.jinja", form=form)
 
     logger.info(f"Usuario {g.user.email} intentando crear sitio: {form.name.data}")
-    
+
     site = create_site(
         name=form.name.data,
         short_description=form.short_description.data,
@@ -169,7 +169,9 @@ def store():
     )
 
     if site:
-        logger.info(f"Sitio histórico creado exitosamente - ID: {site.id}, Nombre: {site.name}")
+        logger.info(
+            f"Sitio histórico creado exitosamente - ID: {site.id}, Nombre: {site.name}"
+        )
         flash("Sitio histórico creado con éxito", "success")
         return redirect(url_for("sites.create"))
     else:
@@ -191,7 +193,7 @@ def update(site_id: int):
         return render_template(TEMPLATE_FOLDER + "edit.html.jinja", form=form)
 
     logger.info(f"Usuario {g.user.email} actualizando sitio ID: {site_id}")
-    
+
     updated_site = update_site(
         site=site,
         name=form.name.data,
@@ -224,7 +226,7 @@ def update(site_id: int):
 def destroy(site_id: int):
     """Eliminar un sitio histórico"""
     logger.info(f"Usuario {g.user.email} eliminando sitio ID: {site_id}")
-    
+
     deleted = delete_site(site_id, user_id=g.user.id)
     if deleted:
         logger.info(f"Sitio histórico eliminado exitosamente - ID: {site_id}")
@@ -295,7 +297,7 @@ def export_to_csv_expanded():
 
     # Crear un buffer de memoria para el CSV
     output = io.StringIO()
-    writer = csv.writer(output, delimiter=',', quoting=csv.QUOTE_NONNUMERIC)
+    writer = csv.writer(output, delimiter=",", quoting=csv.QUOTE_NONNUMERIC)
 
     # Escribir encabezados para formato expandido
     writer.writerow(
@@ -389,7 +391,7 @@ def export_to_csv_expanded():
 def create_csv(sites):
     # Crear un buffer de memoria para el CSV
     output = io.StringIO()
-    writer = csv.writer(output, delimiter=',', quoting=csv.QUOTE_NONNUMERIC)
+    writer = csv.writer(output, delimiter=",", quoting=csv.QUOTE_NONNUMERIC)
 
     # Escribir encabezados
     writer.writerow(
@@ -457,6 +459,40 @@ def create_csv(sites):
     response.headers["Content-Disposition"] = f"attachment; filename={filename}"
 
     return response
+
+
+@sites_bp.get("/images/<int:site_id>")
+def index_site_images(site_id: int):
+    """Mostrar vista para listar imágenes de un sitio histórico"""
+    site = get_site_by_id(site_id)
+    if not site:
+        abort(404)
+    return render_template(
+        TEMPLATE_FOLDER + "images/index.html.jinja",
+        images=site.images,
+        site_id=site_id,
+        site=site,
+    )
+
+
+@sites_bp.get("/images/create/<int:site_id>")
+def create_site_images(site_id: int):
+    """Mostrar vista para crear imágenes de un sitio histórico"""
+    site = get_site_by_id(site_id)
+    if not site:
+        abort(404)
+    return render_template(
+        TEMPLATE_FOLDER + "images/create.html.jinja",
+        site=site,
+        site_id=site_id,
+    )
+
+
+@sites_bp.post("/images/store/<int:site_id>")
+def store_site_images(site_id: int):
+    """Mostrar vista para listar imágenes de un sitio histórico"""
+    print(site_id)
+    return {"ok": "ok"}
 
 
 @sites_bp.get("/modifs/<int:site_id>")

@@ -1,0 +1,213 @@
+{% from 'components/page_header.html.jinja' import page_header %}
+
+{% extends 'layouts/app.html.jinja' %}
+
+{% block title %}Cargar Imágenes - {{ site.name }} | {{ super() }} {% endblock %}
+
+{% block content %}
+{{ page_header('Cargar Imágenes', [
+{'value': 'Sitios históricos', 'href': url_for('sites.index')},
+{'value': site.name, 'href': url_for('sites.show', site_id=site.id)},
+{'value': 'Cargar Imágenes'}
+]) }}
+
+<div class="row mt-2">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fa-solid fa-images"></i>
+                    Subir nuevas imágenes para {{ site.name }}
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('sites.store_site_images', site_id=site_id) }}" 
+                      enctype="multipart/form-data" class="needs-validation" novalidate>
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+
+                    <div class="row">
+                        <div class="col-md-8">
+                            <div class="mb-3">
+                                <label for="images" class="form-label">
+                                    <i class="fa-solid fa-image"></i>
+                                    Seleccionar Imágenes
+                                </label>
+                                <input type="file" 
+                                       class="form-control" 
+                                       id="images" 
+                                       name="images" 
+                                       multiple 
+                                       accept="image/*" 
+                                       required>
+                                <div class="form-text">
+                                    Puedes seleccionar múltiples imágenes (JPG, PNG, GIF, WebP). 
+                                    Tamaño máximo: 10MB por imagen.
+                                </div>
+                                <div class="invalid-feedback">
+                                    Por favor selecciona al menos una imagen.
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="description" class="form-label">
+                                    <i class="fa-solid fa-align-left"></i>
+                                    Descripción (opcional)
+                                </label>
+                                <textarea class="form-control" 
+                                          id="description" 
+                                          name="description" 
+                                          rows="3" 
+                                          placeholder="Describe las imágenes que estás subiendo..."></textarea>
+                                <div class="form-text">
+                                    Esta descripción se aplicará a todas las imágenes seleccionadas.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <h6 class="card-title">
+                                        <i class="fa-solid fa-info-circle"></i>
+                                        Información del Sitio
+                                    </h6>
+                                    <p class="card-text small">
+                                        <strong>Sitio:</strong> {{ site.name }}<br>
+                                        <strong>Categoría:</strong> {{ site.category.name if site.category else 'Sin categoría' }}<br>
+                                        <strong>Ciudad:</strong> {{ site.city }}<br>
+                                        <strong>Provincia:</strong> {{ site.province.name if site.province else 'Sin provincia' }}
+                                    </p>
+                                    <a href="{{ url_for('sites.show', site_id=site.id) }}" 
+                                       class="btn btn-outline-primary btn-sm">
+                                        <i class="fa-solid fa-eye"></i>
+                                        Ver Sitio
+                                    </a>
+                                </div>
+                            </div>
+
+                            <div class="mt-3">
+                                <h6 class="text-muted">
+                                    <i class="fa-solid fa-lightbulb"></i>
+                                    Consejos
+                                </h6>
+                                <ul class="list-unstyled small text-muted">
+                                    <li><i class="fa-solid fa-check text-success"></i> Usa imágenes de alta calidad</li>
+                                    <li><i class="fa-solid fa-check text-success"></i> Evita imágenes borrosas o pixeladas</li>
+                                    <li><i class="fa-solid fa-check text-success"></i> Incluye diferentes ángulos del sitio</li>
+                                    <li><i class="fa-solid fa-check text-success"></i> Asegúrate de que las imágenes sean relevantes</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2 flex-wrap">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fa-solid fa-upload"></i>
+                            Cargar Imágenes
+                        </button>
+                        <a href="{{ url_for('sites.index_site_images', site_id=site_id) }}" 
+                           class="btn btn-outline-secondary">
+                            <i class="fa-solid fa-images"></i>
+                            Ver Imágenes Existentes
+                        </a>
+                        <a href="{{ url_for('sites.show', site_id=site.id) }}" 
+                           class="btn btn-outline-secondary">
+                            <i class="fa-solid fa-arrow-left"></i>
+                            Volver al Sitio
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Preview de imágenes seleccionadas -->
+<div id="imagePreview" class="row g-3 mt-3" style="display: none;">
+    <div class="col-12">
+        <h6 class="text-muted">
+            <i class="fa-solid fa-eye"></i>
+            Vista previa de las imágenes seleccionadas
+        </h6>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const fileInput = document.getElementById('images');
+    const previewContainer = document.getElementById('imagePreview');
+    
+    // Validación del formulario
+    const form = document.querySelector('.needs-validation');
+    form.addEventListener('submit', function(event) {
+        if (!form.checkValidity()) {
+            event.preventDefault();
+            event.stopPropagation();
+        }
+        form.classList.add('was-validated');
+    });
+
+    // Preview de imágenes
+    fileInput.addEventListener('change', function(e) {
+        const files = Array.from(e.target.files);
+        
+        if (files.length > 0) {
+            previewContainer.style.display = 'block';
+            previewContainer.innerHTML = `
+                <div class="col-12">
+                    <h6 class="text-muted">
+                        <i class="fa-solid fa-eye"></i>
+                        Vista previa de las imágenes seleccionadas (${files.length})
+                    </h6>
+                </div>
+            `;
+            
+            files.forEach((file, index) => {
+                if (file.type.startsWith('image/')) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        const col = document.createElement('div');
+                        col.className = 'col-sm-6 col-md-4 col-lg-3';
+                        col.innerHTML = `
+                            <div class="card">
+                                <img src="${e.target.result}" 
+                                     class="card-img-top" 
+                                     style="height: 150px; object-fit: cover;"
+                                     alt="Preview ${index + 1}">
+                                <div class="card-body p-2">
+                                    <small class="text-muted">${file.name}</small>
+                                    <br>
+                                    <small class="text-muted">${(file.size / 1024 / 1024).toFixed(2)} MB</small>
+                                </div>
+                            </div>
+                        `;
+                        previewContainer.appendChild(col);
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+        } else {
+            previewContainer.style.display = 'none';
+        }
+    });
+
+    // Validación de tamaño de archivo
+    fileInput.addEventListener('change', function(e) {
+        const files = Array.from(e.target.files);
+        const maxSize = 10 * 1024 * 1024; // 10MB
+        
+        for (let file of files) {
+            if (file.size > maxSize) {
+                alert(`El archivo "${file.name}" es demasiado grande. El tamaño máximo permitido es 10MB.`);
+                fileInput.value = '';
+                previewContainer.style.display = 'none';
+                return;
+            }
+        }
+    });
+});
+</script>
+{% endblock %}
