@@ -56,22 +56,15 @@
                             <div class="mb-3">
                                 <label for="order" class="form-label">
                                     <i class="fa-solid fa-sort-numeric-up"></i>
-                                    Prioridad
+                                    Orden
                                 </label>
                                 <select class="form-select" id="order" name="order">
-                                    <option value="1" {{ 'selected' if image.order==1 else '' }}>1 - Muy Baja</option>
-                                    <option value="2" {{ 'selected' if image.order==2 else '' }}>2 - Baja</option>
-                                    <option value="3" {{ 'selected' if image.order==3 else '' }}>3 - Media-Baja</option>
-                                    <option value="4" {{ 'selected' if image.order==4 else '' }}>4 - Media</option>
-                                    <option value="5" {{ 'selected' if image.order==5 else '' }}>5 - Media-Alta</option>
-                                    <option value="6" {{ 'selected' if image.order==6 else '' }}>6 - Alta</option>
-                                    <option value="7" {{ 'selected' if image.order==7 else '' }}>7 - Muy Alta</option>
-                                    <option value="8" {{ 'selected' if image.order==8 else '' }}>8 - Importante</option>
-                                    <option value="9" {{ 'selected' if image.order==9 else '' }}>9 - Muy Importante</option>
-                                    <option value="10" {{ 'selected' if image.order==10 else '' }}>10 - Crítica</option>
+                                    {% for i in range(1, count_images + 1) %}
+                                    <option value="{{ i }}" {{ 'selected' if image.order == i else '' }}>{{ i }}</option>
+                                    {% endfor %}
                                 </select>
                                 <div class="form-text">
-                                    La prioridad determina el orden de visualización de las imágenes.
+                                    El orden determina la posición de visualización de la imagen (1 a {{ count_images }}).
                                 </div>
                             </div>
 

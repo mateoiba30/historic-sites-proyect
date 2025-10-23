@@ -534,14 +534,10 @@ def store_site_images(site_id: int):
     logger.info(f"Archivo: {image.filename}")
     logger.info(f"Descripción: {description}")
 
-    image_url = (
-        "url_placeholder"  # Aquí se debería subir la imagen y obtener la URL real
-    )
-
-    print(site_id, title, image_url, description)
-    success = store_image(site_id, title, image_url, description)
+    print(site_id, title, description)
+    success = store_image(site_id, title, description)
     if not success:
-        flash(f"Error al guardar la imagen", "error")
+        flash(f"Error al guardar la imagen o Ya tiene 10 imágenes.", "warning")
         return redirect(url_for("sites.create_site_images", site_id=site_id))
 
     flash(f"Se procesó la imagen correctamente.", "success")
@@ -564,6 +560,7 @@ def destroy_site_image(site_id: int, image_id: int):
 def index_site_image(image_id: int):
     """Actualizar una imagen de un sitio histórico"""
     site_image = get_site_image_by_id(image_id)
+    count_images = len(site_image.site.images)
     if not site_image:
         abort(404)
 
@@ -571,6 +568,7 @@ def index_site_image(image_id: int):
         TEMPLATE_FOLDER + "images/update.html.jinja",
         image=site_image,
         image_id=image_id,
+        count_images=count_images,
     )
 
 
@@ -580,7 +578,7 @@ def update_site_image(image_id: int):
     site_image = get_site_image_by_id(image_id)
     if not site_image:
         abort(404)
-    print("---0---->", request.form.get("order"))
+
     updated_image = update_site_image_service(
         title=request.form.get("title", "").strip(),
         description=request.form.get("description", "").strip(),

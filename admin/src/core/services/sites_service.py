@@ -416,14 +416,26 @@ def restore_site(site_id: int, user_id: int) -> bool:
         return False
 
 
-def store_image(site_id: int, title: str, image_url: str, description: str):
+def store_image(site_id: int, title: str, description: str):
     """Guardar imágenes de un sitio histórico"""
+    image_url = (
+        "url_placeholder"  # Aquí se debería subir la imagen y obtener la URL real
+    )
     site = get_site_by_id(site_id)
     if not site:
         return False
 
+    count_images = len(site.images)
+    # si tenemos mas de 10 imagenes, no se puede agregar
+    if count_images >= 10:
+        return False
+
     image = SiteImage(
-        site_id=site.id, image_url=image_url, title=title, description=description
+        site_id=site.id,
+        image_url=image_url,
+        title=title,
+        description=description,
+        order=count_images + 1,
     )
     db.session.add(image)
     db.session.commit()
