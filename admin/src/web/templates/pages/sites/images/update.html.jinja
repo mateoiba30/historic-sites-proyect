@@ -1,0 +1,196 @@
+{% from 'components/forms/csrf.html.jinja' import csrf %}
+{% from 'components/page_header.html.jinja' import page_header %}
+
+{% extends 'layouts/app.html.jinja' %}
+
+{% block title %}Editar Imagen - {{ image.title }} | {{ super() }} {% endblock %}
+
+{% block content %}
+{{ page_header('Editar Imagen', [
+{'value': 'Sitios históricos', 'href': url_for('sites.index')},
+{'value': image.site.name, 'href': url_for('sites.show', site_id=image.site.id)},
+{'value': 'Imágenes', 'href': url_for('sites.index_site_images', site_id=image.site.id)},
+{'value': 'Editar Imagen'}
+]) }}
+
+<div class="row mt-2">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fa-solid fa-image"></i>
+                    Editar imagen: {{ image.title }}
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-8">
+                        <form method="POST"
+                            action="{{ url_for('sites.update_site_image', site_id=image.site.id, image_id=image.id) }}">
+                            {{ csrf() }}
+
+                            <div class="mb-3">
+                                <label for="title" class="form-label">
+                                    <i class="fa-solid fa-heading"></i>
+                                    Título de la Imagen *
+                                </label>
+                                <input type="text" class="form-control" id="title" name="title"
+                                    value="{{ image.title }}" placeholder="Ingresa un título para la imagen" required>
+                                <div class="form-text">
+                                    El título es obligatorio y debe ser descriptivo.
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="description" class="form-label">
+                                    <i class="fa-solid fa-align-left"></i>
+                                    Descripción
+                                </label>
+                                <textarea class="form-control" id="description" name="description" rows="3"
+                                    placeholder="Describe la imagen...">{{ image.description or '' }}</textarea>
+                                <div class="form-text">
+                                    Descripción opcional de la imagen.
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="priority" class="form-label">
+                                    <i class="fa-solid fa-sort-numeric-up"></i>
+                                    Prioridad
+                                </label>
+                                <select class="form-select" id="priority" name="priority">
+                                    <option value="1" {{ 'selected' if image.priority==1 else '' }}>1 - Muy Baja
+                                    </option>
+                                    <option value="2" {{ 'selected' if image.priority==2 else '' }}>2 - Baja</option>
+                                    <option value="3" {{ 'selected' if image.priority==3 else '' }}>3 - Media</option>
+                                    <option value="4" {{ 'selected' if image.priority==4 else '' }}>4 - Alta</option>
+                                    <option value="5" {{ 'selected' if image.priority==5 else '' }}>5 - Muy Alta
+                                    </option>
+                                </select>
+                                <div class="form-text">
+                                    La prioridad determina el orden de visualización de las imágenes.
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="is_cover" name="is_cover"
+                                        value="1" {{ 'checked' if image.is_cover else '' }}>
+                                    <label class="form-check-label" for="is_cover">
+                                        <i class="fa-solid fa-star"></i>
+                                        Imagen de portada
+                                    </label>
+                                </div>
+                                <div class="form-text">
+                                    Marca esta imagen como la imagen principal del sitio.
+                                </div>
+                            </div>
+
+                            <div class="d-flex gap-2 flex-wrap">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fa-solid fa-save"></i>
+                                    Guardar Cambios
+                                </button>
+                                <a href="{{ url_for('sites.index_site_images', site_id=image.site.id) }}"
+                                    class="btn btn-outline-secondary">
+                                    <i class="fa-solid fa-arrow-left"></i>
+                                    Volver a Imágenes
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="card"
+                            style="background-color: rgba(33, 37, 41, 0.8); border: 1px solid rgba(255, 255, 255, 0.1);">
+                            <div class="card-body">
+                                <h6 class="card-title text-white">
+                                    <i class="fa-solid fa-image"></i>
+                                    Vista Previa
+                                </h6>
+                                <div class="text-center mb-3">
+                                    <img src="{{ image.url or image.path }}" class="img-fluid rounded"
+                                        alt="{{ image.title }}" style="max-height: 200px; object-fit: cover;">
+                                </div>
+                                <p class="card-text small text-light">
+                                    <strong>Título:</strong> <span id="preview-title">{{ image.title }}</span><br>
+                                    <strong>Prioridad:</strong> <span id="preview-priority">{{ image.priority
+                                        }}</span><br>
+                                    <strong>Portada:</strong> <span id="preview-cover">{{ 'Sí' if image.is_cover else
+                                        'No' }}</span><br>
+                                    <strong>Sitio:</strong> {{ image.site.name }}
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="mt-3">
+                            <h6 class="text-white">
+                                <i class="fa-solid fa-info-circle"></i>
+                                Información
+                            </h6>
+                            <ul class="list-unstyled small text-light">
+                                <li><i class="fa-solid fa-check text-success"></i> No se puede cambiar la imagen</li>
+                                <li><i class="fa-solid fa-check text-success"></i> Solo una imagen puede ser portada
+                                </li>
+                                <li><i class="fa-solid fa-check text-success"></i> La prioridad afecta el orden</li>
+                                <li><i class="fa-solid fa-check text-success"></i> Los cambios se guardan inmediatamente
+                                </li>
+                            </ul>
+                        </div>
+
+                        <div class="mt-3">
+                            <form method="POST"
+                                action="{{ url_for('sites.destroy_site_image', site_id=image.site.id, image_id=image.id) }}"
+                                onsubmit="return confirm('¿Estás seguro de que quieres eliminar esta imagen? Esta acción no se puede deshacer.');">
+                                {{ csrf() }}
+                                {% if not image.is_cover %}
+                                <button type="submit" class="btn btn-outline-danger btn-sm w-100">
+                                    <i class="fa-solid fa-trash"></i>
+                                    Eliminar Imagen
+                                </button>
+                                {% else %}
+                                <button type="button" class="btn btn-outline-danger btn-sm w-100" disabled>
+                                    <i class="fa-solid fa-trash"></i>
+                                    No se puede eliminar una imagen que es portada
+                                </button>
+                                {% endif %}
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // Actualizar vista previa cuando cambie el título
+        const titleInput = document.getElementById('title');
+        const previewTitle = document.getElementById('preview-title');
+
+        titleInput.addEventListener('input', function () {
+            previewTitle.textContent = this.value || 'Sin título';
+        });
+
+        // Actualizar vista previa cuando cambie la prioridad
+        const prioritySelect = document.getElementById('priority');
+        const previewPriority = document.getElementById('preview-priority');
+
+        prioritySelect.addEventListener('change', function () {
+            previewPriority.textContent = this.value;
+        });
+
+        // Actualizar vista previa cuando cambie el estado de portada
+        const coverCheckbox = document.getElementById('is_cover');
+        const previewCover = document.getElementById('preview-cover');
+
+        coverCheckbox.addEventListener('change', function () {
+            previewCover.textContent = this.checked ? 'Sí' : 'No';
+        });
+    });
+</script>
+{% endblock %}

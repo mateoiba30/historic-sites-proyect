@@ -23,50 +23,55 @@
 <div class="row g-4 mt-2">
     {% for image in images %}
     <div class="col-sm-6 col-lg-4 col-xl-3">
-        <div class="card h-100">
+        {% if image.is_cover %}
+        <div class="card h-100 border-warning border-3">
             <div class="position-relative">
                 <img src="{{ image.url or image.path }}" 
                      class="card-img-top" 
-                     alt="{{ image.description or 'Imagen del sitio' }}"
+                     alt="{{ image.title or 'Imagen del sitio' }}"
                      style="height: 200px; object-fit: cover;">
-                <div class="position-absolute top-0 end-0 m-2">
-                    <span class="badge bg-dark bg-opacity-75">
-                        <i class="fa-solid fa-image"></i>
+                <div class="position-absolute top-0 start-0 m-2">
+                    <span class="badge bg-warning text-dark">
+                        <i class="fa-solid fa-star"></i>
+                        Portada
                     </span>
                 </div>
             </div>
             <div class="card-body d-flex flex-column">
-                <h6 class="card-title text-truncate" title="{{ image.description or 'Sin descripción' }}">
-                    {{ image.description or 'Sin descripción' }}
+                <h6 class="card-title text-truncate" title="{{ image.title or 'Sin título' }}">
+                    {{ image.title or 'Sin título' }}
                 </h6>
-                <p class="card-text small text-muted">
-                    <i class="fa-solid fa-calendar"></i>
-                    {{ image.created_at.strftime('%d/%m/%Y') if image.created_at else 'Fecha no disponible' }}
-                </p>
-                {% if image.site %}
-                <p class="card-text small text-muted">
-                    <i class="fa-solid fa-map-marker-alt"></i>
-                    {{ image.site.name }}
-                </p>
-                {% endif %}
                 <div class="mt-auto">
-                    <div class="btn-group w-100" role="group">
-                        <a href="{{ image.url or image.path }}" 
-                           class="btn btn-outline-primary btn-sm" 
-                           target="_blank">
-                            <i class="fa-solid fa-eye"></i>
-                            Ver
-                        </a>
-                        <button type="button" 
-                                class="btn btn-outline-secondary btn-sm" 
-                                onclick="copyToClipboard('{{ image.url or image.path }}')">
-                            <i class="fa-solid fa-copy"></i>
-                            Copiar
-                        </button>
-                    </div>
+                    <a href="{{ url_for('sites.update_site_image', site_id=site_id, image_id=image.id) }}" 
+                       class="btn btn-outline-warning btn-sm w-100">
+                        <i class="fa-solid fa-expand"></i>
+                        Ampliar
+                    </a>
                 </div>
             </div>
         </div>
+        {% else %}
+        <div class="card h-100">
+            <div class="position-relative">
+                <img src="{{ image.url or image.path }}" 
+                     class="card-img-top" 
+                     alt="{{ image.title or 'Imagen del sitio' }}"
+                     style="height: 200px; object-fit: cover;">
+            </div>
+            <div class="card-body d-flex flex-column">
+                <h6 class="card-title text-truncate" title="{{ image.title or 'Sin título' }}">
+                    {{ image.title or 'Sin título' }}
+                </h6>
+                <div class="mt-auto">
+                    <a href="{{ url_for('sites.update_site_image', site_id=site_id, image_id=image.id) }}" 
+                       class="btn btn-outline-primary btn-sm w-100">
+                        <i class="fa-solid fa-expand"></i>
+                        Ampliar
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endif %}
     </div>
     {% endfor %}
 </div>
@@ -77,36 +82,4 @@
 </div>
 {% endif %}
 
-{% endblock %}
-
-{% block scripts %}
-<script>
-function copyToClipboard(text) {
-    navigator.clipboard.writeText(text).then(function() {
-        // Crear un toast de Bootstrap para mostrar confirmación
-        const toast = document.createElement('div');
-        toast.className = 'toast align-items-center text-white bg-success border-0 position-fixed top-0 end-0 m-3';
-        toast.style.zIndex = '9999';
-        toast.innerHTML = `
-            <div class="d-flex">
-                <div class="toast-body">
-                    <i class="fa-solid fa-check"></i>
-                    URL copiada al portapapeles
-                </div>
-                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
-            </div>
-        `;
-        document.body.appendChild(toast);
-        const bsToast = new bootstrap.Toast(toast);
-        bsToast.show();
-        toast.addEventListener('hidden.bs.toast', function() {
-            document.body.removeChild(toast);
-        });
-    }).catch(function(err) {
-        console.error('Error al copiar: ', err);
-        alert('Error al copiar la URL');
-    });
-}
-
-</script>
 {% endblock %}

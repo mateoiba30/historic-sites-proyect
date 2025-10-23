@@ -15,6 +15,7 @@ from datetime import datetime
 from src.core.utils.logging_config import get_logger
 from src.core.services.sites_service import (
     create_site,
+    destroy_image,
     get_sites_filtered,
     get_all_sites_filtered,
     get_site_by_id,
@@ -22,6 +23,8 @@ from src.core.services.sites_service import (
     delete_site,
     restore_site,
     store_image,
+    get_site_image_by_id,
+    get_site_images_by_site_id,
 )
 from src.core.services.site_events_services import get_site_events_filtered
 from src.web.forms.sites.create import CreateSiteForm
@@ -468,9 +471,10 @@ def index_site_images(site_id: int):
     site = get_site_by_id(site_id)
     if not site:
         abort(404)
+    images = get_site_images_by_site_id(site_id)
     return render_template(
         TEMPLATE_FOLDER + "images/index.html.jinja",
-        images=site.images,
+        images=images,
         site_id=site_id,
         site=site,
     )
@@ -541,6 +545,38 @@ def store_site_images(site_id: int):
 
     flash(f"Se procesó la imagen correctamente.", "success")
     return redirect(url_for("sites.index_site_images", site_id=site_id))
+
+
+@sites_bp.post("/images/destroy/<int:site_id>/<int:image_id>")
+def destroy_site_image(site_id: int, image_id: int):
+    """Eliminar una imagen de un sitio histórico"""
+    success = destroy_image(image_id)
+    if not success:
+        flash(f"Error al eliminar la imagen", "warning")
+        return redirect(url_for("sites.index_site_images", site_id=site_id))
+
+    flash(f"Se eliminó la imagen correctamente.", "success")
+    return redirect(url_for("sites.index_site_images", site_id=site_id))
+
+
+@sites_bp.get("/images/update/<int:image_id>")
+def index_site_image(image_id: int):
+    """Actualizar una imagen de un sitio histórico"""
+    site_image = get_site_image_by_id(image_id)
+    if not site_image:
+        abort(404)
+
+    return render_template(
+        TEMPLATE_FOLDER + "images/update.html.jinja",
+        image=site_image,
+        image_id=image_id,
+    )
+
+
+@sites_bp.post("/images/update/<int:image_id>")
+def update_site_image(image_id: int):
+    """Actualizar una imagen de un sitio histórico"""
+    return {"ok": True}
 
 
 def validate_single_image(image):

@@ -428,3 +428,52 @@ def store_image(site_id: int, title: str, image_url: str, description: str):
     db.session.add(image)
     db.session.commit()
     return True
+
+
+def destroy_image(image_id: int) -> bool:
+    """Eliminar una imagen de un sitio histórico"""
+    image = db.session.query(SiteImage).filter_by(id=image_id).first()
+    if not image:
+        return False
+    if image.is_cover:
+        return False  # No se puede eliminar la imagen de portada
+
+    db.session.delete(image)
+    db.session.commit()
+    return True
+
+
+def get_site_image_by_id(image_id: int) -> Optional[SiteImage]:
+    """Obtener una imagen por su ID"""
+    return db.session.query(SiteImage).filter_by(id=image_id).first()
+
+
+def get_site_images_by_site_id(site_id: int) -> List[SiteImage]:
+    """Obtener todas las imágenes de un sitio"""
+    return (
+        db.session.query(SiteImage)
+        .filter_by(site_id=site_id)
+        .order_by(SiteImage.order.asc())
+        .all()
+    )
+
+
+# def update_image(
+#     image: SiteImage,
+#     title: str,
+#     description: str,
+#     is_cover: bool,
+# ) -> Optional[SiteImage]:
+#     """Actualizar una imagen de un sitio histórico"""
+
+#     logger.info(f"Actualizando imagen ID: {image.id}")
+
+#     # Actualizar los campos de la imagen
+#     image.title = title
+#     image.description = description
+#     image.is_cover = is_cover
+
+#     db.session.commit()
+
+#     logger.info(f"Imagen actualizada exitosamente - ID: {image.id}")
+#     return image
