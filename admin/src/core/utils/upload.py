@@ -1,0 +1,86 @@
+import uuid
+import os
+from datetime import datetime
+from flask import current_app
+from os import fstat
+
+
+def upload_image(image, folder: str = "sites_photos", site_id: int = None) -> str:
+    """
+    Subir una imagen a Minio con un UID aleatorio
+
+    Args:
+        image: Archivo de imagen a subir
+        folder: Carpeta donde guardar la imagen (default: "images")
+
+    Returns:
+        str: URL de la imagen subida
+    """
+    if not image or not image.filename:
+        raise ValueError("No se proporcionó una imagen válida")
+
+    # Generar UID único
+    uid = str(uuid.uuid4())
+
+    # Obtener extensión del archivo original
+    file_extension = os.path.splitext(image.filename)[1].lower()
+
+    # Generar nombre único del archivo
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    filename = f"{timestamp}_{site_id}_{uid}{file_extension}"
+
+    # Crear ruta completa
+    object_name = f"{folder}/{filename}"
+
+    try:
+        # Subir a Minio
+        bucket_name = current_app.config.get("MINIO_BUCKET")
+
+        # Asegurar que el bucket existe
+        if not current_app.storage.bucket_exists(bucket_name):
+            current_app.storage.make_bucket(bucket_name)
+
+        # Subir el archivo
+        current_app.storage.put_object(
+            bucket_name=bucket_name,
+            object_name=object_name,
+            data=image,
+            length=fstat(image.fileno()).st_size,
+            content_type=image.content_type,
+        )
+
+        return object_name
+
+    except Exception as e:
+        current_app.logger.error(f"Error al subir imagen: {str(e)}")
+        raise Exception(f"Error al subir la imagen: {str(e)}")
+
+
+def delete_image(image_url: str) -> bool:
+    """
+    Eliminar una imagen de Minio
+
+    Args:
+        image_url: URL de la imagen a eliminar
+
+    Returns:
+        bool: True si se eliminó correctamente, False en caso contrario
+    """
+    try:
+        # Extraer el nombre del objeto de la URL
+        # Formato esperado: http://server/bucket/folder/filename
+        url_parts = image_url.split("/")
+        if len(url_parts) < 4:
+            return False
+
+        bucket_name = url_parts[-3]
+        object_name = "/".join(url_parts[-2:])
+
+        # Eliminar el objeto
+        current_app.storage.remove_object(bucket_name, object_name)
+
+        return True
+
+    except Exception as e:
+        current_app.logger.error(f"Error al eliminar imagen {image_url}: {str(e)}")
+        return False

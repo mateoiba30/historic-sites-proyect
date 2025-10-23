@@ -10,6 +10,7 @@ from src.core.services.tags_service import get_tags_by_ids
 from src.core.utils.db import db
 from src.core.models.tags import Tag
 from src.core.services.site_events_services import create_site_event, SiteEventTypes
+from src.core.utils.upload import upload_image, delete_image
 
 logger = get_logger(__name__)
 
@@ -416,11 +417,9 @@ def restore_site(site_id: int, user_id: int) -> bool:
         return False
 
 
-def store_image(site_id: int, title: str, description: str):
+def store_image(site_id: int, title: str, description: str, image):
     """Guardar imágenes de un sitio histórico"""
-    image_url = (
-        "url_placeholder"  # Aquí se debería subir la imagen y obtener la URL real
-    )
+    image_url = upload_image(image, site_id=site_id)
     site = get_site_by_id(site_id)
     if not site:
         return False
@@ -450,6 +449,7 @@ def destroy_image(image_id: int) -> bool:
     if image.is_cover:
         return False  # No se puede eliminar la imagen de portada
 
+    delete_image(image.image_url)
     db.session.delete(image)
     db.session.commit()
     return True

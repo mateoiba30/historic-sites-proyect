@@ -538,7 +538,7 @@ def store_site_images(site_id: int):
     logger.info(f"Descripción: {description}")
 
     print(site_id, title, description)
-    success = store_image(site_id, title, description)
+    success = store_image(site_id, title, description, image)
     if not success:
         flash(f"Error al guardar la imagen o Ya tiene 10 imágenes.", "warning")
         return redirect(url_for("sites.create_site_images", site_id=site_id))

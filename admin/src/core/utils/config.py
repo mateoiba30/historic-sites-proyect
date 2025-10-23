@@ -15,11 +15,11 @@ class Config:
     # -------- CONFIGURACIÓN DE SESSION EN FILESYSTEM --------
     PERMANENT_SESSION_LIFETIME = timedelta(minutes=30)
     SESSION_FILE_THRESHOLD = 500  # opcional
-    
+
     # -------- CONFIGURACIÓN DE LOGGING --------
     LOG_LEVEL = logging.INFO
-    LOG_FORMAT = '%(asctime)s - %(name)s - %(levelname)s - %(message)s'
-    LOG_FILE = 'app.log'
+    LOG_FORMAT = "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+    LOG_FILE = "app.log"
 
 
 class ProductionConfig(Config):
@@ -30,6 +30,11 @@ class ProductionConfig(Config):
 class DevelopmentConfig(Config):
     SQLALCHEMY_DATABASE_URI = os.getenv("DB_URI")
     SQLALCHEMY_TRACK_MODIFICATIONS = False
+    MINIO_SERVER = "localhost:9000"
+    MINIO_ACCESS_KEY = "admin"
+    MINIO_SECRET_KEY = "admin12345"
+    MINIO_SECURE = False
+    MINIO_BUCKET = "grupo27"
 
 
 class TestingConfig(Config):
