@@ -21,6 +21,7 @@ from src.core.services.sites_service import (
     update_site,
     delete_site,
     restore_site,
+    store_image,
 )
 from src.core.services.site_events_services import get_site_events_filtered
 from src.web.forms.sites.create import CreateSiteForm
@@ -490,9 +491,80 @@ def create_site_images(site_id: int):
 
 @sites_bp.post("/images/store/<int:site_id>")
 def store_site_images(site_id: int):
-    """Mostrar vista para listar imágenes de un sitio histórico"""
-    print(site_id)
-    return {"ok": "ok"}
+    """Guardar imágenes de un sitio histórico"""
+    logger.info(f"Usuario {g.user.email} subiendo imágenes para sitio {site_id}")
+
+    # Obtener el sitio
+    site = get_site_by_id(site_id)
+    if not site:
+        abort(404)
+
+    # Obtener los datos del formulario
+    image = request.files.get("image")
+    title = request.form.get("title", "").strip()
+    description = request.form.get("description", "").strip()
+
+    # Validar que se haya ingresado un título
+    if not title:
+        flash("El título de la imagen es obligatorio.", "error")
+        return redirect(url_for("sites.create_site_images", site_id=site_id))
+
+    # Validar longitud del título
+    if len(title) > 255:
+        flash("El título no puede superar los 255 caracteres.", "error")
+        return redirect(url_for("sites.create_site_images", site_id=site_id))
+
+    # Validar que se haya subido una imagen
+    if not image or image.filename == "":
+        flash("Debes seleccionar una imagen.", "error")
+        return redirect(url_for("sites.create_site_images", site_id=site_id))
+
+    # Validar la imagen
+    if not validate_single_image(image):
+        return redirect(url_for("sites.create_site_images", site_id=site_id))
+
+    # Por ahora solo mostramos la información
+    logger.info(f"Procesando imagen para sitio {site_id}")
+    logger.info(f"Título: {title}")
+    logger.info(f"Archivo: {image.filename}")
+    logger.info(f"Descripción: {description}")
+
+    image_url = (
+        "url_placeholder"  # Aquí se debería subir la imagen y obtener la URL real
+    )
+
+    print(site_id, title, image_url, description)
+    success = store_image(site_id, title, image_url, description)
+    if not success:
+        flash(f"Error al guardar la imagen", "error")
+        return redirect(url_for("sites.create_site_images", site_id=site_id))
+
+    flash(f"Se procesó la imagen correctamente.", "success")
+    return redirect(url_for("sites.index_site_images", site_id=site_id))
+
+
+def validate_single_image(image):
+    """Validar una sola imagen"""
+    MAX_SIZE = 5 * 1024 * 1024  # 5MB
+
+    # Validar tipo de archivo
+    if not image.filename.lower().endswith((".jpg", ".jpeg", ".png", ".webp")):
+        flash(
+            f"El archivo {image.filename} no es una imagen válida. Solo se permiten JPG, PNG y WebP.",
+            "error",
+        )
+        return False
+
+    # Validar tamaño (5MB máximo)
+    image.seek(0, 2)  # Ir al final del archivo
+    size = image.tell()
+    image.seek(0)  # Volver al inicio
+
+    if size > MAX_SIZE:
+        flash(f"El archivo {image.filename} es demasiado grande (máximo 5MB).", "error")
+        return False
+
+    return True
 
 
 @sites_bp.get("/modifs/<int:site_id>")

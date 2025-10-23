@@ -5,6 +5,7 @@ from os import getenv
 from src.core.utils.logging_config import get_logger
 from src.core.models.sites import ConservationStatus
 from src.core.models.sites import Site
+from src.core.models.site_images import SiteImage
 from src.core.services.tags_service import get_tags_by_ids
 from src.core.utils.db import db
 from src.core.models.tags import Tag
@@ -237,7 +238,7 @@ def update_site(
 
     try:
         logger.info(f"Actualizando sitio ID: {site.id}")
-        
+
         # Actualizar los campos del sitio
         site.name = name
         site.short_description = short_description
@@ -261,7 +262,7 @@ def update_site(
             logger.info(f"Sitio actualizado con {len(events)} cambios - ID: {site.id}")
         else:
             logger.info(f"Sitio actualizado sin cambios - ID: {site.id}")
-        
+
         return site
     except Exception as e:
         logger.error(f"Error al actualizar sitio ID {site.id}: {str(e)}")
@@ -369,7 +370,7 @@ def delete_site(site_id: int, user_id: int) -> bool:
             return False
 
         logger.info(f"Eliminando sitio ID: {site_id} - {site.name}")
-        
+
         # Eliminar el sitio de manera logica
         site.is_active = False
 
@@ -401,7 +402,7 @@ def restore_site(site_id: int, user_id: int) -> bool:
             return False
 
         logger.info(f"Restaurando sitio ID: {site_id} - {site.name}")
-        
+
         # Restaurar el sitio
         site.is_active = True
 
@@ -413,3 +414,17 @@ def restore_site(site_id: int, user_id: int) -> bool:
         logger.error(f"Error al restaurar sitio ID {site_id}: {str(e)}")
         db.session.rollback()
         return False
+
+
+def store_image(site_id: int, title: str, image_url: str, description: str):
+    """Guardar imágenes de un sitio histórico"""
+    site = get_site_by_id(site_id)
+    if not site:
+        return False
+
+    image = SiteImage(
+        site_id=site.id, image_url=image_url, title=title, description=description
+    )
+    db.session.add(image)
+    db.session.commit()
+    return True
