@@ -467,6 +467,7 @@ def create_csv(sites):
 
 
 @sites_bp.get("/images/<int:site_id>")
+@can("sites_index")
 def index_site_images(site_id: int):
     """Mostrar vista para listar imágenes de un sitio histórico"""
     site = get_site_by_id(site_id)
@@ -482,6 +483,7 @@ def index_site_images(site_id: int):
 
 
 @sites_bp.get("/images/create/<int:site_id>")
+@can("sites_create")
 def create_site_images(site_id: int):
     """Mostrar vista para crear imágenes de un sitio histórico"""
     site = get_site_by_id(site_id)
@@ -495,6 +497,7 @@ def create_site_images(site_id: int):
 
 
 @sites_bp.post("/images/store/<int:site_id>")
+@can("sites_create")
 def store_site_images(site_id: int):
     """Guardar imágenes de un sitio histórico"""
     logger.info(f"Usuario {g.user.email} subiendo imágenes para sitio {site_id}")
@@ -545,6 +548,7 @@ def store_site_images(site_id: int):
 
 
 @sites_bp.post("/images/destroy/<int:site_id>/<int:image_id>")
+@can("sites_destroy")
 def destroy_site_image(site_id: int, image_id: int):
     """Eliminar una imagen de un sitio histórico"""
     success = destroy_image(image_id)
@@ -557,6 +561,7 @@ def destroy_site_image(site_id: int, image_id: int):
 
 
 @sites_bp.get("/images/update/<int:image_id>")
+@can("sites_edit")
 def index_site_image(image_id: int):
     """Actualizar una imagen de un sitio histórico"""
     site_image = get_site_image_by_id(image_id)
@@ -573,6 +578,7 @@ def index_site_image(image_id: int):
 
 
 @sites_bp.post("/images/update/<int:image_id>")
+@can("sites_edit")
 def update_site_image(image_id: int):
     """Actualizar una imagen de un sitio histórico"""
     site_image = get_site_image_by_id(image_id)
@@ -593,30 +599,6 @@ def update_site_image(image_id: int):
 
     flash(f"Se actualizó la imagen correctamente.", "success")
     return redirect(url_for("sites.index_site_images", site_id=site_image.site_id))
-
-
-def validate_single_image(image):
-    """Validar una sola imagen"""
-    MAX_SIZE = 5 * 1024 * 1024  # 5MB
-
-    # Validar tipo de archivo
-    if not image.filename.lower().endswith((".jpg", ".jpeg", ".png", ".webp")):
-        flash(
-            f"El archivo {image.filename} no es una imagen válida. Solo se permiten JPG, PNG y WebP.",
-            "error",
-        )
-        return False
-
-    # Validar tamaño (5MB máximo)
-    image.seek(0, 2)  # Ir al final del archivo
-    size = image.tell()
-    image.seek(0)  # Volver al inicio
-
-    if size > MAX_SIZE:
-        flash(f"El archivo {image.filename} es demasiado grande (máximo 5MB).", "error")
-        return False
-
-    return True
 
 
 @sites_bp.get("/modifs/<int:site_id>")
@@ -652,3 +634,27 @@ def modifs(site_id: int):
         site_id=site_id,
         site_name=site.name,
     )
+
+
+def validate_single_image(image):
+    """Validar una sola imagen"""
+    MAX_SIZE = 5 * 1024 * 1024  # 5MB
+
+    # Validar tipo de archivo
+    if not image.filename.lower().endswith((".jpg", ".jpeg", ".png", ".webp")):
+        flash(
+            f"El archivo {image.filename} no es una imagen válida. Solo se permiten JPG, PNG y WebP.",
+            "error",
+        )
+        return False
+
+    # Validar tamaño (5MB máximo)
+    image.seek(0, 2)  # Ir al final del archivo
+    size = image.tell()
+    image.seek(0)  # Volver al inicio
+
+    if size > MAX_SIZE:
+        flash(f"El archivo {image.filename} es demasiado grande (máximo 5MB).", "error")
+        return False
+
+    return True

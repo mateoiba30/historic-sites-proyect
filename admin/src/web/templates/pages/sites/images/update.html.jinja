@@ -110,7 +110,7 @@
                                 </div>
                                 <p class="card-text small text-light">
                                     <strong>Título:</strong> <span id="preview-title">{{ image.title }}</span><br>
-                                    <strong>Prioridad:</strong> <span id="preview-order">{{ image.order
+                                    <strong>Orden Actual:</strong> <span id="preview-order">{{ image.order
                                         }}</span><br>
                                     <strong>Portada:</strong> <span id="preview-cover">{{ 'Sí' if image.is_cover else
                                         'No' }}</span><br>
@@ -125,11 +125,9 @@
                                 Información
                             </h6>
                             <ul class="list-unstyled small text-light">
-                                <li><i class="fa-solid fa-check text-success"></i> No se puede cambiar la imagen</li>
-                                <li><i class="fa-solid fa-check text-success"></i> Solo una imagen puede ser portada
+                                <li><i class="fa-solid fa-check text-success"></i> Solo una imagen puede ser portada a la vez
                                 </li>
-                                <li><i class="fa-solid fa-check text-success"></i> La prioridad afecta el orden</li>
-                                <li><i class="fa-solid fa-check text-success"></i> Los cambios se guardan inmediatamente
+                                <li><i class="fa-solid fa-check text-success"></i> El orden afecta cual imagen se ve primero</li>
                                 </li>
                             </ul>
                         </div>
