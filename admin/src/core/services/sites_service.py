@@ -458,22 +458,50 @@ def get_site_images_by_site_id(site_id: int) -> List[SiteImage]:
     )
 
 
-# def update_image(
-#     image: SiteImage,
-#     title: str,
-#     description: str,
-#     is_cover: bool,
-# ) -> Optional[SiteImage]:
-#     """Actualizar una imagen de un sitio histórico"""
+def update_site_image(
+    title: str,
+    description: str,
+    is_cover: bool,
+    order: int,
+    image_id: int,
+) -> Optional[SiteImage]:
+    """Actualizar una imagen de un sitio histórico"""
 
-#     logger.info(f"Actualizando imagen ID: {image.id}")
+    logger.info(f"Actualizando imagen ID: {image_id}")
 
-#     # Actualizar los campos de la imagen
-#     image.title = title
-#     image.description = description
-#     image.is_cover = is_cover
+    # Actualizar los campos de la imagen
+    image = db.session.query(SiteImage).filter_by(id=image_id).first()
+    if not image:
+        return None
 
-#     db.session.commit()
+    # Quiere actualizar la imagen a portada y ya hay una portada, la desmarca
+    if is_cover and not image.is_cover:
+        current_cover_image = (
+            db.session.query(SiteImage)
+            .filter_by(site_id=image.site_id)
+            .filter_by(is_cover=True)
+            .first()
+        )
 
-#     logger.info(f"Imagen actualizada exitosamente - ID: {image.id}")
-#     return image
+        if current_cover_image:
+            current_cover_image.is_cover = False
+
+    # Quiere actualizar la orden y ya hay una imagen en esa orden, la actualiza
+    current_image_order = (
+        db.session.query(SiteImage)
+        .filter_by(site_id=image.site_id)
+        .filter_by(order=order)
+        .first()
+    )
+    if current_image_order:
+        current_image_order.order = image.order
+
+    image.title = title
+    image.description = description
+    image.is_cover = is_cover
+    image.order = order
+
+    db.session.commit()
+
+    logger.info(f"Imagen actualizada exitosamente - ID: {image.id}")
+    return image

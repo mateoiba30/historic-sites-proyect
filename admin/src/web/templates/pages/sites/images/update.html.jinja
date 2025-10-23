@@ -54,18 +54,21 @@
                             </div>
 
                             <div class="mb-3">
-                                <label for="priority" class="form-label">
+                                <label for="order" class="form-label">
                                     <i class="fa-solid fa-sort-numeric-up"></i>
                                     Prioridad
                                 </label>
-                                <select class="form-select" id="priority" name="priority">
-                                    <option value="1" {{ 'selected' if image.priority==1 else '' }}>1 - Muy Baja
-                                    </option>
-                                    <option value="2" {{ 'selected' if image.priority==2 else '' }}>2 - Baja</option>
-                                    <option value="3" {{ 'selected' if image.priority==3 else '' }}>3 - Media</option>
-                                    <option value="4" {{ 'selected' if image.priority==4 else '' }}>4 - Alta</option>
-                                    <option value="5" {{ 'selected' if image.priority==5 else '' }}>5 - Muy Alta
-                                    </option>
+                                <select class="form-select" id="order" name="order">
+                                    <option value="1" {{ 'selected' if image.order==1 else '' }}>1 - Muy Baja</option>
+                                    <option value="2" {{ 'selected' if image.order==2 else '' }}>2 - Baja</option>
+                                    <option value="3" {{ 'selected' if image.order==3 else '' }}>3 - Media-Baja</option>
+                                    <option value="4" {{ 'selected' if image.order==4 else '' }}>4 - Media</option>
+                                    <option value="5" {{ 'selected' if image.order==5 else '' }}>5 - Media-Alta</option>
+                                    <option value="6" {{ 'selected' if image.order==6 else '' }}>6 - Alta</option>
+                                    <option value="7" {{ 'selected' if image.order==7 else '' }}>7 - Muy Alta</option>
+                                    <option value="8" {{ 'selected' if image.order==8 else '' }}>8 - Importante</option>
+                                    <option value="9" {{ 'selected' if image.order==9 else '' }}>9 - Muy Importante</option>
+                                    <option value="10" {{ 'selected' if image.order==10 else '' }}>10 - Crítica</option>
                                 </select>
                                 <div class="form-text">
                                     La prioridad determina el orden de visualización de las imágenes.
@@ -109,12 +112,12 @@
                                     Vista Previa
                                 </h6>
                                 <div class="text-center mb-3">
-                                    <img src="{{ image.url or image.path }}" class="img-fluid rounded"
+                                    <img src="{{ image.image_url or image.path }}" class="img-fluid rounded"
                                         alt="{{ image.title }}" style="max-height: 200px; object-fit: cover;">
                                 </div>
                                 <p class="card-text small text-light">
                                     <strong>Título:</strong> <span id="preview-title">{{ image.title }}</span><br>
-                                    <strong>Prioridad:</strong> <span id="preview-priority">{{ image.priority
+                                    <strong>Prioridad:</strong> <span id="preview-order">{{ image.order
                                         }}</span><br>
                                     <strong>Portada:</strong> <span id="preview-cover">{{ 'Sí' if image.is_cover else
                                         'No' }}</span><br>
@@ -163,34 +166,4 @@
     </div>
 </div>
 
-{% endblock %}
-
-{% block scripts %}
-<script>
-    document.addEventListener('DOMContentLoaded', function () {
-        // Actualizar vista previa cuando cambie el título
-        const titleInput = document.getElementById('title');
-        const previewTitle = document.getElementById('preview-title');
-
-        titleInput.addEventListener('input', function () {
-            previewTitle.textContent = this.value || 'Sin título';
-        });
-
-        // Actualizar vista previa cuando cambie la prioridad
-        const prioritySelect = document.getElementById('priority');
-        const previewPriority = document.getElementById('preview-priority');
-
-        prioritySelect.addEventListener('change', function () {
-            previewPriority.textContent = this.value;
-        });
-
-        // Actualizar vista previa cuando cambie el estado de portada
-        const coverCheckbox = document.getElementById('is_cover');
-        const previewCover = document.getElementById('preview-cover');
-
-        coverCheckbox.addEventListener('change', function () {
-            previewCover.textContent = this.checked ? 'Sí' : 'No';
-        });
-    });
-</script>
 {% endblock %}

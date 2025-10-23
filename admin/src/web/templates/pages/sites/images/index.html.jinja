@@ -26,7 +26,7 @@
         {% if image.is_cover %}
         <div class="card h-100 border-warning border-3">
             <div class="position-relative">
-                <img src="{{ image.url or image.path }}" 
+                <img src="{{image.image_url}}" 
                      class="card-img-top" 
                      alt="{{ image.title or 'Imagen del sitio' }}"
                      style="height: 200px; object-fit: cover;">
@@ -53,7 +53,7 @@
         {% else %}
         <div class="card h-100">
             <div class="position-relative">
-                <img src="{{ image.url or image.path }}" 
+                <img src="{{ image.image_url }}" 
                      class="card-img-top" 
                      alt="{{ image.title or 'Imagen del sitio' }}"
                      style="height: 200px; object-fit: cover;">

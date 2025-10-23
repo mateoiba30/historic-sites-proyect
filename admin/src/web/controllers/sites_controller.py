@@ -25,6 +25,7 @@ from src.core.services.sites_service import (
     store_image,
     get_site_image_by_id,
     get_site_images_by_site_id,
+    update_site_image as update_site_image_service,
 )
 from src.core.services.site_events_services import get_site_events_filtered
 from src.web.forms.sites.create import CreateSiteForm
@@ -576,7 +577,24 @@ def index_site_image(image_id: int):
 @sites_bp.post("/images/update/<int:image_id>")
 def update_site_image(image_id: int):
     """Actualizar una imagen de un sitio histórico"""
-    return {"ok": True}
+    site_image = get_site_image_by_id(image_id)
+    if not site_image:
+        abort(404)
+    print("---0---->", request.form.get("order"))
+    updated_image = update_site_image_service(
+        title=request.form.get("title", "").strip(),
+        description=request.form.get("description", "").strip(),
+        is_cover=bool(request.form.get("is_cover", False)),
+        order=int(request.form.get("order", 0)),
+        image_id=image_id,
+    )
+
+    if not updated_image:
+        flash(f"Error al actualizar la imagen", "warning")
+        return redirect(url_for("sites.index_site_images", site_id=site_image.site_id))
+
+    flash(f"Se actualizó la imagen correctamente.", "success")
+    return redirect(url_for("sites.index_site_images", site_id=site_image.site_id))
 
 
 def validate_single_image(image):
