@@ -216,7 +216,11 @@
                     <div class="mb-3">
                         <label for="rejection_reason" class="form-label">Motivo de rechazo:</label>
                         <textarea class="form-control" id="rejection_reason" name="rejection_reason" rows="3" 
-                                  placeholder="Explique por qué se rechaza esta reseña..." required></textarea>
+                                  placeholder="Explique por qué se rechaza esta reseña..." 
+                                  maxlength="200" required></textarea>
+                        <div class="form-text">
+                            <span id="char-count">0</span>/200 caracteres
+                        </div>
                     </div>
                 </div>
                 <div class="modal-footer">
@@ -230,5 +234,28 @@
         </div>
     </div>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const textarea = document.getElementById('rejection_reason');
+    const charCount = document.getElementById('char-count');
+    
+    if (textarea && charCount) {
+        textarea.addEventListener('input', function() {
+            const length = this.value.length;
+            charCount.textContent = length;
+            
+            // Cambiar color si se acerca al límite
+            if (length > 180) {
+                charCount.style.color = '#dc3545'; // Rojo
+            } else if (length > 150) {
+                charCount.style.color = '#ffc107'; // Amarillo
+            } else {
+                charCount.style.color = '#6c757d'; // Gris
+            }
+        });
+    }
+});
+</script>
 
 {% endblock %}

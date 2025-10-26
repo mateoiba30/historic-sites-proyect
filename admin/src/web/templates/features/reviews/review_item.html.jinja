@@ -1,8 +1,6 @@
-{% macro review_item(id, site_id, user_email, rating, content, status, rejection_reason) -%}
+{% macro review_item(id, site_id, user_email, rating, content, status, created_at) -%}
 <tr>
-    <td class="fw-bold">{{ id }}</td>
     <td>
-        <i class="fa-solid fa-user-circle text-secondary me-1"></i>
         {{ user_email }}
     </td>
     <td class="text-center">
@@ -14,23 +12,20 @@
         {{ rating_stars(rating) }}
     </td>
     <td>
-        <a href="{{ url_for('reviews.show', review_id=id) }}" class="btn btn-sm btn-outline-primary">
-            <i class="fa-solid fa-eye me-1"></i>
-            Ver detalle
-        </a>
+        <span class="text-break">{{ content[:100] }}{% if content|length > 100 %}...{% endif %}</span>
+    </td>
+    <td>
+        <i class="fa-solid fa-calendar text-secondary me-1"></i>
+        {{ created_at.strftime('%d/%m/%Y') if created_at else 'N/A' }}
     </td>
     <td>
         {{ status_badge(status) }}
     </td>
     <td>
-        {% if rejection_reason %}
-            <span class="text-danger">
-                <i class="fa-solid fa-circle-exclamation"></i>
-                {{ rejection_reason }}
-            </span>
-        {% else %}
-            <span class="text-muted">-</span>
-        {% endif %}
+        <a href="{{ url_for('reviews.show', review_id=id) }}" class="btn btn-sm btn-outline-primary">
+            <i class="fa-solid fa-eye me-1"></i>
+            Ver detalle
+        </a>
     </td>
 </tr>
 {%- endmacro %}

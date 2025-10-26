@@ -18,21 +18,19 @@
     <table class="table table-hover table-striped align-middle">
         <thead class="table-light">
             <tr>
-                <th scope="col" style="width: 5%;">ID</th>
                 <th scope="col" style="width: 15%;">Usuario</th>
                 <th scope="col" style="width: 8%;">Sitio</th>
                 <th scope="col" style="width: 12%;">Rating</th>
-                <th scope="col" style="width: 15%;">Acciones</th>
+                <th scope="col" style="width: 25%;">Comentario</th>
+                <th scope="col" style="width: 12%;">Creación</th>
                 <th scope="col" style="width: 10%;">Estado</th>
-                <th scope="col" style="width: 20%;">Motivo Rechazo</th>
+                <th scope="col" style="width: 18%;">Acciones</th>
             </tr>
         </thead>
         <tbody>
             {% for review in reviews %}
             <tr>
-                <td class="fw-bold">{{ review.id }}</td>
                 <td>
-                    <i class="fa-solid fa-user-circle text-secondary me-1"></i>
                     {{ review.user_email }}
                 </td>
                 <td class="text-center">
@@ -53,10 +51,11 @@
                     </div>
                 </td>
                 <td>
-                    <a href="{{ url_for('reviews.show', review_id=review.id) }}" class="btn btn-sm btn-outline-primary">
-                        <i class="fa-solid fa-eye me-1"></i>
-                        Ver detalle
-                    </a>
+                    <span class="text-break">{{ review.content[:100] }}{% if review.content|length > 100 %}...{% endif %}</span>
+                </td>
+                <td>
+                    <i class="fa-solid fa-calendar text-secondary me-1"></i>
+                    {{ review.created_at.strftime('%d/%m/%Y') if review.created_at else 'N/A' }}
                 </td>
                 <td>
                     {% set status_value = review.status.value if review.status.value else review.status %}
@@ -79,14 +78,10 @@
                     {% endif %}
                 </td>
                 <td>
-                    {% if review.rejection_reason %}
-                        <span class="text-danger">
-                            <i class="fa-solid fa-circle-exclamation"></i>
-                            {{ review.rejection_reason }}
-                        </span>
-                    {% else %}
-                        <span class="text-muted">-</span>
-                    {% endif %}
+                    <a href="{{ url_for('reviews.show', review_id=review.id) }}" class="btn btn-sm btn-outline-primary">
+                        <i class="fa-solid fa-eye me-1"></i>
+                        Ver detalle
+                    </a>
                 </td>
             </tr>
             {% endfor %}

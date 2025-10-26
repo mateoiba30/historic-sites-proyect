@@ -7,8 +7,7 @@ from wtforms import (
 from wtforms.validators import Length, Optional, Email
 from src.web.utils.form_filters import converter_builder
 
-# TODO: Importar el servicio de sitios cuando esté disponible
-# from src.core.services.sites_service import get_active_sites
+from src.core.services.sites_service import get_active_sites
 
 
 class FilterReviewsForm(FlaskForm):
@@ -95,18 +94,7 @@ class FilterReviewsForm(FlaskForm):
     def __init__(self, *args, **kwargs):
         super(FilterReviewsForm, self).__init__(*args, **kwargs)
 
-        # TODO: Poblar las opciones de sitios cuando el servicio esté disponible
-        # Ejemplo:
-        # self.site_id.choices = [(0, "Todos los sitios")] + [
-        #     (site.id, site.name) for site in get_active_sites()
-        # ]
-        
-        # Por ahora, dejamos sitios de ejemplo
-        self.site_id.choices = [
-            ("", "Todos los sitios"),
-            (15, "Cabildo de Buenos Aires"),
-            (23, "Casa Rosada"),
-            (8, "Museo Histórico Nacional"),
-            (42, "Plaza de Mayo"),
-            (31, "Teatro Colón"),
+        self.site_id.choices = [(0, "Todos los sitios")] + [
+            (site.id, site.name) for site in get_active_sites()
         ]
+        

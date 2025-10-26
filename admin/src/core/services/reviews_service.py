@@ -1,5 +1,5 @@
-from typing import List, Optional
-from datetime import datetime
+from typing import List, Optional, Union
+from datetime import datetime, date
 from os import getenv
 from src.core.utils.logging_config import get_logger
 from src.core.models.reviews import Review, ReviewStatus
@@ -12,8 +12,8 @@ def _build_reviews_query(
     status: Optional[str] = None,
     site_id: Optional[int] = None,
     rating: Optional[int] = None,
-    created_at_from: Optional[str] = None,
-    created_at_to: Optional[str] = None,
+    created_at_from: Optional[Union[str, date]] = None,
+    created_at_to: Optional[Union[str, date]] = None,
     user_email: Optional[str] = None,
     order_by: Optional[str] = None,
     order_type: Optional[str] = None,
@@ -40,22 +40,42 @@ def _build_reviews_query(
         query = query.filter(Review.rating == rating)
 
     # Filtro por rango de fechas de creación
-    if created_at_from and created_at_from.strip():
+    if created_at_from:
         try:
-            start_date = datetime.strptime(created_at_from, "%Y-%m-%d")
-            # Convertir a datetime al inicio del día
-            start_datetime = datetime.combine(start_date.date(), datetime.min.time())
-            query = query.filter(Review.created_at >= start_datetime)
-        except ValueError:
+            # Manejar tanto string como objeto date
+            if isinstance(created_at_from, str):
+                if created_at_from.strip():
+                    start_date = datetime.strptime(created_at_from, "%Y-%m-%d")
+                else:
+                    start_date = None
+            else:
+                # Es un objeto date
+                start_date = created_at_from
+            
+            if start_date:
+                # Convertir a datetime al inicio del día
+                start_datetime = datetime.combine(start_date, datetime.min.time())
+                query = query.filter(Review.created_at >= start_datetime)
+        except (ValueError, TypeError):
             pass
 
-    if created_at_to and created_at_to.strip():
+    if created_at_to:
         try:
-            end_date = datetime.strptime(created_at_to, "%Y-%m-%d")
-            # Convertir a datetime al final del día
-            end_datetime = datetime.combine(end_date.date(), datetime.max.time())
-            query = query.filter(Review.created_at <= end_datetime)
-        except ValueError:
+            # Manejar tanto string como objeto date
+            if isinstance(created_at_to, str):
+                if created_at_to.strip():
+                    end_date = datetime.strptime(created_at_to, "%Y-%m-%d")
+                else:
+                    end_date = None
+            else:
+                # Es un objeto date
+                end_date = created_at_to
+            
+            if end_date:
+                # Convertir a datetime al final del día
+                end_datetime = datetime.combine(end_date, datetime.max.time())
+                query = query.filter(Review.created_at <= end_datetime)
+        except (ValueError, TypeError):
             pass
 
     # Filtro por email de usuario
@@ -99,8 +119,8 @@ def get_reviews_filtered(
     status: Optional[str] = None,
     site_id: Optional[int] = None,
     rating: Optional[int] = None,
-    created_at_from: Optional[str] = None,
-    created_at_to: Optional[str] = None,
+    created_at_from: Optional[Union[str, date]] = None,
+    created_at_to: Optional[Union[str, date]] = None,
     user_email: Optional[str] = None,
     order_by: Optional[str] = None,
     order_type: Optional[str] = None,

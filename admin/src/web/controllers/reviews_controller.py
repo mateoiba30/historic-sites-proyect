@@ -81,6 +81,10 @@ def reject(review_id):
         flash('Debe proporcionar un motivo de rechazo', 'error')
         return redirect(url_for('reviews.show', review_id=review_id))
     
+    if len(rejection_reason) > 200:
+        flash('El motivo de rechazo no puede exceder 200 caracteres', 'error')
+        return redirect(url_for('reviews.show', review_id=review_id))
+    
     success = reject_review(review_id, rejection_reason)
     
     if success:
