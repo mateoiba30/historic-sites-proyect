@@ -1,37 +1,40 @@
 {% macro review_item(id, site_id, user_email, rating, content, status, rejection_reason) -%}
-<div class="bg-body-tertiary p-3 rounded shadow h-100">
-    <div class="d-flex justify-content-between align-items-start mb-2">
-        <div class="flex-grow-1">
-            <h5 class="mb-1">
-                <i class="fa-solid fa-user-circle text-secondary"></i>
-                {{ user_email }}
-            </h5>
-            <p class="text-muted small mb-2">
-                <i class="fa-solid fa-landmark"></i> 
-                Sitio ID: {{ site_id }}
-            </p>
-        </div>
+<tr>
+    <td class="fw-bold">{{ id }}</td>
+    <td>
+        <i class="fa-solid fa-user-circle text-secondary me-1"></i>
+        {{ user_email }}
+    </td>
+    <td class="text-center">
+        <span class="badge bg-secondary-subtle text-secondary-emphasis">
+            <i class="fa-solid fa-landmark"></i> {{ site_id }}
+        </span>
+    </td>
+    <td>
         {{ rating_stars(rating) }}
-    </div>
-    
-    <p class="mb-3 text-break">{{ content }}</p>
-    
-    <div class="d-flex gap-2 flex-wrap align-items-center">
+    </td>
+    <td>
+        <span class="text-break">{{ content }}</span>
+    </td>
+    <td>
         {{ status_badge(status) }}
+    </td>
+    <td>
         {% if rejection_reason %}
-        <button class="btn btn-sm btn-outline-warning" 
-                data-bs-toggle="tooltip" 
-                title="{{ rejection_reason }}">
-            <i class="fa-solid fa-circle-info"></i> Motivo rechazo
-        </button>
+            <span class="text-danger">
+                <i class="fa-solid fa-circle-exclamation"></i>
+                {{ rejection_reason }}
+            </span>
+        {% else %}
+            <span class="text-muted">-</span>
         {% endif %}
-    </div>
-</div>
+    </td>
+</tr>
 {%- endmacro %}
 
 
 {% macro rating_stars(rating) -%}
-<div class="text-warning d-flex gap-1" style="font-size: 1.2rem;">
+<div class="text-warning d-flex gap-1 align-items-center">
     {% for i in range(1, 6) %}
         {% if i <= rating %}
             <i class="fa-solid fa-star"></i>
@@ -39,7 +42,7 @@
             <i class="fa-regular fa-star"></i>
         {% endif %}
     {% endfor %}
-    <span class="text-muted ms-2" style="font-size: 0.9rem;">({{ rating }}/5)</span>
+    <span class="text-muted ms-2">({{ rating }}/5)</span>
 </div>
 {%- endmacro %}
 

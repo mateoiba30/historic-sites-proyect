@@ -32,7 +32,7 @@ def index():
     # )
     
     # Por ahora, retornamos datos de ejemplo
-    reviews_pagination = None  # Placeholder para el objeto de paginación
+    #reviews_pagination = None  # Placeholder para el objeto de paginación
     
     # Datos de ejemplo para testing
     reviews_example = [
@@ -98,7 +98,7 @@ def index():
     return render_template(
         TEMPLATE_FOLDER + 'index.html.jinja',
         reviews=reviews_example,  # Datos de ejemplo
-        pagination=reviews_pagination,
+        #pagination=reviews_pagination,
         form=form,
         args=args
     )
