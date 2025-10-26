@@ -29,9 +29,6 @@ def index():
         page=int(request.args.get("page", "1")),
     )
 
-    print("......................................................")
-    print("hay un total de", reviews_pagination.total, "reviews")
-    
     args = request.args.to_dict()
     args.pop("page", None)
     

@@ -120,9 +120,6 @@ def get_reviews_filtered(
         order_type=order_type,
     )
 
-    print("......................................................")
-    print("hay un total de", query.count(), "reviews")
-
     # Paginación
     per_page = int(getenv("PAGINATION_SIZE", 24))
     return query.paginate(page=page, per_page=per_page, error_out=False)
