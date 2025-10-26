@@ -1,4 +1,5 @@
 from .sites import Site, ConservationStatus
+from .reviews import Review, ReviewStatus
 from .site_categories import SiteCategory
 from .site_events import SiteEvent, SiteEventTypes
 from .tags import Tag
