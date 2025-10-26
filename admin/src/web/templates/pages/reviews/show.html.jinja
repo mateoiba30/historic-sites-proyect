@@ -1,0 +1,234 @@
+{% from 'components/page_header.html.jinja' import page_header %}
+{% from 'components/forms/csrf.html.jinja' import csrf %}
+
+{% extends 'layouts/app.html.jinja' %}
+
+{% block title %} Ver reseña | {{ super() }} {% endblock %}
+
+{% block content %}
+{% call page_header('Ver reseña', [
+    {'value': 'Reseñas', 'href': url_for('reviews.index')},
+    {'value': 'Reseña #' + review.id|string},
+]) %}
+    <div class="d-flex gap-3 flex-wrap">
+        <a href="{{ url_for('reviews.index') }}" class="btn btn-outline-secondary">
+            <i class="fa-solid fa-arrow-left me-1"></i>
+            Volver al listado
+        </a>
+    </div>
+{% endcall %}
+
+<div class="row mt-4">
+    <div class="col-lg-8">
+        <!-- Información principal de la reseña -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fa-solid fa-star text-warning me-2"></i>
+                    Detalles de la reseña
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">ID de la reseña:</label>
+                            <p class="mb-0">{{ review.id }}</p>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Usuario:</label>
+                            <p class="mb-0">
+                                <i class="fa-solid fa-user-circle text-secondary me-1"></i>
+                                {{ review.user_email }}
+                            </p>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Sitio:</label>
+                            <p class="mb-0">
+                                <i class="fa-solid fa-landmark text-secondary me-1"></i>
+                                Sitio ID: {{ review.site_id }}
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Calificación:</label>
+                            <div class="text-warning d-flex gap-1 align-items-center">
+                                {% for i in range(1, 6) %}
+                                    {% if i <= review.rating %}
+                                        <i class="fa-solid fa-star"></i>
+                                    {% else %}
+                                        <i class="fa-regular fa-star"></i>
+                                    {% endif %}
+                                {% endfor %}
+                                <span class="text-muted ms-2">({{ review.rating }}/5)</span>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Estado:</label>
+                            <div>
+                                {% set status_value = review.status.value if review.status.value else review.status %}
+                                {% if status_value == 'approved' or status_value == 'Approved' %}
+                                    <span class="badge bg-success-subtle text-success-emphasis">
+                                        <i class="fa-solid fa-circle-check"></i> Aprobada
+                                    </span>
+                                {% elif status_value == 'pending' or status_value == 'Pending' %}
+                                    <span class="badge bg-warning-subtle text-warning-emphasis">
+                                        <i class="fa-solid fa-clock"></i> Pendiente
+                                    </span>
+                                {% elif status_value == 'rejected' or status_value == 'Rejected' %}
+                                    <span class="badge bg-danger-subtle text-danger-emphasis">
+                                        <i class="fa-solid fa-circle-xmark"></i> Rechazada
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-secondary-subtle text-secondary-emphasis">
+                                        <i class="fa-solid fa-question"></i> {{ status_value }}
+                                    </span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Fecha de creación:</label>
+                            <p class="mb-0">
+                                <i class="fa-solid fa-calendar text-secondary me-1"></i>
+                                {{ review.created_at.strftime('%d/%m/%Y %H:%M') if review.created_at else 'No disponible' }}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Comentario de la reseña -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fa-solid fa-comment text-primary me-2"></i>
+                    Comentario del usuario
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="bg-body-tertiary p-3 rounded">
+                    <p class="mb-0 text-break">{{ review.content }}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Motivo de rechazo (si aplica) -->
+        {% if review.rejection_reason %}
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="card-title mb-0 text-danger">
+                    <i class="fa-solid fa-circle-exclamation me-2"></i>
+                    Motivo de rechazo
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="bg-danger-subtle p-3 rounded">
+                    <p class="mb-0 text-danger-emphasis">{{ review.rejection_reason }}</p>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="col-lg-4">
+        <!-- Acciones rápidas -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fa-solid fa-bolt text-warning me-2"></i>
+                    Acciones rápidas
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    {% if can('reviews_approve') and (status_value == 'pending' or status_value == 'Pending') %}
+                        <form method="POST" action="{{ url_for('reviews.approve', review_id=review.id) }}"
+                              onsubmit="return confirm('¿Está seguro que desea aprobar esta reseña?');">
+                            {{ csrf() }}
+                            <button type="submit" class="btn btn-success w-100">
+                                <i class="fa-solid fa-check me-1"></i>
+                                Aprobar reseña
+                            </button>
+                        </form>
+                    {% endif %}
+                    
+                    {% if can('reviews_reject') and (status_value == 'pending' or status_value == 'Pending') %}
+                        <button class="btn btn-danger w-100" data-bs-toggle="modal" data-bs-target="#rejectModal">
+                            <i class="fa-solid fa-times me-1"></i>
+                            Rechazar reseña
+                        </button>
+                    {% endif %}
+                    
+                    {% if can('reviews_destroy') %}
+                        <form method="POST" action="{{ url_for('reviews.destroy', review_id=review.id) }}"
+                              onsubmit="return confirm('¿Está seguro que desea eliminar esta reseña? Esta acción no se puede deshacer.');">
+                            {{ csrf() }}
+                            <button type="submit" class="btn btn-outline-danger w-100">
+                                <i class="fa-solid fa-trash me-1"></i>
+                                Eliminar reseña
+                            </button>
+                        </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Información adicional -->
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fa-solid fa-info-circle text-info me-2"></i>
+                    Información adicional
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Última actualización:</label>
+                    <p class="mb-0">
+                        <i class="fa-solid fa-clock text-secondary me-1"></i>
+                        {{ review.updated_at.strftime('%d/%m/%Y %H:%M') if review.updated_at else 'No disponible' }}
+                    </p>
+                </div>
+                
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal para rechazar reseña -->
+<div class="modal fade" id="rejectModal" tabindex="-1" aria-labelledby="rejectModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="rejectModalLabel">Rechazar reseña</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="POST" action="{{ url_for('reviews.reject', review_id=review.id) }}">
+                {{ csrf() }}
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="rejection_reason" class="form-label">Motivo de rechazo:</label>
+                        <textarea class="form-control" id="rejection_reason" name="rejection_reason" rows="3" 
+                                  placeholder="Explique por qué se rechaza esta reseña..." required></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fa-solid fa-times me-1"></i>
+                        Rechazar reseña
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

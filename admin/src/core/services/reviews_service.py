@@ -182,6 +182,48 @@ def update_review_status(
         return False
 
 
+def approve_review(review_id: int) -> bool:
+    """Aprobar una review"""
+    try:
+        review = get_review_by_id(review_id)
+        if not review:
+            logger.warning(f"Review no encontrada - ID: {review_id}")
+            return False
+
+        logger.info(f"Aprobando review ID: {review_id}")
+        review.status = ReviewStatus.APPROVED
+        review.rejection_reason = None  # Limpiar motivo de rechazo si existía
+        
+        db.session.commit()
+        logger.info(f"Review aprobada exitosamente - ID: {review_id}")
+        return True
+    except Exception as e:
+        logger.error(f"Error al aprobar review ID {review_id}: {str(e)}")
+        db.session.rollback()
+        return False
+
+
+def reject_review(review_id: int, rejection_reason: str) -> bool:
+    """Rechazar una review con motivo"""
+    try:
+        review = get_review_by_id(review_id)
+        if not review:
+            logger.warning(f"Review no encontrada - ID: {review_id}")
+            return False
+
+        logger.info(f"Rechazando review ID: {review_id}")
+        review.status = ReviewStatus.REJECTED
+        review.rejection_reason = rejection_reason
+        
+        db.session.commit()
+        logger.info(f"Review rechazada exitosamente - ID: {review_id}")
+        return True
+    except Exception as e:
+        logger.error(f"Error al rechazar review ID {review_id}: {str(e)}")
+        db.session.rollback()
+        return False
+
+
 def delete_review(review_id: int) -> bool:
     """Eliminar una review"""
     try:

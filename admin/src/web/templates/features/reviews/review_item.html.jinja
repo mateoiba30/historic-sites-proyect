@@ -14,7 +14,10 @@
         {{ rating_stars(rating) }}
     </td>
     <td>
-        <span class="text-break">{{ content }}</span>
+        <a href="{{ url_for('reviews.show', review_id=id) }}" class="btn btn-sm btn-outline-primary">
+            <i class="fa-solid fa-eye me-1"></i>
+            Ver detalle
+        </a>
     </td>
     <td>
         {{ status_badge(status) }}
@@ -48,21 +51,22 @@
 
 
 {% macro status_badge(status) -%}
-{% if status == 'approved' or status == 'Approved' %}
+{% set status_value = status.value if status.value else status %}
+{% if status_value == 'approved' or status_value == 'Approved' %}
 <span class="badge bg-success-subtle text-success-emphasis">
     <i class="fa-solid fa-circle-check"></i> Aprobada
 </span>
-{% elif status == 'pending' or status == 'Pending' %}
+{% elif status_value == 'pending' or status_value == 'Pending' %}
 <span class="badge bg-warning-subtle text-warning-emphasis">
     <i class="fa-solid fa-clock"></i> Pendiente
 </span>
-{% elif status == 'rejected' or status == 'Rejected' %}
+{% elif status_value == 'rejected' or status_value == 'Rejected' %}
 <span class="badge bg-danger-subtle text-danger-emphasis">
     <i class="fa-solid fa-circle-xmark"></i> Rechazada
 </span>
 {% else %}
 <span class="badge bg-secondary-subtle text-secondary-emphasis">
-    <i class="fa-solid fa-question"></i> {{ status }}
+    <i class="fa-solid fa-question"></i> {{ status_value }}
 </span>
 {% endif %}
 {%- endmacro %}
