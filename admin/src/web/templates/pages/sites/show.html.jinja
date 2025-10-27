@@ -47,6 +47,11 @@
                 <i class="fa-solid fa-pen"></i>
             </a>
         {% endif %}
+
+        <a href="{{ url_for('sites.index_site_images', site_id=site.id) }}" class="btn btn-outline-info">
+            <i class="fa-solid fa-images"></i>
+            Ver Imágenes
+        </a>
     </div>
 {% endcall %}
 

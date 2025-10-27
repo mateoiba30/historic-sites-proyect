@@ -1,0 +1,138 @@
+{% from 'components/page_header.html.jinja' import page_header %}
+
+{% extends 'layouts/app.html.jinja' %}
+
+{% block title %}Cargar Imágenes - {{ site.name }} | {{ super() }} {% endblock %}
+
+{% block content %}
+{{ page_header('Cargar Imágenes', [
+{'value': 'Sitios históricos', 'href': url_for('sites.index')},
+{'value': site.name, 'href': url_for('sites.show', site_id=site.id)},
+{'value': 'Cargar Imágenes'}
+]) }}
+
+<div class="row mt-2">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fa-solid fa-images"></i>
+                    Subir nuevas imágenes para {{ site.name }}
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('sites.store_site_images', site_id=site_id) }}" 
+                      enctype="multipart/form-data">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+
+                    <div class="row">
+                        <div class="col-md-8">
+                            <div class="mb-3">
+                                <label for="title" class="form-label">
+                                    <i class="fa-solid fa-heading"></i>
+                                    Título de la Imagen *
+                                </label>
+                                <input type="text" 
+                                       class="form-control" 
+                                       id="title" 
+                                       name="title" 
+                                       placeholder="Ingresa un título para la imagen"
+                                       required>
+                                <div class="form-text">
+                                    El título es obligatorio y debe ser descriptivo.
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="image" class="form-label">
+                                    <i class="fa-solid fa-image"></i>
+                                    Seleccionar Imagen *
+                                </label>
+                                <input type="file" 
+                                       class="form-control" 
+                                       id="image" 
+                                       name="image" 
+                                       accept="image/*"
+                                       required>
+                                <div class="form-text">
+                                    Selecciona una imagen (JPG, PNG y WebP). 
+                                    Tamaño máximo: 5MB.
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="description" class="form-label">
+                                    <i class="fa-solid fa-align-left"></i>
+                                    Descripción (opcional)
+                                </label>
+                                <textarea class="form-control" 
+                                          id="description" 
+                                          name="description" 
+                                          rows="3" 
+                                          placeholder="Describe la imagen que estás subiendo..."></textarea>
+                                <div class="form-text">
+                                    Esta descripción se aplicará a la imagen seleccionada.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="card" style="background-color: rgba(33, 37, 41, 0.8); border: 1px solid rgba(255, 255, 255, 0.1);">
+                                <div class="card-body">
+                                    <h6 class="card-title text-white">
+                                        <i class="fa-solid fa-info-circle"></i>
+                                        Información del Sitio
+                                    </h6>
+                                    <p class="card-text small text-light">
+                                        <strong>Sitio:</strong> {{ site.name }}<br>
+                                        <strong>Categoría:</strong> {{ site.category.name if site.category else 'Sin categoría' }}<br>
+                                        <strong>Ciudad:</strong> {{ site.city }}<br>
+                                        <strong>Provincia:</strong> {{ site.province.name if site.province else 'Sin provincia' }}
+                                    </p>
+                                    <a href="{{ url_for('sites.show', site_id=site.id) }}" 
+                                       class="btn btn-outline-light btn-sm">
+                                        <i class="fa-solid fa-eye"></i>
+                                        Ver Sitio
+                                    </a>
+                                </div>
+                            </div>
+
+                            <div class="mt-3">
+                                <h6 class="text-white">
+                                    <i class="fa-solid fa-lightbulb"></i>
+                                    Consejos
+                                </h6>
+                                <ul class="list-unstyled small text-light">
+                                    <li><i class="fa-solid fa-check text-success"></i> Usa imágenes de alta calidad</li>
+                                    <li><i class="fa-solid fa-check text-success"></i> Evita imágenes borrosas o pixeladas</li>
+                                    <li><i class="fa-solid fa-check text-success"></i> Incluye diferentes ángulos del sitio</li>
+                                    <li><i class="fa-solid fa-check text-success"></i> Asegúrate de que las imágenes sean relevantes</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2 flex-wrap">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fa-solid fa-upload"></i>
+                            Cargar Imagen
+                        </button>
+                        <a href="{{ url_for('sites.index_site_images', site_id=site_id) }}" 
+                           class="btn btn-outline-secondary">
+                            <i class="fa-solid fa-images"></i>
+                            Ver Imágenes Existentes
+                        </a>
+                        <a href="{{ url_for('sites.show', site_id=site.id) }}" 
+                           class="btn btn-outline-secondary">
+                            <i class="fa-solid fa-arrow-left"></i>
+                            Volver al Sitio
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+{% endblock %}

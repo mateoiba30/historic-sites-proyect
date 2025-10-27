@@ -34,6 +34,7 @@ def db_init(app):
             sites,
             tags,
             users,
+            site_images,
         )
 
         db.create_all()
