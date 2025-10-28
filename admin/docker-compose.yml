@@ -28,9 +28,26 @@ services:
     depends_on:
       - db
 
+  minio:
+    image: minio/minio
+    container_name: minio
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - "9000:9000"  # Puerto API S3
+      - "9001:9001"  # Puerto interfaz web
+    volumes:
+      - minio_data:/data
+    networks:
+      - app-network
+    command: server /data --console-address ":9001" # Inicia MinIO
+
 volumes:
   postgres_data:
   pgadmin_data:
+  minio_data:
+    driver: local
 
 networks:
   app-network:
