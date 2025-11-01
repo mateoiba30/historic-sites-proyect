@@ -28,13 +28,14 @@ class ProductionConfig(Config):
 
 
 class DevelopmentConfig(Config):
-    SQLALCHEMY_DATABASE_URI = os.getenv("DB_URI")
+    SECRET_KEY = os.getenv("SECRET_KEY")
+    SQLALCHEMY_DATABASE_URI = os.getenv("DATABASE_URL")
     SQLALCHEMY_TRACK_MODIFICATIONS = False
-    MINIO_SERVER = "localhost:9000"
-    MINIO_ACCESS_KEY = "admin"
-    MINIO_SECRET_KEY = "admin12345"
-    MINIO_SECURE = False
-    MINIO_BUCKET = "grupo27"
+    MINIO_SERVER = os.getenv("MINIO_SERVER")
+    MINIO_ACCESS_KEY = os.getenv("MINIO_ACCESS_KEY")
+    MINIO_SECRET_KEY = os.getenv("MINIO_SECRET_KEY")
+    MINIO_SECURE = os.getenv("MINIO_SECURE") == True
+    MINIO_BUCKET = os.getenv("MINIO_BUCKET")
 
 
 class TestingConfig(Config):
