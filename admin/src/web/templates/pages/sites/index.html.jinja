@@ -8,67 +8,42 @@
 {% block title %} Sitios históricos | {{ super() }} {% endblock %}
 
 {% block content %}
-{% call page_header('Sitios históricos', [{ 'value':'Sitios históricos' }]) %}
-
-
-<div class="d-flex gap-3 flex-wrap">
-    {% if can('sites_csv') %}
-    <div class="dropdown">
-        <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown"
-            aria-expanded="false">
-            Exportar CSV
-        </button>
-        <ul class="dropdown-menu">
-            <li>
-                <a class="dropdown-item" href="{{ url_for('sites.export_to_csv', **args) }}">
-                    <i class="fa-solid fa-table me-2"></i>
-                    Formato Compacto
-                    <small class="text-muted d-block">Un sitio por fila, tags separados por |</small>
+    {% call page_header('Sitios históricos', [{ 'value':'Sitios históricos' }]) %}
+        <div class="d-flex gap-3 flex-wrap">
+            {% if can('sites_csv') %}
+                <a class="btn btn-outline-secondary" href="{{ url_for('sites.export_to_csv', **args) }}">
+                    Exportar <i class="fa-solid fa-file-csv"></i>
                 </a>
-            </li>
-            <!--
-                    <li>
-                        <a class="dropdown-item" href="{{ url_for('sites.export_to_csv_expanded', **args) }}">
-                            <i class="fa-solid fa-expand me-2"></i>
-                            Formato Expandido
-                            <small class="text-muted d-block">Una fila por cada tag del sitio</small>
-                        </a>
-                    </li>
-                    -->
-        </ul>
-    </div>
+            {% endif %}
+            <a href="{{ url_for('sites.create') }}" class="btn btn-primary">
+                Crear sitio <i class="fa-solid fa-plus"></i>
+            </a>
+        </div>
+    {% endcall %}
+
+    {{ sites_advanced_filters(form) }}
+
+    {% if sites %}
+        <div class="row g-4 mt-2">
+            {% for site in sites %}
+            <div class="col-sm-6 col-lg-4">
+                {{ site_item(
+                    site.id,
+                    site.name,
+                    site.short_description,
+                    site.conservation_status,
+                    site.category.name,
+                    site.is_visible,
+                    site.is_active
+                ) }}
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-info mt-2">
+            No se encontraron sitios históricos
+        </div>
     {% endif %}
-    <a href="{{ url_for('sites.create') }}" class="btn btn-primary">
-        Crear sitio
-        <i class="fa-solid fa-plus"></i>
-    </a>
-</div>
-{% endcall %}
 
-{{ sites_advanced_filters(form) }}
-
-{% if sites %}
-<div class="row g-4 mt-2">
-    {% for site in sites %}
-    <div class="col-sm-6 col-lg-4">
-        {{ site_item(
-        site.id,
-        site.name,
-        site.short_description,
-        site.conservation_status,
-        site.category.name,
-        site.is_visible,
-        site.is_active
-        ) }}
-    </div>
-    {% endfor %}
-</div>
-{% else %}
-<div class="alert alert-info mt-2">
-    No se encontraron sitios históricos
-</div>
-{% endif %}
-
-{{ paginator(pagination, 'sites.index', args) }}
-
+    {{ paginator(pagination, 'sites.index', args) }}
 {% endblock %}
