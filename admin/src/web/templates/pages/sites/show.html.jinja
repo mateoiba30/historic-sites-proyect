@@ -1,13 +1,15 @@
 {% from 'components/page_header.html.jinja' import page_header %}
 {% from 'components/forms/csrf.html.jinja' import csrf %}
 {% from 'features/sites/site_item.html.jinja' import conservation_badge, visibility_badge, status_badge %}
+{% from 'features/sites/site_images_carousel.html.jinja' import site_images_carousel %}
 
 {% extends 'layouts/app.html.jinja' %}
 
 {% block title %} Ver sitio histórico | {{ super() }} {% endblock %}
 
 {% block content %}
-{% call page_header('Ver sitio histórico', [
+
+{% call page_header(site.name, [
     {'value': 'Sitios históricos', 'href': url_for('sites.index')},
     {'value': site.name},
 ]) %}
@@ -20,14 +22,16 @@
         {% endif %}
 
         {% if can('sites_destroy') and site.is_active %}
-        <form method="POST" action="{{ url_for('sites.destroy', site_id=site.id) }}"
-            onsubmit="return confirm('¿Está seguro que desea eliminar este sitio histórico? Esta acción no se puede deshacer.');">
-            {{ csrf() }}
-            <button type="submit" class="btn btn-outline-danger">
-                Eliminar sitio
-                <i class="fa-solid fa-trash"></i>
-            </button>
-        </form>
+            <form
+                method="POST"
+                action="{{ url_for('sites.destroy', site_id=site.id) }}"
+                onsubmit="return confirm('¿Está seguro que desea eliminar este sitio histórico? Esta acción no se puede deshacer.');"
+            >
+                {{ csrf() }}
+                <button type="submit" class="btn btn-outline-danger">
+                    Eliminar sitio <i class="fa-solid fa-trash"></i>
+                </button>
+            </form>
         {% endif %}
 
         {% if can('sites_restore') and site.is_active == false %}
@@ -42,149 +46,132 @@
         {% endif %}
 
         {% if can('sites_edit') %}
+            <a href="{{ url_for('sites.index_site_images', site_id=site.id) }}" class="btn btn-outline-info">
+            <i class="fa-solid fa-images"></i>
+                Ver Imágenes
+            </a>
+
             <a href="{{ url_for('sites.edit', site_id=site.id) }}" class="btn btn-primary">
                 Editar sitio
                 <i class="fa-solid fa-pen"></i>
             </a>
         {% endif %}
-
-        <a href="{{ url_for('sites.index_site_images', site_id=site.id) }}" class="btn btn-outline-info">
-            <i class="fa-solid fa-images"></i>
-            Ver Imágenes
-        </a>
     </div>
 {% endcall %}
 
-<div class="pb-4">
-    <div class="card mt-4">
-        <div class="card-body">
-            <h3 class="card-title h4 mb-4">{{ site.name }}</h3>
+<dl>
+    <div class="d-flex flex-column flex-xl-row gap-4">
+        <div class="w-100" id="site-form">
+            <dt>Nombre</dt>
+            <dd class="mb-4">{{ site.name }}</dd>
 
-            <div class="row g-4">
-                <div class="col-12">
-                    <h5 class="text-muted mb-2">Descripción corta</h5>
-                    <p class="mb-0">{{ site.short_description }}</p>
-                </div>
+            <dt>Descripción corta</dt>
+            <dd class="mb-4">{{ site.short_description }}</dd>
 
-                <div class="col-12">
-                    <h5 class="text-muted mb-2">Descripción completa</h5>
-                    <p class="mb-0">{{ site.full_description }}</p>
-                </div>
+            <dt>Estado de conservación</dt>
+            <dd class="mb-4">{{ conservation_badge(site.conservation_status) }}</dd>
 
-                <div class="col-md-6">
-                    <h5 class="text-muted mb-2">Categoría</h5>
-                    <p class="mb-0">
-                        <i class="fa-solid fa-layer-group text-primary"></i>
-                        {{ site.category.name }}
-                    </p>
-                </div>
+            <dt>Año de inauguración</dt>
+            <dd class="mb-4">{{ site.inauguration_date }}</dd>
 
-                <div class="col-md-6">
-                    <h5 class="text-muted mb-2">Fecha de inauguración</h5>
-                    <p class="mb-0">
-                        <i class="fa-solid fa-calendar text-primary"></i>
-                        {{ site.inauguration_date }}
-                    </p>
-                </div>
+            <dt>Categoría</dt>
+            <dd class="mb-4">{{ site.category.name }}</dd>
 
-                <div class="col-12">
-                    <h5 class="text-muted mb-2">Estado de conservación</h5>
-                    {{ conservation_badge(site.conservation_status) }}
-                </div>
-
-                <div class="col-12">
-                    <h5 class="text-muted mb-2">Tags</h5>
-                    <div class="d-flex gap-2 flex-wrap">
-                        {% if site.tags %}
-                        {% for tag in site.tags %}
+            <dt>Tags</dt>
+            <dd class="mb-4 d-flex gap-2 flex-wrap">
+                {% if site.tags %}
+                    {% for tag in site.tags %}
                         <span class="badge bg-secondary">
                             <i class="fa-solid fa-tag"></i> {{ tag.name }}
                         </span>
-                        {% endfor %}
-                        {% else %}
-                        <p class="text-muted mb-0">Sin tags asignados</p>
-                        {% endif %}
-                    </div>
-                </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted mb-0">Sin tags asignados</p>
+                {% endif %}
+            </dd>
 
-                <div class="col-12">
-                    <h5 class="text-muted mb-2">Estados</h5>
-                    <div class="d-flex gap-2 flex-wrap">
-                        {{ visibility_badge(site.is_visible) }}
-                        {{ status_badge(site.is_active) }}
-                    </div>
-                </div>
+            <dt>Estado</dt>
+            <dd class="mb-4 d-flex gap-2 flex-wrap">
+                {{ visibility_badge(site.is_visible) }}
+                {{ status_badge(site.is_active) }}
+            </dd>
 
-                <div class="col-md-6">
-                    <h5 class="text-muted mb-2">Ciudad</h5>
-                    <p class="mb-0">
-                        <i class="fa-solid fa-map-marker-alt text-primary"></i>
-                        {{ site.city }}
-                    </p>
-                </div>
+            <dt>Fecha de creación</dt>
+            <dd class="mb-4">{{ site.created_at.strftime('%d/%m/%Y %H:%M') }}</dd>
 
-                <div class="col-md-6">
-                    <h5 class="text-muted mb-2">Provincia</h5>
-                    <p class="mb-0">
-                        <i class="fa-solid fa-map-marker-alt text-primary"></i>
-                        {{ site.province.slug }}
-                    </p>
-                </div>
+            <dt>Fecha de última modificación</dt>
+            <dd class="mb-4">{{ site.updated_at.strftime('%d/%m/%Y %H:%M') }}</dd>
+        </div>
 
-                <div class="col-md-6">
-                    <h5 class="text-muted mb-2">Fecha de creación</h5>
-                    <p class="mb-0">
-                        <i class="fa-solid fa-clock text-primary"></i>
-                        {{ site.created_at.strftime('%d/%m/%Y %H:%M') }}
-                    </p>
-                </div>
-
-                <div class="col-md-6">
-                    <h5 class="text-muted mb-2">Última actualización</h5>
-                    <p class="mb-0">
-                        <i class="fa-solid fa-clock text-primary"></i>
-                        {{ site.updated_at.strftime('%d/%m/%Y %H:%M') }}
-                    </p>
-                </div>
-
-                <div class="col-12">
-                    <h5 class="text-muted mb-2">Ubicación</h5>
-                    <div id="map" class="rounded" style="height: 400px;"></div>
-                </div>
+        <div class="flex-grow-1">
+            <div class="mb-4">
+                {{ site_images_carousel(site.images|sort(attribute='order')) }}
             </div>
+
+            <dt>Ubicación</dt>
+            <dd>
+                <div id="map" class="rounded" style="height: 400px;"></div>
+            </dd>
+            <dd class="mb-4">
+                {{ site.city }}, {{ site.province.slug }}
+            </dd>
         </div>
     </div>
-</div>
+
+    <div class="w-100">
+        <dt>Descripción Completa</dt>
+        <dd class="mb-4 pb-4" style="max-width: 80ch">
+            {{
+                site.full_description
+                    |replace('\r\n', '\n')
+                    |replace('\n', '</p><p>')
+                    |safe
+                    |trim
+            }}
+        </dd>
+    </div>
+</dl>
+
+
+
 {% endblock %}
 
+
 {% block styles %}
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
-<link href="{{ url_for('static', filename='sites_create.css') }}" rel="stylesheet" />
+    <link
+        rel="stylesheet"
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+        crossorigin=""
+    />
+    <link href="{{ url_for('static', filename='sites_create.css') }}" rel="stylesheet" />
 {% endblock %}
 
 {% block scripts %}
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
-    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-<script>
-    // Mapa para mostrar la ubicación del sitio
-    const lat = {{ site.lat | float }};
-    const lng = {{ site.lng | float }};
+    <script
+        src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+        crossorigin=""
+    ></script>
+    <script>
+        // Mapa para mostrar la ubicación del sitio
+        const lat = {{ site.lat | float }};
+        const lng = {{ site.lng | float }};
 
-    // Verificar que las coordenadas sean válidas
-    if (lat && lng && !isNaN(lat) && !isNaN(lng)) {
-        const map = L.map('map').setView([lat, lng], 13);
+        // Verificar que las coordenadas sean válidas
+        if (lat && lng && !isNaN(lat) && !isNaN(lng)) {
+            const map = L.map('map').setView([lat, lng], 13);
 
-        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            maxZoom: 19,
-            attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-        }).addTo(map);
+            L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                maxZoom: 19,
+                attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+            }).addTo(map);
 
-        // Marcador en la ubicación del sitio
-        L.marker([lat, lng]).addTo(map);
-    } else {
-        // Mostrar mensaje si no hay coordenadas válidas
-        document.getElementById('map').innerHTML = '<div class="d-flex align-items-center justify-content-center h-100 text-muted"><i class="fa-solid fa-map-marker-alt me-2"></i>No hay coordenadas disponibles</div>';
-    }
-</script>
+            // Marcador en la ubicación del sitio
+            L.marker([lat, lng]).addTo(map);
+        } else {
+            // Mostrar mensaje si no hay coordenadas válidas
+            document.getElementById('map').innerHTML = '<div class="d-flex align-items-center justify-content-center h-100 text-muted"><i class="fa-solid fa-map-marker-alt me-2"></i>No hay coordenadas disponibles</div>';
+        }
+    </script>
 {% endblock %}
