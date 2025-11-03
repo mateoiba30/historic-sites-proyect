@@ -34,7 +34,7 @@ function scrollToHighlights() {
   >
     <div 
       class="absolute inset-0 bg-cover bg-bottom" 
-      style="background-image: url('public/images/Imagen2.jpeg');"
+      style="background-image: url('/images/Imagen2.jpeg');"
     >
       <div 
         class="absolute inset-0 bg-gradient-to-t from-zinc-900/80 via-zinc-900/50 to-transparent"
