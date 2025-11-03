@@ -43,7 +43,7 @@ function scrollToHighlights() {
 
     <div class="relative z-10 flex flex-col items-center justify-center grow text-white">
         
-        <Text variant="h1" class="text-center mb-6 max-w-4xl text-5xl md:text-6xl font-extrabold shadow-text">
+        <Text variant="h1" class="text-center mb-6 max-w-4xl text-5xl md:text-6xl font-extrabold shadow-text text-balance">
             DESCUBRE EL LEGADO DE HISTORI.AR
         </Text>
         <Text variant="h4" class="text-center mb-10 max-w-2xl text-gray-300 font-light">
