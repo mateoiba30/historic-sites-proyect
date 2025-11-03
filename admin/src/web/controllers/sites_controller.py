@@ -25,6 +25,7 @@ from src.core.services.sites.sites_images import store_image, destroy_image, get
     get_site_images_by_site_id, update_site_image as update_site_image_service
 from src.core.services.site_events_services import get_site_events_filtered
 from src.web.forms.sites.create import CreateSiteForm
+from src.web.forms.sites.edit import EditSiteForm
 from src.web.forms.sites.index import FilterSitesForm
 from src.web.forms.site_events.index import FilterSiteEventsForm
 from src.web.decorators.auth_decorators import can
@@ -106,7 +107,7 @@ def edit(site_id: int):
         abort(404)
 
     # Pre-cargar el formulario con los datos del sitio
-    form = CreateSiteForm(
+    form = EditSiteForm(
         name=site.name,
         short_description=site.short_description,
         full_description=site.full_description,
@@ -169,9 +170,9 @@ def update(site_id: int):
     if not site:
         abort(404)
 
-    form = CreateSiteForm()
+    form = EditSiteForm()
     if not form.validate_on_submit():
-        return render_template(TEMPLATE_FOLDER + "edit.html.jinja", form=form)
+        return render_template(TEMPLATE_FOLDER + "edit.html.jinja", form=form, site=site)
 
     logger.info(f"Usuario {g.user.email} actualizando sitio ID: {site_id}")
 
