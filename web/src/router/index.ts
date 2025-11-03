@@ -15,6 +15,12 @@ const router = createRouter({
       name: 'sites.index',
       component: SitesIndexPage,
     },
+    {
+      path: '/playground',
+      name: 'playground',
+      component: () => import('@/pages/PlaygroundView.vue')
+    },
+
   ],
 })
 
