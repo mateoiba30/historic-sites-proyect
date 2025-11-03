@@ -284,7 +284,6 @@ def index_site_images(site_id: int):
     return render_template(
         TEMPLATE_FOLDER + "images/index.html.jinja",
         images=images,
-        site_id=site_id,
         site=site,
     )
 

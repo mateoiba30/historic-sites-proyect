@@ -5,10 +5,14 @@
 {% block title %}Imágenes de Sitios | {{ super() }} {% endblock %}
 
 {% block content %}
-{% call page_header('Imágenes de Sitios', [{ 'value':'Sitios históricos' }, { 'value':'Imágenes' }]) %}
+{% call page_header('Imágenes de Sitios', [
+    {'value': 'Sitios históricos', 'href': url_for('sites.index')},
+    {'value': site.name, 'href': url_for('sites.show', site_id=site.id)},
+    {'value': 'Imágenes'}
+]) %}
 
 <div class="d-flex gap-3 flex-wrap">
-    <a href="{{ url_for('sites.create_site_images', site_id=site_id) }}" class="btn btn-primary">
+    <a href="{{ url_for('sites.create_site_images', site_id=site.id) }}" class="btn btn-primary">
         <i class="fa-solid fa-plus"></i>
         Cargar Imágenes
     </a>
@@ -40,7 +44,7 @@
                     {{ image.title or 'Sin título' }}
                 </h6>
                 <div class="mt-auto">
-                    <a href="{{ url_for('sites.update_site_image', site_id=site_id, image_id=image.id) }}"
+                    <a href="{{ url_for('sites.update_site_image', site_id=site.id, image_id=image.id) }}"
                         class="btn btn-outline-warning btn-sm w-100">
                         <i class="fa-solid fa-expand"></i>
                         Ampliar
@@ -59,7 +63,7 @@
                     {{ image.title or 'Sin título' }}
                 </h6>
                 <div class="mt-auto">
-                    <a href="{{ url_for('sites.update_site_image', site_id=site_id, image_id=image.id) }}"
+                    <a href="{{ url_for('sites.update_site_image', site_id=site.id, image_id=image.id) }}"
                         class="btn btn-outline-primary btn-sm w-100">
                         <i class="fa-solid fa-expand"></i>
                         Ampliar
