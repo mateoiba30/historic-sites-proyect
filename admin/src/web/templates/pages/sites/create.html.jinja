@@ -12,13 +12,18 @@
 
 {% block content %}
 {{ page_header('Crear sitio histórico', [
-{'value': 'Sitios históricos', 'href': url_for('sites.index')},
-{'value': 'Crear sitio'}
+    {'value': 'Sitios históricos', 'href': url_for('sites.index')},
+    {'value': 'Crear sitio'}
 ]) }}
 
-<form method="POST" action="{{ url_for('sites.store') }}" class="mt-2 pb-4">
+<form
+    method="POST"
+    enctype="multipart/form-data"
+    action="{{ url_for('sites.store') }}"
+    class="mt-2 pb-4"
+>
     <div class="d-flex flex-column flex-xl-row gap-4">
-        <div class="flex-shrink-0 row gy-3" style="max-width:60ch">
+        <div class="d-flex flex-column gap-3 w-100" id="site-form">
             {{ form.csrf_token }}
             {{ form.lat }}
             {{ form.lng }}
@@ -38,18 +43,137 @@
             <p class="form-label">Ubicación</p>
             <div id="map" class="rounded mb-3"></div>
             {% if form.lat.errors %}
-            {{ field_errors(form.lat) }}
+                {{ field_errors(form.lat) }}
             {% elif form.lng.errors %}
-            {{ field_errors(form.lng) }}
+                {{ field_errors(form.lng) }}
             {% endif %}
+
+            <!---------------------------------------------------------------->
+
+            <h2 class="h5 mt-4 mb-0">Imágenes</h2>
+            <small class="d-block text-body-tertiary mb-3">Arrastre las imágenes para definir el orden.</small>
+
+            {% if form.images.errors %}
+                <div class="mb-3">
+                    {% for error in form.images.errors %}
+                        {% if error is string %}
+                            <small class="invalid-feedback" style="display: block">{{ error }}</small>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <div id="image-list-container" class="d-flex flex-column gap-3">
+                {% for image_field in form.images %}
+                    <div class="card image-subform">
+                        <div class="card-body d-flex gap-3">
+                            <i class="fa-solid fa-grip-vertical text-body-tertiary" style="cursor: grab"></i>
+                            <div class="image-form-inputs d-flex flex-column gap-3 flex-grow-1">
+                                {{ image_field.form.hidden_tag() }}
+                                <div>{{ input(image_field.image_file) }}</div>
+                                <div>{{ input(image_field.title) }}</div>
+                                <div>{{ textarea(image_field.desc, rows=3) }}</div>
+                                <div>{{ boolean(image_field.is_cover) }}</div>
+                                <div class="image-preview">
+                                    <small class="text-body-tertiary">Selecciona una imagen</small>
+                                </div>
+                                <button type="button" class="btn btn-sm btn-danger ms-auto">Eliminar</button>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <button type="button" class="btn btn-outline-primary mt-3" id="add-image-btn">Añadir Imagen</button>
+
+            <!---------------------------------------------------------------->
         </div>
     </div>
-    <div class="col-12 d-flex justify-content-end">
-        <button type="submit" class="btn btn-primary mt-3 flex-grow-1 flex-sm-grow-0">
+
+    <div class="d-flex mt-3 justify-content-end">
+        <button type="submit" class="btn btn-primary flex-grow-1 flex-sm-grow-0">
             Crear sitio
         </button>
     </div>
 </form>
+
+
+<template id="image-form-template">
+    <div class="card image-subform">
+        <div class="card-body d-flex gap-3">
+            <i class="fa-solid fa-grip-vertical text-body-tertiary drag-handle" style="cursor: grab"></i>
+            <div class="image-form-inputs d-flex flex-column gap-3 flex-grow-1">
+                <input
+                    type="hidden"
+                    id="images-__prefix__-order"
+                    name="images-__prefix__-order"
+                />
+
+                <div>
+                    <label for="images-__prefix__-image_file" class="form-label">
+                        Archivo de Imagen
+                    </label>
+                    <input
+                        type="file"
+                        id="images-__prefix__-image_file"
+                        name="images-__prefix__-image_file"
+                        required
+                        accept="image/jpeg, image/png, image/webp"
+                        class="form-control"
+                    />
+                </div>
+
+                <div>
+                    <label for="images-__prefix__-title" class="form-label">
+                        Título
+                    </label>
+                    <input
+                        type="text"
+                        id="images-__prefix__-title"
+                        name="images-__prefix__-title"
+                        required
+                        maxlength="100"
+                        class="form-control"
+                    />
+                </div>
+
+                <div>
+                    <label class="form-label" for="images-__prefix__-desc">
+                        Descripción (opcional)
+                    </label>
+                    <textarea
+                        id="images-__prefix__-desc"
+                        name="images-__prefix__-desc"
+                        maxlength="255"
+                        rows="3"
+                        class="form-control"
+                    ></textarea>
+                </div>
+
+
+                <div class="form-check">
+                    <input
+                        type="checkbox"
+                        id="images-__prefix__-is_cover"
+                        name="images-__prefix__-is_cover"
+                        class="form-check-input"
+                    />
+                    <label for="images-__prefix__-is_cover" class="form-check-label">
+                        Usar como portada
+                    </label>
+                </div>
+
+                <div class="image-preview">
+                    <small class="text-body-tertiary">Selecciona una imagen</small>
+                </div>
+
+                <button type="button" class="remove-image-btn btn btn-sm btn-danger ms-auto">
+                    Eliminar
+                </button>
+            </div>
+        </div>
+    </div>
+</template>
 {% endblock %}
 
 
@@ -63,5 +187,6 @@
 {% block scripts %}
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
     integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
 <script src="{{ url_for('static', filename='sites_create.js') }}"></script>
 {% endblock %}
