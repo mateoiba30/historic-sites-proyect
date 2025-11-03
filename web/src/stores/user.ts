@@ -5,7 +5,6 @@ export const useUserStore = defineStore('user', () => {
   // Estado que maneja la autenticación
   const isAuthenticated = ref(true) // Establecido a TRUE temporalmente para ver la sección "Favoritos"
 
-  // Getters
   const isGuest = computed(() => !isAuthenticated.value)
 
   // Acciones (para simular el login/logout)
