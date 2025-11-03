@@ -3,13 +3,17 @@ from flask_wtf.file import FileAllowed, FileRequired, FileSize
 from wtforms import StringField, TextAreaField, BooleanField, HiddenField, FileField
 from wtforms.validators import DataRequired, Length, Optional
 
-from src.web.utils.form_filters import strip_or_none
+from src.web.utils.form_filters import strip_or_none, converter_builder
 
 
 class SiteImageForm(FlaskForm):
     """
     Formulario anidado para una imagen del sitio.
     """
+
+    class Meta:
+        csrf = False # Deshabilitar CSRF para sub-formularios
+
     image_file = FileField(
         "Archivo de Imagen",
         validators=[
@@ -43,4 +47,4 @@ class SiteImageForm(FlaskForm):
 
     is_cover = BooleanField("Usar como portada")
 
-    order = HiddenField()
+    order = HiddenField(filters=[converter_builder(int)])

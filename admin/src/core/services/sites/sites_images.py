@@ -1,11 +1,35 @@
 from typing import Optional, List
 
+from src.core.models.sites import Site
 from src.core.models.site_images import SiteImage
 from src.core.services.sites.sites_service import get_site_by_id, logger
 from src.core.utils.db import db
 from src.core.utils.upload import upload_image, delete_image
 
 
+def store_image_v2(site: Site, image):
+    """Guardar la imagen para un sitio histórico"""
+
+    # Si tenemos más de 10 imágenes, no se puede agregar.
+    if len(site.images) >= 10:
+        return False
+
+    image_url = upload_image(image["image_file"], site_id=site.id)
+
+    new_image = SiteImage(
+        site_id=site.id,
+        image_url=image_url,
+        title=image["title"],
+        description=image["desc"],
+        is_cover=image["is_cover"],
+        order=image["order"],
+    )
+    db.session.add(new_image)
+
+    return True
+
+
+# TODO: borrar?
 def store_image(site_id: int, title: str, description: str, image):
     """Guardar imágenes de un sitio histórico"""
     image_url = upload_image(image, site_id=site_id)

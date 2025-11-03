@@ -48,8 +48,6 @@
                 {{ field_errors(form.lng) }}
             {% endif %}
 
-            <!---------------------------------------------------------------->
-
             <h2 class="h5 mt-4 mb-0">Imágenes</h2>
             <small class="d-block text-body-tertiary mb-3">Arrastre las imágenes para definir el orden.</small>
 
@@ -67,7 +65,7 @@
                 {% for image_field in form.images %}
                     <div class="card image-subform">
                         <div class="card-body d-flex gap-3">
-                            <i class="fa-solid fa-grip-vertical text-body-tertiary" style="cursor: grab"></i>
+                            <i class="fa-solid fa-grip-vertical text-body-tertiary drag-handle" style="cursor: grab"></i>
                             <div class="image-form-inputs d-flex flex-column gap-3 flex-grow-1">
                                 {{ image_field.form.hidden_tag() }}
                                 <div>{{ input(image_field.image_file) }}</div>
@@ -75,7 +73,7 @@
                                 <div>{{ textarea(image_field.desc, rows=3) }}</div>
                                 <div>{{ boolean(image_field.is_cover) }}</div>
                                 <div class="image-preview">
-                                    <small class="text-body-tertiary">Selecciona una imagen</small>
+                                    <small class="text-body-tertiary">Selecciona una imagen para previsualizarla</small>
                                 </div>
                                 <button type="button" class="btn btn-sm btn-danger ms-auto">Eliminar</button>
                             </div>
@@ -85,8 +83,6 @@
             </div>
 
             <button type="button" class="btn btn-outline-primary mt-3" id="add-image-btn">Añadir Imagen</button>
-
-            <!---------------------------------------------------------------->
         </div>
     </div>
 
@@ -164,7 +160,7 @@
                 </div>
 
                 <div class="image-preview">
-                    <small class="text-body-tertiary">Selecciona una imagen</small>
+                    <small class="text-body-tertiary">Selecciona una imagen para previsualizarla</small>
                 </div>
 
                 <button type="button" class="remove-image-btn btn btn-sm btn-danger ms-auto">

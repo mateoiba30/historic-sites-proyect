@@ -20,14 +20,18 @@ def create_site(
     conservation_status: ConservationStatus,
     inauguration_date: int,
     category_id: int,
-    city: str,
-    province_id: int,
     is_visible: bool,
     tags_ids: List[int],
     lat: str,
     lng: str,
+    province_id: int,
+    city: str,
+    images,
     user_id: int,
 ):
+    # Evitar importaciones circulares:
+    from src.core.services.sites.sites_images import store_image_v2
+
     try:
         logger.info(f"Creando nuevo sitio: {name}")
         site = Site(
@@ -44,7 +48,13 @@ def create_site(
             tags=get_tags_by_ids(tags_ids),
         )
         db.session.add(site)
+        db.session.flush()  # asigna site.id sin hacer el commit
+
+        for image_form in images:
+            store_image_v2(site, image_form.data)
+
         db.session.commit()
+
         create_site_event(site.id, user_id, [SiteEventTypes.CREATE])
         logger.info(f"Sitio creado exitosamente - ID: {site.id}, Nombre: {name}")
         return site

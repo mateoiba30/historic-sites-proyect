@@ -97,25 +97,6 @@ def create():
     return render_template(TEMPLATE_FOLDER + "create.html.jinja", form=CreateSiteForm())
 
 
-@sites_bp.post("/restore/<int:site_id>")
-@can("sites_restore")
-def restore(site_id: int):
-    """Eliminar un sitio histórico"""
-    logger.info(f"Usuario {g.user.email} restaurando sitio ID: {site_id}")
-
-    restored = restore_site(site_id, user_id=g.user.id)
-
-    if restored:
-        logger.info(f"Sitio histórico restaurado exitosamente - ID: {site_id}")
-        flash("Sitio histórico restaurado con éxito", "success")
-    else:
-        logger.warning(f"Intento de restaurar sitio inexistente - ID: {site_id}")
-        flash(
-            "Error al restaurar el sitio histórico. No se encontró el sitio.", "error"
-        )
-    return redirect(url_for("sites.index"))
-
-
 @sites_bp.get("/edit/<int:site_id>")
 @can("sites_edit")
 def edit(site_id: int):
@@ -166,18 +147,17 @@ def store():
         lng=form.lng.data,
         province_id=form.province_id.data,
         city=form.city.data,
+        images=form.images.entries,
         user_id=g.user.id,
     )
 
     if site:
-        logger.info(
-            f"Sitio histórico creado exitosamente - ID: {site.id}, Nombre: {site.name}"
-        )
+        logger.info(f"Sitio histórico creado exitosamente - ID: {site.id}, Nombre: {site.name}")
         flash("Sitio histórico creado con éxito", "success")
         return redirect(url_for("sites.create"))
     else:
         logger.error(f"Error al crear sitio histórico para usuario {g.user.email}")
-        flash("Error al crear el sitio histórico", "error")
+        flash("Error al crear el sitio histórico", "danger")
         return render_template(TEMPLATE_FOLDER + "create.html.jinja", form=form)
 
 
@@ -235,6 +215,25 @@ def destroy(site_id: int):
     else:
         logger.warning(f"Intento de eliminar sitio inexistente - ID: {site_id}")
         flash("Error al eliminar el sitio histórico. No se encontró el sitio.", "error")
+    return redirect(url_for("sites.index"))
+
+
+@sites_bp.post("/restore/<int:site_id>")
+@can("sites_restore")
+def restore(site_id: int):
+    """Eliminar un sitio histórico"""
+    logger.info(f"Usuario {g.user.email} restaurando sitio ID: {site_id}")
+
+    restored = restore_site(site_id, user_id=g.user.id)
+
+    if restored:
+        logger.info(f"Sitio histórico restaurado exitosamente - ID: {site_id}")
+        flash("Sitio histórico restaurado con éxito", "success")
+    else:
+        logger.warning(f"Intento de restaurar sitio inexistente - ID: {site_id}")
+        flash(
+            "Error al restaurar el sitio histórico. No se encontró el sitio.", "error"
+        )
     return redirect(url_for("sites.index"))
 
 

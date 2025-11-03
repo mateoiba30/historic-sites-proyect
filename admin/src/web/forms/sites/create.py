@@ -18,7 +18,7 @@ from src.core.services.tags_service import get_active_tags_name_asc
 from src.core.services.site_categories_service import get_categories_name_asc
 from src.core.services.provinces_service import get_provinces_name_asc
 from src.web.forms.sites.image import SiteImageForm
-from src.web.utils.form_filters import strip_or_none, converter_builder, convert_or_none
+from src.web.utils.form_filters import strip_or_none, converter_builder
 
 
 class CreateSiteForm(FlaskForm):
@@ -138,6 +138,13 @@ class CreateSiteForm(FlaskForm):
             ("", "-- seleccione una opción --", {"disabled": True})
         ] + [(prov.id, prov.slug) for prov in get_provinces_name_asc()]
 
+        if len(self.images) < 1:
+            self.images.append_entry()
+
+        for i, image_form in enumerate(self.images):
+            image_form.order.data = i + 1
+
+
     def validate_inauguration_date(self, field):
         if field.data > datetime.now().year:
             raise ValidationError(
@@ -162,4 +169,6 @@ class CreateSiteForm(FlaskForm):
             raise ValidationError("Debés marcar una imagen como portada.")
 
         if cover_count > 1:
-            raise ValidationError("Solo podés marcar una imagen como portada.")
+            raise ValidationError("Solo puedes marcar una imagen como portada.")
+
+        # TODO: validar order...

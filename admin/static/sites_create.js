@@ -124,6 +124,7 @@ function handleImagePreview(input){
             const img = document.createElement("img");
             img.src = e.target.result;
             img.className = 'img-fluid rounded'
+            img.style.maxHeight = '12rem'
             previewContainer.appendChild(img);
         };
 
