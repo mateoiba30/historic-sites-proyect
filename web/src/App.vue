@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import './styles.css'
+import MainLayout from '@/layouts/MainLayout.vue'
 </script>
 
 <template>
-  <RouterView />
+  <MainLayout>
+    <RouterView />
+  </MainLayout>
 </template>

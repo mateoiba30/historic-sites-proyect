@@ -5,7 +5,7 @@ import MainHeader from '@/components/MainHeader.vue'
 <template>
   <MainHeader />
 
-  <main class="p-4">
+  <main>
     <slot></slot>
   </main>
 </template>
