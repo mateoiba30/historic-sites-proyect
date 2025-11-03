@@ -1,6 +1,6 @@
 from flask import g, request, abort
 from src.core.services.feature_flags_services import get_flag
-from src.core.services.auth_service import is_authenticated, current_user
+from src.core.services.auth_service import is_authenticated
 
 
 def feature_flag_middlewares(app):
@@ -9,7 +9,6 @@ def feature_flag_middlewares(app):
     def check_admin_maintenance():
         EXCEPTIONS_PATHS = ["/static/", "/auth/"]
         flag = get_flag("admin_maintenance_mode")
-        print(current_user())
         if (
             not (flag and flag.is_active) or
             (is_authenticated() and g.user.is_sysadmin) or
@@ -18,5 +17,3 @@ def feature_flag_middlewares(app):
         ):
             return
         return abort(503, description= flag.maintenance_message)
-            
-
