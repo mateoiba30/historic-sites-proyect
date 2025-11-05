@@ -7,10 +7,10 @@
 
 {% block content %}
 {{ page_header('Editar Imagen', [
-{'value': 'Sitios históricos', 'href': url_for('sites.index')},
-{'value': image.site.name, 'href': url_for('sites.show', site_id=image.site.id)},
-{'value': 'Imágenes', 'href': url_for('sites.index_site_images', site_id=image.site.id)},
-{'value': 'Editar Imagen'}
+    {'value': 'Sitios históricos', 'href': url_for('sites.index')},
+    {'value': image.site.name, 'href': url_for('sites.show', site_id=image.site.id)},
+    {'value': 'Imágenes', 'href': url_for('sites.index_site_images', site_id=image.site.id)},
+    {'value': image.title + ' - Editar '}
 ]) }}
 
 <div class="row mt-2">
