@@ -14,8 +14,8 @@
     {'value': site.name},
 ]) %}
     <div class="d-flex gap-3 flex-wrap">
-        {% if can('sites_modifs_index') %}
-            <a href="{{ url_for('sites.modifs', site_id=site.id) }}" class="btn btn-outline-secondary">
+        {% if can('site_events_index') %}
+            <a href="{{ url_for('sites.events_index', site_id=site.id) }}" class="btn btn-outline-secondary">
                 Historial de modificaciones
                 <i class="fa-solid fa-history"></i>
             </a>
@@ -46,7 +46,7 @@
         {% endif %}
 
         {% if can('sites_edit') %}
-            <a href="{{ url_for('sites.index_site_images', site_id=site.id) }}" class="btn btn-outline-info">
+            <a href="{{ url_for('sites.images.index', site_id=site.id) }}" class="btn btn-outline-info">
             <i class="fa-solid fa-images"></i>
                 Ver Imágenes
             </a>

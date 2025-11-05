@@ -8,7 +8,7 @@
 {{ page_header('Cargar Imágenes', [
     { 'value': 'Sitios históricos', 'href': url_for('sites.index') },
     { 'value': site.name, 'href': url_for('sites.show', site_id=site.id) },
-    { 'value': 'Imágenes', 'href': url_for('sites.index_site_images', site_id=site.id) },
+    { 'value': 'Imágenes', 'href': url_for('sites.images.index', site_id=site.id) },
     { 'value': 'Cargar Imágenes' }
 ]) }}
 
@@ -22,7 +22,7 @@
                 </h5>
             </div>
             <div class="card-body">
-                <form method="POST" action="{{ url_for('sites.store_site_images', site_id=site_id) }}" 
+                <form method="POST" action="{{ url_for('sites.images.store', site_id=site_id) }}"
                       enctype="multipart/form-data">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
 
@@ -118,7 +118,7 @@
                             <i class="fa-solid fa-upload"></i>
                             Cargar Imagen
                         </button>
-                        <a href="{{ url_for('sites.index_site_images', site_id=site_id) }}" 
+                        <a href="{{ url_for('sites.images.index', site_id=site_id) }}"
                            class="btn btn-outline-secondary">
                             <i class="fa-solid fa-images"></i>
                             Ver Imágenes Existentes

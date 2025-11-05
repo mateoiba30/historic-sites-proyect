@@ -1,6 +1,6 @@
 {% from 'components/page_header.html.jinja' import page_header %}
-{% from 'features/site_events/site_events_item.html.jinja' import site_events_item %}
-{% from 'features/site_events/site_events_filter.html.jinja' import site_events_filters %}
+{% from 'features/sites/site_events/site_events_item.html.jinja' import site_events_item %}
+{% from 'features/sites/site_events/site_events_filter.html.jinja' import site_events_filters %}
 {% from 'components/paginator.html.jinja' import paginator %}
 {% extends 'layouts/app.html.jinja' %}
 
@@ -83,7 +83,7 @@
 
 {% if site_events_items.pages > 1 %}
 <div class="mt-3">
-    {{ paginator(site_events_items, 'sites.modifs', {'site_id': site_id}) }}
+    {{ paginator(site_events_items, 'sites.events_index', {'site_id': site_id}) }}
 </div>
 {% endif %}
 

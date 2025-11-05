@@ -30,7 +30,7 @@ def create_site(
     user_id: int,
 ):
     # Evitar importaciones circulares:
-    from src.core.services.sites.sites_images import store_image_v2
+    from src.core.services.sites.site_images_service import store_image_v2
 
     try:
         logger.info(f"Creando nuevo sitio: {name}")
