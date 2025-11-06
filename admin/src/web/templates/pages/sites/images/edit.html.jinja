@@ -7,10 +7,10 @@
 
 {% block content %}
 {{ page_header('Editar Imagen', [
-{'value': 'Sitios históricos', 'href': url_for('sites.index')},
-{'value': image.site.name, 'href': url_for('sites.show', site_id=image.site.id)},
-{'value': 'Imágenes', 'href': url_for('sites.index_site_images', site_id=image.site.id)},
-{'value': 'Editar Imagen'}
+    {'value': 'Sitios históricos', 'href': url_for('sites.index')},
+    {'value': image.site.name, 'href': url_for('sites.show', site_id=image.site.id)},
+    {'value': 'Imágenes', 'href': url_for('sites.images.index', site_id=image.site.id)},
+    {'value': image.title + ' - Editar '}
 ]) }}
 
 <div class="row mt-2">
@@ -26,7 +26,7 @@
                 <div class="row">
                     <div class="col-md-8">
                         <form method="POST"
-                            action="{{ url_for('sites.update_site_image', site_id=image.site.id, image_id=image.id) }}">
+                            action="{{ url_for('sites.images.update', site_id=image.site.id, image_id=image.id) }}">
                             {{ csrf() }}
 
                             <div class="mb-3">
@@ -72,7 +72,7 @@
                             <div class="mb-3">
                                 <div class="form-check">
                                     <input class="form-check-input" type="checkbox" id="is_cover" name="is_cover"
-                                        value="1" {{ 'checked' if image.is_cover else '' }}>
+                                        value="1" {{ 'checked disabled' if image.is_cover else '' }}>
                                     <label class="form-check-label" for="is_cover">
                                         <i class="fa-solid fa-star"></i>
                                         Imagen de portada
@@ -88,7 +88,7 @@
                                     <i class="fa-solid fa-save"></i>
                                     Guardar Cambios
                                 </button>
-                                <a href="{{ url_for('sites.index_site_images', site_id=image.site.id) }}"
+                                <a href="{{ url_for('sites.images.index', site_id=image.site.id) }}"
                                     class="btn btn-outline-secondary">
                                     <i class="fa-solid fa-arrow-left"></i>
                                     Volver a Imágenes
@@ -137,7 +137,7 @@
 
                         <div class="mt-3">
                             <form method="POST"
-                                action="{{ url_for('sites.destroy_site_image', site_id=image.site.id, image_id=image.id) }}"
+                                action="{{ url_for('sites.images.destroy', site_id=image.site.id, image_id=image.id) }}"
                                 onsubmit="return confirm('¿Estás seguro de que quieres eliminar esta imagen? Esta acción no se puede deshacer.');">
                                 {{ csrf() }}
                                 {% if not image.is_cover %}

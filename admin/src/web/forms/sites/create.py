@@ -8,6 +8,8 @@ from wtforms import (
     TextAreaField,
     HiddenField,
 )
+from wtforms.fields.form import FormField
+from wtforms.fields.list import FieldList
 from wtforms.validators import DataRequired, Length, Optional
 from wtforms import ValidationError
 from datetime import datetime
@@ -15,7 +17,8 @@ from src.core.models.sites import ConservationStatus
 from src.core.services.tags_service import get_active_tags_name_asc
 from src.core.services.site_categories_service import get_categories_name_asc
 from src.core.services.provinces_service import get_provinces_name_asc
-from src.web.utils.form_filters import strip_or_none, converter_builder, convert_or_none
+from src.web.forms.sites.image import SiteImageForm
+from src.web.utils.form_filters import strip_or_none, converter_builder
 
 
 class CreateSiteForm(FlaskForm):
@@ -115,6 +118,13 @@ class CreateSiteForm(FlaskForm):
         validators=[DataRequired(message="La ubicación es obligatoria")],
     )
 
+    images = FieldList(
+        FormField(SiteImageForm),
+        validators=[Length(min=1, max=10, message="Debes subir entre 1 y 10 imágenes")],
+        min_entries=1,
+        max_entries=10,
+    )
+
     def __init__(self, *args, **kwargs):
         super(CreateSiteForm, self).__init__(*args, **kwargs)
 
@@ -128,8 +138,37 @@ class CreateSiteForm(FlaskForm):
             ("", "-- seleccione una opción --", {"disabled": True})
         ] + [(prov.id, prov.slug) for prov in get_provinces_name_asc()]
 
+        if len(self.images) < 1:
+            self.images.append_entry()
+
+        for i, image_form in enumerate(self.images):
+            image_form.order.data = i + 1
+
+
     def validate_inauguration_date(self, field):
         if field.data > datetime.now().year:
             raise ValidationError(
                 f"El año de inauguración no puede ser mayor al año actual."
             )
+
+    def validate_images(self, field):
+        """
+        Valida la colección de imágenes para asegurar que solo una esté marcada como portada.
+        """
+        # La validación de cantidad (min=1, max=10) la hace el validador Length
+        # La validación de archivos (tipo, tamaño) la hace SiteImageForm
+
+        # Solo necesitamos validar la condición de 'portada'
+        cover_count = 0
+        if field.data:  # field.data es una lista de los datos de cada SiteImageForm
+            for image_data in field.data:
+                if image_data.get('is_cover'):
+                    cover_count += 1
+
+        if cover_count == 0:
+            raise ValidationError("Debés marcar una imagen como portada.")
+
+        if cover_count > 1:
+            raise ValidationError("Solo puedes marcar una imagen como portada.")
+
+        # TODO: validar order...

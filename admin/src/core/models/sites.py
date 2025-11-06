@@ -83,3 +83,8 @@ class Site(BaseModel):
     def lng(self) -> float:
         """Retorna la longitud del sitio histórico"""
         return to_shape(self.location).x
+
+    @property
+    def cover_image(self) -> "SiteImage | None":
+        """Retorna la imagen de portada del sitio."""
+        return next((img for img in self.images if img.is_cover), None)

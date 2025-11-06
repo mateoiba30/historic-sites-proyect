@@ -1,3 +1,9 @@
+@media (min-width: 75rem) {
+    #site-form {
+        max-width: 50ch;
+    }
+}
+
 #map {
     min-height: 200px;
     height: 60vh;
