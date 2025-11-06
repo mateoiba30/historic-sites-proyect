@@ -1,0 +1,100 @@
+{% from 'components/page_header.html.jinja' import page_header %}
+{% from 'components/paginator.html.jinja' import paginator %}
+{% from 'features/reviews/reviews_filters.html.jinja' import reviews_filters %}
+
+{% extends 'layouts/app.html.jinja' %}
+
+{% block title %} Reseñas | {{ super() }} {% endblock %}
+
+{% block content %}
+{% call page_header('Reseñas', [{ 'value':'Reseñas' }]) %}
+
+{% endcall %}
+
+{{ reviews_filters(form) }}
+
+{% if reviews %}
+<div class="table-responsive mt-4">
+    <table class="table table-hover table-striped align-middle">
+        <thead class="table-light">
+            <tr>
+                <th scope="col" style="width: 15%;">Usuario</th>
+                <th scope="col" style="width: 8%;">Sitio</th>
+                <th scope="col" style="width: 12%;">Rating</th>
+                <th scope="col" style="width: 25%;">Comentario</th>
+                <th scope="col" style="width: 12%;">Creación</th>
+                <th scope="col" style="width: 10%;">Estado</th>
+                <th scope="col" style="width: 18%;">Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for review in reviews %}
+            <tr>
+                <td>
+                    {{ review.user_email }}
+                </td>
+                <td class="text-center">
+                    <span class="badge bg-secondary-subtle text-secondary-emphasis">
+                        <i class="fa-solid fa-landmark"></i> {{ review.site_id }}
+                    </span>
+                </td>
+                <td>
+                    <div class="text-warning d-flex gap-1 align-items-center">
+                        {% for i in range(1, 6) %}
+                            {% if i <= review.rating %}
+                                <i class="fa-solid fa-star"></i>
+                            {% else %}
+                                <i class="fa-regular fa-star"></i>
+                            {% endif %}
+                        {% endfor %}
+                        <span class="text-muted ms-2">({{ review.rating }}/5)</span>
+                    </div>
+                </td>
+                <td>
+                    <span class="text-break">{{ review.content[:100] }}{% if review.content|length > 100 %}...{% endif %}</span>
+                </td>
+                <td>
+                    <i class="fa-solid fa-calendar text-secondary me-1"></i>
+                    {{ review.created_at.strftime('%d/%m/%Y') if review.created_at else 'N/A' }}
+                </td>
+                <td>
+                    {% set status_value = review.status.value if review.status.value else review.status %}
+                    {% if status_value == 'approved' or status_value == 'Approved' %}
+                        <span class="badge bg-success-subtle text-success-emphasis">
+                            <i class="fa-solid fa-circle-check"></i> Aprobada
+                        </span>
+                    {% elif status_value == 'pending' or status_value == 'Pending' %}
+                        <span class="badge bg-warning-subtle text-warning-emphasis">
+                            <i class="fa-solid fa-clock"></i> Pendiente
+                        </span>
+                    {% elif status_value == 'rejected' or status_value == 'Rejected' %}
+                        <span class="badge bg-danger-subtle text-danger-emphasis">
+                            <i class="fa-solid fa-circle-xmark"></i> Rechazada
+                        </span>
+                    {% else %}
+                        <span class="badge bg-secondary-subtle text-secondary-emphasis">
+                            <i class="fa-solid fa-question"></i> {{ status_value }}
+                        </span>
+                    {% endif %}
+                </td>
+                <td>
+                    <a href="{{ url_for('reviews.show', review_id=review.id) }}" class="btn btn-sm btn-outline-primary">
+                        <i class="fa-solid fa-eye me-1"></i>
+                        Ver detalle
+                    </a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="alert alert-info mt-4">
+    <i class="fa-solid fa-info-circle me-2"></i>
+    No se encontraron reseñas
+</div>
+{% endif %}
+
+{{ paginator(pagination, 'reviews.index', args) }}
+
+{% endblock %}

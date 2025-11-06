@@ -1,0 +1,68 @@
+{% macro review_item(id, site_id, user_email, rating, content, status, created_at) -%}
+<tr>
+    <td>
+        {{ user_email }}
+    </td>
+    <td class="text-center">
+        <span class="badge bg-secondary-subtle text-secondary-emphasis">
+            <i class="fa-solid fa-landmark"></i> {{ site_id }}
+        </span>
+    </td>
+    <td>
+        {{ rating_stars(rating) }}
+    </td>
+    <td>
+        <span class="text-break">{{ content[:100] }}{% if content|length > 100 %}...{% endif %}</span>
+    </td>
+    <td>
+        <i class="fa-solid fa-calendar text-secondary me-1"></i>
+        {{ created_at.strftime('%d/%m/%Y') if created_at else 'N/A' }}
+    </td>
+    <td>
+        {{ status_badge(status) }}
+    </td>
+    <td>
+        <a href="{{ url_for('reviews.show', review_id=id) }}" class="btn btn-sm btn-outline-primary">
+            <i class="fa-solid fa-eye me-1"></i>
+            Ver detalle
+        </a>
+    </td>
+</tr>
+{%- endmacro %}
+
+
+{% macro rating_stars(rating) -%}
+<div class="text-warning d-flex gap-1 align-items-center">
+    {% for i in range(1, 6) %}
+        {% if i <= rating %}
+            <i class="fa-solid fa-star"></i>
+        {% else %}
+            <i class="fa-regular fa-star"></i>
+        {% endif %}
+    {% endfor %}
+    <span class="text-muted ms-2">({{ rating }}/5)</span>
+</div>
+{%- endmacro %}
+
+
+{% macro status_badge(status) -%}
+{% set status_value = status.value if status.value else status %}
+{% if status_value == 'approved' or status_value == 'Approved' %}
+<span class="badge bg-success-subtle text-success-emphasis">
+    <i class="fa-solid fa-circle-check"></i> Aprobada
+</span>
+{% elif status_value == 'pending' or status_value == 'Pending' %}
+<span class="badge bg-warning-subtle text-warning-emphasis">
+    <i class="fa-solid fa-clock"></i> Pendiente
+</span>
+{% elif status_value == 'rejected' or status_value == 'Rejected' %}
+<span class="badge bg-danger-subtle text-danger-emphasis">
+    <i class="fa-solid fa-circle-xmark"></i> Rechazada
+</span>
+{% else %}
+<span class="badge bg-secondary-subtle text-secondary-emphasis">
+    <i class="fa-solid fa-question"></i> {{ status_value }}
+</span>
+{% endif %}
+{%- endmacro %}
+

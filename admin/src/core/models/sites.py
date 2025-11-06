@@ -16,6 +16,7 @@ if TYPE_CHECKING:
     from .tags import Tag
     from .provinces import Province
     from .site_images import SiteImage
+    from .reviews import Review
 
 
 class ConservationStatus(enum.Enum):
@@ -73,6 +74,8 @@ class Site(BaseModel):
         "Tag", secondary=sites_tags, back_populates="sites"
     )
     images: Mapped[List["SiteImage"]] = relationship("SiteImage", back_populates="site")
+    reviews: Mapped[List["Review"]] = relationship("Review", back_populates="site")
+
 
     @property
     def lat(self) -> float:

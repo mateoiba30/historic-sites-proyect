@@ -423,3 +423,18 @@ def restore_site(site_id: int, user_id: int) -> bool:
         logger.error(f"Error al restaurar sitio ID {site_id}: {str(e)}")
         db.session.rollback()
         return False
+
+
+def get_active_sites():
+    """Obtener todos los sitios activos para usar en formularios"""
+    try:
+        sites = db.session.query(Site).filter(
+            Site.is_active == True,
+            Site.is_visible == True
+        ).order_by(Site.name.asc()).all()
+        
+        logger.info(f"Obtenidos {len(sites)} sitios activos")
+        return sites
+    except Exception as e:
+        logger.error(f"Error al obtener sitios activos: {str(e)}")
+        return []
