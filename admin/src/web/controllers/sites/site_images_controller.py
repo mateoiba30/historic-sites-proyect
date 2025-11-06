@@ -4,12 +4,10 @@ from src.core.services.sites.site_images_service import get_site_images_by_site_
     get_site_image_by_id, update_site_image as update_site_image_service
 from src.core.services.sites.sites_service import get_site_by_id
 from src.core.utils.logging_config import get_logger
-from src.web.controllers import sites_bp
 from src.web.controllers.sites.sites_controller import TEMPLATE_FOLDER as SITES_TEMPLATE_FOLDER
 from src.web.decorators.auth_decorators import can
 
 site_images_bp = Blueprint('images', __name__, url_prefix='/<int:site_id>/images')
-sites_bp.register_blueprint(site_images_bp)
 
 TEMPLATE_FOLDER = SITES_TEMPLATE_FOLDER + 'images/'
 
@@ -39,7 +37,7 @@ def create(site_id: int):
 
 @site_images_bp.get("/update/<int:image_id>")
 @can("sites_edit")
-def edit(image_id: int):
+def edit(site_id: int, image_id: int):
     """Actualizar una imagen de un sitio histórico"""
     site_image = get_site_image_by_id(image_id)
     count_images = len(site_image.site.images)
@@ -47,14 +45,14 @@ def edit(image_id: int):
         abort(404)
 
     return render_template(
-        TEMPLATE_FOLDER + "images/edit.html.jinja",
+        TEMPLATE_FOLDER + "edit.html.jinja",
         image=site_image,
         image_id=image_id,
         count_images=count_images,
     )
 
 
-@site_images_bp.post("/images/store/<int:site_id>")
+@site_images_bp.post("/store")
 @can("sites_create")
 def store(site_id: int):
     """Guardar imágenes de un sitio histórico"""
@@ -105,9 +103,9 @@ def store(site_id: int):
     return redirect(url_for("sites.images.index", site_id=site_id))
 
 
-@site_images_bp.post("/images/update/<int:image_id>")
+@site_images_bp.post("/update/<int:image_id>")
 @can("sites_edit")
-def update(image_id: int):
+def update(site_id: int, image_id: int):
     """Actualizar una imagen de un sitio histórico"""
     site_image = get_site_image_by_id(image_id)
     if not site_image:
@@ -129,7 +127,7 @@ def update(image_id: int):
     return redirect(url_for("sites.images.index", site_id=site_image.site_id))
 
 
-@site_images_bp.post("/images/destroy/<int:site_id>/<int:image_id>")
+@site_images_bp.post("/destroy/<int:image_id>")
 @can("sites_destroy")
 def destroy(site_id: int, image_id: int):
     """Eliminar una imagen de un sitio histórico"""

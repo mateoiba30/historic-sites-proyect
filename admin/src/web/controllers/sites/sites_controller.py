@@ -31,7 +31,7 @@ from src.web.decorators.auth_decorators import can
 sites_bp = Blueprint("sites", __name__, url_prefix="/sites")
 
 TEMPLATE_FOLDER = "/pages/sites/"
-TEMPLATE_FOLDER_EVENTS = "/pages/site_events/"
+TEMPLATE_FOLDER_EVENTS = TEMPLATE_FOLDER + "site_events/"
 
 logger = get_logger(__name__)
 
