@@ -108,13 +108,14 @@ def store(site_id: int):
 def update(site_id: int, image_id: int):
     """Actualizar una imagen de un sitio histórico"""
     site_image = get_site_image_by_id(image_id)
+
     if not site_image:
         abort(404)
 
     updated_image = update_site_image_service(
         title=request.form.get("title", "").strip(),
         description=request.form.get("description", "").strip(),
-        is_cover=bool(request.form.get("is_cover", False)),
+        is_cover=bool(request.form.get("is_cover", site_image.is_cover)),
         order=int(request.form.get("order", 0)),
         image_id=image_id,
     )
