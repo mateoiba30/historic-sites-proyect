@@ -7,7 +7,7 @@ from wtforms import (
 from wtforms.validators import Length, Optional, Email
 from src.web.utils.form_filters import converter_builder
 
-from src.core.services.sites_service import get_active_sites
+from src.core.services.sites.sites_service import get_active_sites
 
 
 class FilterReviewsForm(FlaskForm):

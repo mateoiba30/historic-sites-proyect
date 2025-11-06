@@ -6,8 +6,7 @@
 
 {{ navbar([
     { 'href': url_for('sites.index'), 'value': 'Sitios históricos', 'permission': 'sites_index' },
-    { 'href': '/propuestas', 'value': 'Propuestas' },
-    { 'href': '/reseñas', 'value': 'Reseñas' },
+    { 'href': url_for('reviews.index'), 'value': 'Reseñas' },
     { 'href': url_for('users.index'), 'value': 'Usuarios', 'permission': 'users_index' },
     { 'href': url_for('tags.index'), 'value': 'Tags', 'permission': 'tags_index' },
     { 'href': url_for('feature_flags.index'), 'value': 'Feature Flags', 'permission': 'feature_flags_index'},

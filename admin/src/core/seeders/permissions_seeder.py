@@ -6,7 +6,7 @@ from src.core.models.roles import Role
 def run():
     admin = db.session.query(Role).filter_by(name="admin").first()
     editor = db.session.query(Role).filter_by(name="editor").first()
-    public = db.session.query(Role).filter_by(name="public").first()
+    moderator = db.session.query(Role).filter_by(name="moderator").first()
 
     permissions = [
         # Permisos para sites:
@@ -36,7 +36,11 @@ def run():
         Permission(name='users_block', roles=[admin]),
 
         # Permisos para reviews:
-        Permission(name='reviews_index', roles=[admin, editor]),
+        Permission(name='reviews_index', roles=[admin, editor, moderator]),
+        Permission(name='reviews_show', roles=[admin, editor, moderator]),
+        Permission(name='reviews_approve', roles=[admin, editor, moderator]),
+        Permission(name='reviews_reject', roles=[admin, editor, moderator]),
+        Permission(name='reviews_destroy', roles=[admin, editor, moderator]),
 
         # Permisos para feature flags:
         Permission(name='feature_flag_index', roles=[]),   # solo sysadmin

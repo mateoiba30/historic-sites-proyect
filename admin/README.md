@@ -98,3 +98,6 @@ Al seguir esta estructura, se puede deducir rápidamente la ubicación de una vi
 - Editor:
   - correo: `editor@example.com`
   - contraseña: `password123`
+- Moderador:
+  - correo: `modeartor@example.com`
+  - contraseña: `password123`

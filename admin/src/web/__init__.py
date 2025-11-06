@@ -49,7 +49,7 @@ def create_app(env="development", static_folder="../../static"):
         if not is_authenticated():
             return redirect(url_for('auth.login'))
         if g.user.role.name == 'moderator':
-            return redirect('/reseñas')  # TODO: reemplazar por url_for
+            return redirect(url_for('reviews.index'))
         return redirect(url_for("sites.index"))
 
     return app
