@@ -24,7 +24,7 @@
     <div class="row g-4 mt-2">
         {% for user in pagination.items %}
             <div class="col-sm-6 col-lg-4">
-                {{ user_item(user.id, user.first_name, user.last_name, user.email, user.is_active, user.role_id) }}
+                {{ user_item(user) }}
             </div>
         {% else %}
             <div class="alert alert-info mt-4">

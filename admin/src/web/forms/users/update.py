@@ -65,6 +65,7 @@ class UpdateUserForm(FlaskForm):
             ("", "-- seleccione una opción --"),
             ("admin", "Administrador"),
             ("editor", "Editor"),
+            ("moderator", "Moderador"),
         ],
         default="",
         validators=[

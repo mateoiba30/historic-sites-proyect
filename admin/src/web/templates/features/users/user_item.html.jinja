@@ -1,23 +1,27 @@
-{% macro user_item(id, first_name, last_name, email, is_active, role_id) -%}
+{% macro user_item(user) -%}
     <a
-        href="{{ url_for('users.show', user_id=id) }}"
+        href="{{ url_for('users.show', user_id=user.id) }}"
         class="bg-body-tertiary p-3 rounded shadow d-block text-decoration-none text-reset h-100"
     >
-        <h3 class="h4 mb-1 text-truncate">{{ first_name }} {{ last_name }}</h3>
-        <p class="text-secondary mb-2">{{ email }}</p>
+        <h3 class="h4 mb-1 text-truncate">{{ user.first_name }} {{ user.last_name }}</h3>
+        <p class="text-secondary mb-2">{{ user.email }}</p>
         <div class="d-flex gap-2">
-            {{ role_badge(role_id) }}
-            {{ status_badge(is_active) }}
+            {{ status_badge(user.is_active) }}
+            {{ role_badge(user.is_sysadmin, user.role_id) }}
         </div>
     </a>
 {%- endmacro %}
 
 
-{% macro role_badge(role_id) -%}
-    {% if role_id == 1 %}
+{% macro role_badge(is_sysadmin, role_id) -%}
+    {% if is_sysadmin %}
+        <span class="badge bg-dark-subtle text-dark-emphasis">Sysadmin</span>
+    {% elif role_id == 1 %}
         <span class="badge bg-primary-subtle text-primary-emphasis">Admin</span>
     {% elif role_id == 2 %}
         <span class="badge bg-warning-subtle text-warning-emphasis">Editor</span>
+    {% elif role_id == 3 %}
+        <span class="badge bg-info-subtle text-info-emphasis">Moderador</span>
     {% endif %}
 {%- endmacro %}
 

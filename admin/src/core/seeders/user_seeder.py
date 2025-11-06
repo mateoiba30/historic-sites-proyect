@@ -7,37 +7,44 @@ from src.core.factories.user_factory import UserFactory, HASHED_PASSWORD
 def run():
     sysadmin = db.session.query(User).filter_by(email="sysadmin@example.com").first()
     if not sysadmin:
-        sysadmin = User(
+        db.session.add(User(
             email="sysadmin@example.com",
             first_name="System",
             last_name="Admin",
             role=db.session.query(Role).filter_by(name="admin").first(),
             is_sysadmin=True,
             password=HASHED_PASSWORD,
-        )
-        db.session.add(sysadmin)
+        ))
 
     admin = db.session.query(User).filter_by(email="admin@example.com").first()
     if not admin:
-        admin = User(
+        db.session.add(User(
             email="admin@example.com",
             first_name="Admin",
             last_name="User",
             role=db.session.query(Role).filter_by(name="admin").first(),
             password=HASHED_PASSWORD,
-        )
-        db.session.add(admin)
+        ))
 
     editor = db.session.query(User).filter_by(email="editor@example.com").first()
     if not editor:
-        editor = User(
+        db.session.add(User(
             email="editor@example.com",
             first_name="Editor",
             last_name="User",
             role=db.session.query(Role).filter_by(name="editor").first(),
             password=HASHED_PASSWORD,
-        )
-        db.session.add(editor)
+        ))
+
+    moderator = db.session.query(User).filter_by(email="moderator@example.com").first()
+    if not moderator:
+        db.session.add(User(
+            email="moderator@example.com",
+            first_name="Moderator",
+            last_name="User",
+            role=db.session.query(Role).filter_by(name="moderator").first(),
+            password=HASHED_PASSWORD,
+        ))
 
     # Crear otros usuarios
     UserFactory.create_batch(40)

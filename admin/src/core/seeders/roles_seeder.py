@@ -6,7 +6,7 @@ def run():
     roles = [
         Role(name="admin", display_name="Administrador"),
         Role(name="editor", display_name="Editor"),
-        Role(name="public", display_name="Usuario público"),
+        Role(name="moderator", display_name="Moderador"),
     ]
 
     for role in roles:
