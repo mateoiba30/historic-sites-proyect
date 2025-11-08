@@ -5,7 +5,6 @@ import { Search, ChevronDown } from 'lucide-vue-next' //para el CTA
 import Text from './Text.vue'
 import { Input } from '@/components/ui/input/index'
 import { Button } from '@/components/ui/button/index'
-import SitesFilters from '@/components/sites/SitesFilters.vue'
 
 
 const router = useRouter()
@@ -27,18 +26,6 @@ function scrollToHighlights() {
   if (highlights) {
     highlights.scrollIntoView({ behavior: 'smooth' })
   }
-}
-
-function handleFilterChange(filters: any) {
-  const query: Record<string, string> = {}
-
-  if (filters.search) query.search = filters.search
-  if (filters.city) query.city = filters.city
-  if (filters.province) query.province = filters.province
-  if (filters.favorites) query.favorites = '1'
-  if (filters.tags?.length) query.tags = filters.tags.join(',')
-
-  router.push({ name: 'sites.index', query })
 }
 
 </script>
@@ -76,10 +63,6 @@ function handleFilterChange(filters: any) {
           <Button @click="handleSearch" class="h-14 w-14 bg-primary hover:bg-primary/90" aria-label="Buscar">
             <Search class="h-6 w-6" />
           </Button>
-        </div>
-
-        <div class="flex flex-col items-center space-y-4 w-full max-w-xl mt-4">
-          <SitesFilters @filterChange="handleFilterChange" />
         </div>
 
         <div class="absolute bottom-0 text-center">
