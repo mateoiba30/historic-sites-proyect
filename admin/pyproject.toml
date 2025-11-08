@@ -20,7 +20,8 @@ dependencies = [
     "python-slugify (>=8.0.4,<9.0.0)",
     "geoalchemy2 (>=0.18.0,<0.19.0)",
     "shapely (>=2.1.2,<3.0.0)",
-    "minio (>=7.2.18,<8.0.0)"
+    "minio (>=7.2.18,<8.0.0)",
+    "flask-smorest (>=0.46.2,<0.47.0)"
 ]
 
 [tool.poetry]

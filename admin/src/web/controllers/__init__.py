@@ -7,7 +7,7 @@ from src.web.controllers.feature_flags_controller import feature_flags_bp
 from src.web.controllers.reviews_controller import reviews_bp
 
 
-def register_blueprints(app):
+def register_web_blueprints(app):
     app.register_blueprint(auth_bp)
 
     sites_bp.register_blueprint(site_images_bp)

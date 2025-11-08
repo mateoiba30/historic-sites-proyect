@@ -1,3 +1,5 @@
+# histori.ar
+
 ## Diagrama de la base de datos
 
 ![Diagrama de la base de datos (07-10-2025)](.readme_assets/pds.png)
@@ -73,7 +75,11 @@ Al seguir esta estructura, se puede deducir rápidamente la ubicación de una vi
     - Las opciones `--seed` o `-s` _seedean_ la base de datos luego de reconstruirla: `flask --app main.py db-reset -s`
 - _Seedear_ la base de datos: `flask --app main.py db-seed`
 - **Levantar la aplicación `flask --app main.py run --debug`**
-    - http://localhost:5000/
+    - http://localhost:5000/: home del portal de administración.
+    - http://localhost:5000/api/docs: documentación de la API con Swagger-UI.
+    - http://localhost:5000/api/docs/openapi.json: especificación OpenAPI.
+- - **Levantar la aplicación usando HTTPS `flask --app main.py run --debug --cert adhoc`**
+    - https://localhost:5000/: contiene el back-office.
 
 ### Docker
 

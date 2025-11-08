@@ -1,6 +1,7 @@
 from dotenv import load_dotenv
 from flask import Flask, redirect, url_for, g
 
+from src.api import create_api
 from src.core.utils.config import config
 from src.core.utils.bcrypt import bcrypt_init
 from src.core.utils.csrf import csrf_init
@@ -8,7 +9,7 @@ from src.core.utils.db import db_init
 from src.core.utils.session import session_init
 from src.core.utils.logging_config import setup_logging
 from src.core.utils.storage import storage_init
-from src.web.controllers import register_blueprints
+from src.web.controllers import register_web_blueprints
 from src.web.utils.jinja_filters import register_custom_jinja_filters
 from src.web.handlers.http_errors import register_error_handlers
 from src.web.middlewares import register_middlewares
@@ -33,7 +34,7 @@ def create_app(env="development", static_folder="../../static"):
     storage_init(app)
 
     # Registers:
-    register_blueprints(app)
+    register_web_blueprints(app)
     register_custom_jinja_filters(app)
     register_custom_jinja_functions(app)
     register_error_handlers(app)
@@ -41,7 +42,6 @@ def create_app(env="development", static_folder="../../static"):
 
     if env == "development":
         from src.cli.cli_actions import register_cli_commands
-
         register_cli_commands(app)
 
     @app.get("/")
@@ -51,5 +51,7 @@ def create_app(env="development", static_folder="../../static"):
         if g.user.role.name == 'moderator':
             return redirect(url_for('reviews.index'))
         return redirect(url_for("sites.index"))
+
+    create_api(app)
 
     return app
