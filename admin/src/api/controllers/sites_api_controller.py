@@ -8,7 +8,7 @@ from src.api.schemas.sites_schemas import (
     ErrorResponseSchema,
 )
 from src.core.services.sites.sites_service import get_sites_filtered, get_site_by_id
-from flask_smorest import abort as smorest_abort
+from flask import abort
 
 sites_api_bp = Blueprint(
     "api_sites",
@@ -28,7 +28,7 @@ class Site(MethodView):
         """
         site = get_site_by_id(site_id)
         if not site:
-            smorest_abort(404, error={"code": "not_found", "message": "Site not found"})
+            abort(404, description="Site not found")
         return site
 
 

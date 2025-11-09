@@ -7,7 +7,7 @@ def feature_flag_middlewares(app):
    
     @app.before_request
     def check_admin_maintenance():
-        EXCEPTIONS_PATHS = ["/static/", "/auth/"]
+        EXCEPTIONS_PATHS = ["/static/", "/auth/", "/api"]
         flag = get_flag("admin_maintenance_mode")
         if (
             not (flag and flag.is_active) or
