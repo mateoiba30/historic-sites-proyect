@@ -1,5 +1,6 @@
 from flask.views import MethodView
 from flask_smorest import Blueprint
+
 from flask import abort, g
 
 from src.api.schemas.sites_schemas import (
@@ -16,6 +17,9 @@ from src.core.services.sites.sites_service import (
 )
 from src.core.models.sites import ConservationStatus
 from src.core.services.auth_service import is_authenticated
+from src.core.utils.logging_config import get_logger
+
+logger = get_logger(__name__)
 
 sites_api_bp = Blueprint(
     "api_sites",
@@ -23,6 +27,28 @@ sites_api_bp = Blueprint(
     url_prefix="/sites",
     description="Operaciones para sitios históricos",
 )
+
+
+@sites_api_bp.errorhandler(422)
+def handle_validation_error(error):
+    """Maneja errores de validación de Marshmallow"""
+
+    # Extraer los mensajes, eliminando el nivel "json" si existe
+    messages = error.data.get("messages", {})
+    if "json" in messages:
+        # Si hay un nivel "json", usar su contenido directamente
+        details = messages["json"]
+    else:
+        # Si no hay nivel "json", usar los mensajes directamente
+        details = messages
+
+    return {
+        "error": {
+            "code": "invalid_data",
+            "message": "Invalid input data",
+            "details": details,
+        }
+    }, 400
 
 
 # IMPORTANTE: La ruta más específica debe ir ANTES de la ruta genérica
@@ -42,7 +68,7 @@ class Site(MethodView):
 @sites_api_bp.route("/")
 class Sites(MethodView):
     @sites_api_bp.arguments(SitesQueryArgsSchema, location="query")
-    @sites_api_bp.response(200, SiteSchema)
+    @sites_api_bp.response(200, SitesListResponseSchema)
     def get(self, args):
         """
         Obtener un listado de sitios históricos filtrado y paginado.
@@ -69,7 +95,8 @@ class SiteInsert(MethodView):
         Crear un nuevo sitio histórico.
         """
         data["conservation_status"] = ConservationStatus(data["conservation_status"])
+
         site = create_site(**data, images=None, user_id=1)
         if not site:
-            abort(500, description="Failed to create site")
+            abort(500, description="An unexpected error occurred")
         return site

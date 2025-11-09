@@ -20,7 +20,7 @@ def get_error_code_for_api(code: int, message: str):
         405: "method_not_allowed",
         408: "request_timeout",
         429: "too_many_requests",
-        500: "internal_server_error",
+        500: "server_error",
         502: "bad_gateway",
         503: "service_unavailable",
         504: "gateway_timeout",
