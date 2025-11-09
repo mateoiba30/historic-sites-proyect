@@ -1,7 +1,13 @@
 from flask.views import MethodView
 from flask_smorest import Blueprint
 
-from src.api.schemas.sites_schemas import SiteQueryArgsSchema, SiteSchema
+from src.api.schemas.sites_schemas import (
+    SiteQueryArgsSchema,
+    SiteSchema,
+    SitesListResponseSchema,
+    PaginationMetaSchema,
+)
+from src.core.services.sites.sites_service import get_sites_filtered
 
 sites_api_bp = Blueprint(
     "api_sites",
@@ -14,10 +20,19 @@ sites_api_bp = Blueprint(
 @sites_api_bp.route("/")
 class Sites(MethodView):
     @sites_api_bp.arguments(SiteQueryArgsSchema, location="query")
-    @sites_api_bp.response(200, SiteSchema(many=True))
+    @sites_api_bp.response(200, SitesListResponseSchema)
     def get(self, args):
         """
         Obtener un listado de sitios históricos filtrado y paginado.
         """
 
-        return None
+        sites = get_sites_filtered()
+        print(sites.items)
+        return {
+            "data": sites.items,
+            "meta": {
+                "page": sites.page,
+                "per_page": sites.per_page,
+                "total": sites.total,
+            },
+        }

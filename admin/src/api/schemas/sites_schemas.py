@@ -12,7 +12,7 @@ class SiteSchema(ma.Schema):
     lat = ma.fields.Float()
     lon = ma.fields.Float()
     tags = ma.fields.List(ma.fields.Str())
-    state_of_conservation = ma.fields.Str()
+    conservation_status = ma.fields.Str()
     inserted_at = ma.fields.DateTime()
     updated_at = ma.fields.DateTime()
 
