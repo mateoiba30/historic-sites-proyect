@@ -30,7 +30,7 @@ class SiteSchema(ma.Schema):
                 "province": (
                     data.province.slug if data.province else None
                 ),  # Extraer nombre de la provincia
-                "country": "Argentina",  # Campo no disponible en el modelo
+                "country": "AR",  # Campo no disponible en el modelo
                 "lat": data.lat,  # Propiedad del modelo
                 "lon": data.lng,  # Propiedad lng mapeada a lon
                 "tags": (
@@ -47,7 +47,7 @@ class SiteSchema(ma.Schema):
         return data
 
 
-class SiteQueryArgsSchema(ma.Schema):
+class SitesQueryArgsSchema(ma.Schema):
     name = ma.fields.Str(required=False)
     description = ma.fields.Str(required=False)
     city = ma.fields.Str(required=False)
@@ -79,3 +79,16 @@ class PaginationMetaSchema(ma.Schema):
 class SitesListResponseSchema(ma.Schema):
     data = ma.fields.List(ma.fields.Nested(SiteSchema), required=True)
     meta = ma.fields.Nested(PaginationMetaSchema, required=True)
+
+
+class ErrorDetailSchema(ma.Schema):
+    """Esquema para los detalles del error"""
+
+    code = ma.fields.Str(required=True)
+    message = ma.fields.Str(required=True)
+
+
+class ErrorResponseSchema(ma.Schema):
+    """Esquema para respuestas de error"""
+
+    error = ma.fields.Nested(ErrorDetailSchema, required=True)
