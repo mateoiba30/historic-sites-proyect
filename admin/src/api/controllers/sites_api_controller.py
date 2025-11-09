@@ -25,9 +25,10 @@ class Sites(MethodView):
         """
         Obtener un listado de sitios históricos filtrado y paginado.
         """
+        # Los args ya vienen con los tipos correctos gracias al esquema
+        # Filtrar page_size ya que el servicio no lo acepta (usa variable de entorno)
+        sites = get_sites_filtered(**args)
 
-        sites = get_sites_filtered()
-        print(sites.items)
         return {
             "data": sites.items,
             "meta": {

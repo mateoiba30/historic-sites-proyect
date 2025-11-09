@@ -12,17 +12,51 @@ class SiteSchema(ma.Schema):
     lat = ma.fields.Float()
     lon = ma.fields.Float()
     tags = ma.fields.List(ma.fields.Str())
-    conservation_status = ma.fields.Str()
+    state_of_conservation = ma.fields.Str()
     inserted_at = ma.fields.DateTime()
     updated_at = ma.fields.DateTime()
+
+    @ma.pre_dump
+    def transform_data(self, data, **kwargs):
+        """Transforma los datos del modelo Site al formato esperado por el esquema"""
+        # Si el objeto es un Site de SQLAlchemy, convertir a diccionario
+        if hasattr(data, "full_description") and hasattr(data, "conservation_status"):
+            site_dict = {
+                "id": data.id,
+                "name": data.name,
+                "short_description": data.short_description,
+                "description": data.full_description,  # Mapear full_description a description
+                "city": data.city,
+                "province": (
+                    data.province.slug if data.province else None
+                ),  # Extraer nombre de la provincia
+                "country": "Argentina",  # Campo no disponible en el modelo
+                "lat": data.lat,  # Propiedad del modelo
+                "lon": data.lng,  # Propiedad lng mapeada a lon
+                "tags": (
+                    [tag.name for tag in data.tags] if data.tags else []
+                ),  # Extraer nombres de tags
+                "state_of_conservation": (
+                    data.conservation_status.value if data.conservation_status else None
+                ),  # Extraer valor del enum
+                "inserted_at": data.created_at,  # Mapear created_at a inserted_at
+                "updated_at": data.updated_at,
+            }
+            return site_dict
+        # Si ya es un diccionario, retornarlo sin modificar
+        return data
 
 
 class SiteQueryArgsSchema(ma.Schema):
     name = ma.fields.Str(required=False)
     description = ma.fields.Str(required=False)
     city = ma.fields.Str(required=False)
-    province = ma.fields.Str(required=False)
-    tags = ma.fields.List(ma.fields.Str(), required=False)
+    province = ma.fields.Int(
+        required=False, allow_none=True
+    )  # Convertido a Int para coincidir con el servicio
+    tags = ma.fields.List(
+        ma.fields.Int(), required=False
+    )  # Convertido a List[Int] para coincidir con el servicio
     order_by = ma.fields.Str(required=False)
 
     lat = ma.fields.Float(required=False, allow_none=True)

@@ -183,6 +183,7 @@ def get_sites_filtered(
     visibility: Optional[str] = None,
     page: int = 1,
     is_sysadmin: bool = False,
+    page_size: Optional[int] = None,
 ):
     """
     Obtener un listado paginado dado los parámetros dados
@@ -202,7 +203,7 @@ def get_sites_filtered(
     )
 
     # Paginación
-    per_page = int(getenv("PAGINATION_SIZE", 24))
+    per_page = page_size if page_size else int(getenv("PAGINATION_SIZE", 24))
     return query.paginate(page=page, per_page=per_page, error_out=False)
 
 
@@ -428,11 +429,13 @@ def restore_site(site_id: int, user_id: int) -> bool:
 def get_active_sites():
     """Obtener todos los sitios activos para usar en formularios"""
     try:
-        sites = db.session.query(Site).filter(
-            Site.is_active == True,
-            Site.is_visible == True
-        ).order_by(Site.name.asc()).all()
-        
+        sites = (
+            db.session.query(Site)
+            .filter(Site.is_active == True, Site.is_visible == True)
+            .order_by(Site.name.asc())
+            .all()
+        )
+
         logger.info(f"Obtenidos {len(sites)} sitios activos")
         return sites
     except Exception as e:
