@@ -1,4 +1,6 @@
 import marshmallow as ma
+from marshmallow import validate
+from src.core.models.sites import ConservationStatus
 
 
 class SiteSchema(ma.Schema):
@@ -63,11 +65,64 @@ class SitesQueryArgsSchema(ma.Schema):
     lon = ma.fields.Float(required=False, allow_none=True)
     radius = ma.fields.Float(required=False, allow_none=True)
 
-    page = ma.fields.Int(load_default=1)
-    page_size = ma.fields.Int(load_default=10)
+    page = ma.fields.Int(
+        load_default=1,
+        validate=validate.Range(min=1, error="Must be greater than 0"),
+    )
+    per_page = ma.fields.Int(
+        load_default=10,
+        validate=validate.Range(min=1, max=100, error="Must be between 1 and 100"),
+    )
 
     class Meta:
         unknown = ma.EXCLUDE
+
+
+class SiteInsertArgsSchema(ma.Schema):
+    name = ma.fields.Str(
+        required=True,
+        validate=validate.Length(max=128, error="Name must not exceed 128 characters"),
+    )
+    short_description = ma.fields.Str(
+        required=True,
+        validate=validate.Length(
+            max=255, error="Short description must not exceed 255 characters"
+        ),
+    )
+    full_description = ma.fields.Str(required=True)
+    conservation_status = ma.fields.Str(
+        required=True,
+        validate=validate.OneOf(
+            [status.value for status in ConservationStatus],
+            error=f"Must be one of: {', '.join([status.value for status in ConservationStatus])}",
+        ),
+    )
+    inauguration_date = ma.fields.Int(required=True)
+    category_id = ma.fields.Int(required=True)
+    is_visible = ma.fields.Bool(required=True)
+    tags = ma.fields.List(
+        ma.fields.Int(),
+        required=True,
+        validate=validate.Length(min=1, error="At least one tag is required"),
+    )
+    lat = ma.fields.Float(
+        required=True,
+        validate=validate.Range(
+            min=-90, max=90, error="Latitude must be between -90 and 90"
+        ),
+    )
+    lng = ma.fields.Float(
+        required=True,
+        validate=validate.Range(
+            min=-180, max=180, error="Longitude must be between -180 and 180"
+        ),
+    )
+    province = ma.fields.Int(required=True)
+    city = ma.fields.Str(
+        required=True,
+        validate=validate.Length(max=128, error="City must not exceed 128 characters"),
+    )
+    images = ma.fields.List(ma.fields.Raw(), required=False, load_default=list)
 
 
 class PaginationMetaSchema(ma.Schema):

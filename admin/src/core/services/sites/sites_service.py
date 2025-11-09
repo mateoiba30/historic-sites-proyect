@@ -50,8 +50,9 @@ def create_site(
         db.session.add(site)
         db.session.flush()  # asigna site.id sin hacer el commit
 
-        for image_form in images:
-            store_image_v2(site, image_form.data)
+        if images:
+            for image_form in images:
+                store_image_v2(site, image_form.data)
 
         db.session.commit()
 
@@ -183,7 +184,7 @@ def get_sites_filtered(
     visibility: Optional[str] = None,
     page: int = 1,
     is_sysadmin: bool = False,
-    page_size: Optional[int] = None,
+    per_page: Optional[int] = None,
 ):
     """
     Obtener un listado paginado dado los parámetros dados
@@ -203,7 +204,7 @@ def get_sites_filtered(
     )
 
     # Paginación
-    per_page = page_size if page_size else int(getenv("PAGINATION_SIZE", 24))
+    per_page = per_page if per_page else int(getenv("PAGINATION_SIZE", 24))
     return query.paginate(page=page, per_page=per_page, error_out=False)
 
 

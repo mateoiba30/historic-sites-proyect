@@ -42,7 +42,6 @@ def render_error(code: int, message: str, description: str, error: str):
                     "error": {
                         "code": get_error_code_for_api(code, message),
                         "message": description,
-                        "details": error.description,
                     }
                 }
             ),
