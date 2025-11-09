@@ -93,7 +93,7 @@ class SiteInsert(MethodView):
             "province_id": data["province"],
             "city": data["city"],
             "images": data.get("images", []),  # Opcional, por defecto lista vacía
-            "user_id": g.user.id,
+            "user_id": 1,
         }
 
         site = create_site(**site_data)
