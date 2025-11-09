@@ -64,39 +64,12 @@ class Sites(MethodView):
 class SiteInsert(MethodView):
     @sites_api_bp.arguments(SiteInsertArgsSchema, location="json")
     @sites_api_bp.response(201, SiteSchema)
-    @sites_api_bp.response(400, ErrorResponseSchema)
-    @sites_api_bp.response(401, ErrorResponseSchema)
-    @sites_api_bp.response(500, ErrorResponseSchema)
     def post(self, data):
         """
         Crear un nuevo sitio histórico.
         """
-        # Verificar autenticación
-        if not is_authenticated() or not hasattr(g, "user") or not g.user:
-            abort(401, description="Authentication required")
-
-        # Convertir conservation_status de string a enum (ya validado por el schema)
-        conservation_status = ConservationStatus(data["conservation_status"])
-
-        # Preparar los argumentos para create_site
-        site_data = {
-            "name": data["name"],
-            "short_description": data["short_description"],
-            "full_description": data["full_description"],
-            "conservation_status": conservation_status,
-            "inauguration_date": data["inauguration_date"],
-            "category_id": data["category_id"],
-            "is_visible": data["is_visible"],
-            "tags_ids": data["tags"],
-            "lat": str(data["lat"]),  # Convertir a string como espera el servicio
-            "lng": str(data["lng"]),  # Convertir a string como espera el servicio
-            "province_id": data["province"],
-            "city": data["city"],
-            "images": data.get("images", []),  # Opcional, por defecto lista vacía
-            "user_id": 1,
-        }
-
-        site = create_site(**site_data)
+        data["conservation_status"] = ConservationStatus(data["conservation_status"])
+        site = create_site(**data, images=None, user_id=1)
         if not site:
             abort(500, description="Failed to create site")
         return site

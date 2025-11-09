@@ -100,7 +100,7 @@ class SiteInsertArgsSchema(ma.Schema):
     inauguration_date = ma.fields.Int(required=True)
     category_id = ma.fields.Int(required=True)
     is_visible = ma.fields.Bool(required=True)
-    tags = ma.fields.List(
+    tags_ids = ma.fields.List(
         ma.fields.Int(),
         required=True,
         validate=validate.Length(min=1, error="At least one tag is required"),
@@ -117,12 +117,11 @@ class SiteInsertArgsSchema(ma.Schema):
             min=-180, max=180, error="Longitude must be between -180 and 180"
         ),
     )
-    province = ma.fields.Int(required=True)
+    province_id = ma.fields.Int(required=True)
     city = ma.fields.Str(
         required=True,
         validate=validate.Length(max=128, error="City must not exceed 128 characters"),
     )
-    images = ma.fields.List(ma.fields.Raw(), required=False, load_default=list)
 
 
 class PaginationMetaSchema(ma.Schema):
