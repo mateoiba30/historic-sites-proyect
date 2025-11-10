@@ -1,13 +1,12 @@
 from flask.views import MethodView
 from flask_smorest import Blueprint
 
-from flask import abort, g
+from flask import abort
 
 from src.api.schemas.sites_schemas import (
     SitesQueryArgsSchema,
     SiteSchema,
     SitesListResponseSchema,
-    ErrorResponseSchema,
     SiteInsertArgsSchema,
 )
 from src.core.services.sites.sites_service import (
@@ -16,13 +15,12 @@ from src.core.services.sites.sites_service import (
     create_site,
 )
 from src.core.models.sites import ConservationStatus
-from src.core.services.auth_service import is_authenticated
 from src.core.utils.logging_config import get_logger
 
 logger = get_logger(__name__)
 
 sites_api_bp = Blueprint(
-    "api_sites",
+    "api-sites",
     __name__,
     url_prefix="/sites",
     description="Operaciones para sitios históricos",
