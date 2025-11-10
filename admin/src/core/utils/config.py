@@ -29,13 +29,18 @@ class ProductionConfig(Config):
 
 class DevelopmentConfig(Config):
     SECRET_KEY = os.getenv("SECRET_KEY")
+
     SQLALCHEMY_DATABASE_URI = os.getenv("DATABASE_URL")
     SQLALCHEMY_TRACK_MODIFICATIONS = False
+
     MINIO_SERVER = os.getenv("MINIO_SERVER")
     MINIO_ACCESS_KEY = os.getenv("MINIO_ACCESS_KEY")
     MINIO_SECRET_KEY = os.getenv("MINIO_SECRET_KEY")
     MINIO_SECURE = os.getenv("MINIO_SECURE") == True
     MINIO_BUCKET = os.getenv("MINIO_BUCKET")
+
+    GOOGLE_CLIENT_ID=os.getenv("GOOGLE_CLIENT_ID")
+    GOOGLE_CLIENT_SECRET=os.getenv("GOOGLE_CLIENT_SECRET")
 
 
 class TestingConfig(Config):
