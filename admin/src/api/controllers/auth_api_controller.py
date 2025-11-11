@@ -1,6 +1,8 @@
-from flask import redirect, request, url_for, jsonify
-from flask_smorest import Blueprint
+from flask import redirect, request, url_for, current_app, make_response
+from flask_smorest import Blueprint, abort
 
+from src.api.schemas.user_schemas import CurrentUserSchema
+from src.core.services.jwt_service import create_user_access_token
 from src.core.services.users_service import get_user_by_email, create_public_user
 from src.core.services import oatuh_google_service
 
@@ -19,35 +21,45 @@ def google_login():
 
 
 @auth_api_bp.get('/google/callback')
+@auth_api_bp.response(200, CurrentUserSchema)
 def google_callback():
     """
     Gestionar el callback de inicio de sesión de Google.
 
     Obtiene la información del usuario desde OAuth, crea una entrada para el usuario en la BD (si no existe) y
     establece las cookies HTTP only con el JWT access token.
-
-    ---
-
-    TODO: refresh y registro de tokens válidos.
     """
 
-    # Get authorization code Google sent back to you
     userinfo = oatuh_google_service.get_user_info_from_callback_code(request.args.get("code"))
 
     # You want to make sure their email is verified. The user authenticated with Google, authorized your app,
-    # and now you've verified their email through Google!
+    # and now you've verified their email through Google!:
     if not userinfo.get("email_verified"):
-        return "User email not available or not verified by Google.", 400
+        abort(400, message="El correo electrónico no está verificado por Google o no está disponible.")
 
     email = userinfo["email"]
-
     user = get_user_by_email(email)
+
     if not user:
         user = create_public_user(email, userinfo["given_name"], userinfo["family_name"])
+    elif user.is_blocked or not user.is_active:
+        abort(403, message="La cuenta de usuario está bloqueada o inactiva")
 
-    return {
-        "user": user.__repr__(),
-    }
+    access_token = create_user_access_token(user)
+
+    response = make_response(CurrentUserSchema().dump(user), 200)
+
+    # Set tokens in HTTP_ONLY secure cookies
+    response.set_cookie(
+        "access_token_cookie",
+        access_token,
+        max_age=60 * 60,  # 1 hour
+        httponly=True,
+        secure=current_app.config.get("JWT_COOKIE_SECURE", True),
+        samesite="Lax"
+    )
+
+    return response
 
     # TODO: generar access_token y refresh_token con cookies HTTP_ONLY. Enviar
     # Etapa 1: access_token

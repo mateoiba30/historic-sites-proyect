@@ -7,5 +7,5 @@ from .provinces import Province
 from .users import User
 from .roles import Role
 from .permissions import Permission
-
+from .site_images import SiteImage
 from .feature_flags import FeatureFlag

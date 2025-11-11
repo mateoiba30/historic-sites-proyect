@@ -1,11 +1,13 @@
 from src.api.controllers import register_api_blueprints
 from src.api.utils.api import api, api_init
+from src.api.utils.jwt import jwt_init
 from src.core.utils.csrf import csrf
 
 
 def create_api(app):
     # Initializers:
     api_init(app)
+    jwt_init(app)
 
     # Registers:
     register_api_blueprints(api)
