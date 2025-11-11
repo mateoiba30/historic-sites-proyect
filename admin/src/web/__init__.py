@@ -1,3 +1,4 @@
+import os
 from dotenv import load_dotenv
 from flask import Flask, redirect, url_for, g
 
@@ -43,6 +44,10 @@ def create_app(env="development", static_folder="../../static"):
     if env == "development":
         from src.cli.cli_actions import register_cli_commands
         register_cli_commands(app)
+
+        # Permitir JWT sin HTTPS en desarrollo:
+        os.environ['OAUTHLIB_INSECURE_TRANSPORT'] = '1'
+
 
     @app.get("/")
     def home():
