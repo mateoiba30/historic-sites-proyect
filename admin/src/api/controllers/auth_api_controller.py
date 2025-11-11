@@ -1,4 +1,5 @@
 from flask import redirect, request, url_for, current_app, make_response
+from flask_jwt_extended import current_user, jwt_required
 from flask_smorest import Blueprint, abort
 
 from src.api.schemas.user_schemas import CurrentUserSchema
@@ -67,8 +68,13 @@ def google_callback():
     # Etapa 3: registro de tokens válidos
 
 
-
-@auth_api_bp.get('logout')
+@auth_api_bp.get('/logout')
 def logout():
     # logout_user()
     return redirect(url_for("index"))
+
+@auth_api_bp.get('/me')
+@jwt_required()
+@auth_api_bp.response(200, CurrentUserSchema)
+def me():
+    return current_user
