@@ -96,7 +96,7 @@ class SiteInsert(MethodView):
         """
         data["conservation_status"] = ConservationStatus(data["conservation_status"])
 
-        site = create_site(**data, images=None, user_id=1)
+        site = create_site(**data, user_id=1, api_call=True)
         if not site:
             abort(500, description="An unexpected error occurred")
         return site
