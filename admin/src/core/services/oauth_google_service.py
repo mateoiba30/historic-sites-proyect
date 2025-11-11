@@ -1,10 +1,13 @@
-from flask import request, current_app, url_for
+from os import getenv
 import requests
 import json
+from flask import request, current_app, url_for
 
-from src.api.utils.oauth import google_oauth_client
+from oauthlib.oauth2 import WebApplicationClient
 
 GOOGLE_DISCOVERY_URL = "https://accounts.google.com/.well-known/openid-configuration"
+
+google_oauth_client = WebApplicationClient(getenv("GOOGLE_CLIENT_ID"))
 
 def get_request_uri():
     # Find out what URL to hit for Google login:

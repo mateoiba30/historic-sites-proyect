@@ -5,7 +5,7 @@ from http import HTTPStatus
 
 from src.api.schemas.user_schemas import CurrentUserSchema
 from src.core.services.users_service import get_user_by_email, create_public_user
-from src.core.services import oatuh_google_service
+from src.core.services import oauth_google_service
 
 
 # [x] Etapa 1: access_token
@@ -24,7 +24,7 @@ auth_api_bp = Blueprint(
 @auth_api_bp.get('/google/login')
 def google_login():
     """Redirigir al usuario a la pantalla de inicio de sesión de Google"""
-    return redirect(oatuh_google_service.get_request_uri())
+    return redirect(oauth_google_service.get_request_uri())
 
 
 @auth_api_bp.get('/google/callback')
@@ -37,7 +37,7 @@ def google_callback():
     establece las cookies HTTP only con el JWT access token.
     """
 
-    userinfo = oatuh_google_service.get_user_info_from_callback_code(request.args.get("code"))
+    userinfo = oauth_google_service.get_user_info_from_callback_code(request.args.get("code"))
 
     # You want to make sure their email is verified. The user authenticated with Google, authorized your app,
     # and now you've verified their email through Google!:
