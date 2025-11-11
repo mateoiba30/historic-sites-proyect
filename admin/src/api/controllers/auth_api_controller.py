@@ -1,11 +1,17 @@
-from flask import redirect, request, url_for, current_app, make_response
-from flask_jwt_extended import current_user, jwt_required
+from flask import redirect, request, make_response, Response
+from flask_jwt_extended import current_user, jwt_required, set_access_cookies, create_access_token, unset_access_cookies
 from flask_smorest import Blueprint, abort
+from http import HTTPStatus
 
 from src.api.schemas.user_schemas import CurrentUserSchema
-from src.core.services.jwt_service import create_user_access_token
 from src.core.services.users_service import get_user_by_email, create_public_user
 from src.core.services import oatuh_google_service
+
+
+# [x] Etapa 1: access_token
+# [ ] Etapa 2: refresh_token
+# [ ] Etapa 3: registro de tokens válidos
+
 
 auth_api_bp = Blueprint(
     "api-auth",
@@ -22,7 +28,7 @@ def google_login():
 
 
 @auth_api_bp.get('/google/callback')
-@auth_api_bp.response(200, CurrentUserSchema)
+@auth_api_bp.response(HTTPStatus.OK, CurrentUserSchema)
 def google_callback():
     """
     Gestionar el callback de inicio de sesión de Google.
@@ -36,7 +42,7 @@ def google_callback():
     # You want to make sure their email is verified. The user authenticated with Google, authorized your app,
     # and now you've verified their email through Google!:
     if not userinfo.get("email_verified"):
-        abort(400, message="El correo electrónico no está verificado por Google o no está disponible.")
+        abort(HTTPStatus.BAD_REQUEST, message="El correo electrónico no está verificado por Google o no está disponible.")
 
     email = userinfo["email"]
     user = get_user_by_email(email)
@@ -44,37 +50,34 @@ def google_callback():
     if not user:
         user = create_public_user(email, userinfo["given_name"], userinfo["family_name"])
     elif user.is_blocked or not user.is_active:
-        abort(403, message="La cuenta de usuario está bloqueada o inactiva")
+        abort(HTTPStatus.FORBIDDEN, message="La cuenta está bloqueada o inactiva")
 
-    access_token = create_user_access_token(user)
-
-    response = make_response(CurrentUserSchema().dump(user), 200)
-
-    # Set tokens in HTTP_ONLY secure cookies
-    response.set_cookie(
-        "access_token_cookie",
-        access_token,
-        max_age=60 * 60,  # 1 hour
-        httponly=True,
-        secure=current_app.config.get("JWT_COOKIE_SECURE", True),
-        samesite="Lax"
-    )
+    access_token = create_access_token(identity=user)
+    response = make_response(CurrentUserSchema().dump(user), HTTPStatus.OK)
+    set_access_cookies(response, access_token)
 
     return response
 
-    # TODO: generar access_token y refresh_token con cookies HTTP_ONLY. Enviar
-    # Etapa 1: access_token
-    # Etapa 2: refresh_token
-    # Etapa 3: registro de tokens válidos
-
 
 @auth_api_bp.get('/logout')
+@jwt_required()
+@auth_api_bp.response(HTTPStatus.NO_CONTENT)
 def logout():
-    # logout_user()
-    return redirect(url_for("index"))
+    """
+    Cerrar sesión.
+
+    Elimina las cookies de sesión.
+    """
+    response = Response(status=HTTPStatus.NO_CONTENT)
+    unset_access_cookies(response)
+    return response
+
 
 @auth_api_bp.get('/me')
 @jwt_required()
-@auth_api_bp.response(200, CurrentUserSchema)
+@auth_api_bp.response(HTTPStatus.OK, CurrentUserSchema)
 def me():
+    """
+    Devuelve la información básica del usuario actual.
+    """
     return current_user

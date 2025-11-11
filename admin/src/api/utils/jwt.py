@@ -8,6 +8,7 @@ def jwt_init(app):
     app.config["JWT_TOKEN_LOCATION"] = ["cookies"]
     app.config["JWT_COOKIE_SECURE"] = app.config.get("JWT_COOKIE_SECURE", True)
 
+
     # identity when creating JWTs and converts it to a JSON serializable format.
     @jwt.user_identity_loader
     def user_identity_lookup(user):
