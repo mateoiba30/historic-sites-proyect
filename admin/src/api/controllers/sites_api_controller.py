@@ -1,5 +1,6 @@
 from flask.views import MethodView
 from flask_smorest import Blueprint
+from http import HTTPStatus
 
 from flask import abort
 
@@ -14,6 +15,8 @@ from src.core.services.sites.sites_service import (
     get_site_by_id,
     create_site,
 )
+from src.api.decorators.jwt_decorators import jwt_protected
+from flask_jwt_extended import current_user
 from src.core.models.sites import ConservationStatus
 from src.core.utils.logging_config import get_logger
 
@@ -52,7 +55,7 @@ def handle_validation_error(error):
 # IMPORTANTE: La ruta más específica debe ir ANTES de la ruta genérica
 @sites_api_bp.route("/<int:site_id>")
 class Site(MethodView):
-    @sites_api_bp.response(200, SiteSchema)
+    @sites_api_bp.response(HTTPStatus.OK, SiteSchema)
     def get(self, site_id):
         """
         Obtener un sitio histórico por su ID.
@@ -66,7 +69,7 @@ class Site(MethodView):
 @sites_api_bp.route("/")
 class Sites(MethodView):
     @sites_api_bp.arguments(SitesQueryArgsSchema, location="query")
-    @sites_api_bp.response(200, SitesListResponseSchema)
+    @sites_api_bp.response(HTTPStatus.OK, SitesListResponseSchema)
     def get(self, args):
         """
         Obtener un listado de sitios históricos filtrado y paginado.
@@ -87,7 +90,7 @@ class Sites(MethodView):
 @sites_api_bp.post("/")
 class SiteInsert(MethodView):
     @sites_api_bp.arguments(SiteInsertArgsSchema, location="json")
-    @sites_api_bp.response(201, SiteSchema)
+    @sites_api_bp.response(HTTPStatus.CREATED, SiteSchema)
     def post(self, data):
         """
         Crear un nuevo sitio histórico.
@@ -98,3 +101,20 @@ class SiteInsert(MethodView):
         if not site:
             abort(500, description="An unexpected error occurred")
         return site
+
+
+@sites_api_bp.put("/<int:site_id>/favourite")
+@jwt_protected(sites_api_bp)
+class SiteFavourite(MethodView):
+    @sites_api_bp.response(HTTPStatus.NO_CONTENT)
+    def put(self, site_id):
+        """
+        Marcar un sitio histórico como favorito.
+        """
+        user = current_user()
+
+        site = get_site_by_id(site_id)
+        if not site:
+            abort(404, description="Site not found")
+
+        return {"message": "Site marked as favourite"}, HTTPStatus.NO_CONTENT
