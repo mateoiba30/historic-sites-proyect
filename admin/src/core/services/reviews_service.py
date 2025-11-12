@@ -1,6 +1,7 @@
-from typing import List, Optional, Union
+from typing import Optional, Union
 from datetime import datetime, date
-from os import getenv
+from flask import current_app
+
 from src.core.utils.logging_config import get_logger
 from src.core.models.reviews import Review, ReviewStatus
 from src.core.utils.db import db
@@ -141,7 +142,7 @@ def get_reviews_filtered(
     )
 
     # Paginación
-    per_page = int(getenv("PAGINATION_SIZE", 24))
+    per_page = current_app.config.get("PAGINATION_SIZE", 24)
     return query.paginate(page=page, per_page=per_page, error_out=False)
 
 

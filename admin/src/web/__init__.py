@@ -45,8 +45,10 @@ def create_app(env="development", static_folder="../../static"):
         from src.cli.cli_actions import register_cli_commands
         register_cli_commands(app)
 
-        # Permitir JWT sin HTTPS en desarrollo:
+    if app.config.get("OAUTHLIB_INSECURE_TRANSPORT"):
         os.environ['OAUTHLIB_INSECURE_TRANSPORT'] = '1'
+    else:
+        os.environ.pop('OAUTHLIB_INSECURE_TRANSPORT', None)
 
 
     @app.get("/")

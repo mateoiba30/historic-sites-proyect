@@ -1,6 +1,5 @@
-from os import getenv
 from typing import Optional, List
-from flask import g
+from flask import g, current_app
 from src.core.utils.bcrypt import bcrypt
 from src.core.utils.db import db
 from src.core.models.users import User
@@ -60,7 +59,7 @@ def get_users_filtered(
     elif order_by == "created_at:asc":
         query = query.order_by(User.created_at.asc())
 
-    users = query.paginate(page=page, per_page=int(getenv("PAGINATION_SIZE", 24)))
+    users = query.paginate(page=page, per_page=current_app.config.get("PAGINATION_SIZE", 24))
     return users
 
 

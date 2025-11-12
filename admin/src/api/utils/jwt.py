@@ -5,10 +5,6 @@ from src.core.services.users_service import get_user_by_id
 jwt = JWTManager()
 
 def jwt_init(app):
-    app.config["JWT_TOKEN_LOCATION"] = ["cookies"]
-    app.config["JWT_COOKIE_SECURE"] = app.config.get("JWT_COOKIE_SECURE", True)
-
-
     # identity when creating JWTs and converts it to a JSON serializable format.
     @jwt.user_identity_loader
     def user_identity_lookup(user):
@@ -22,6 +18,6 @@ def jwt_init(app):
     @jwt.user_lookup_loader
     def user_lookup_callback(_jwt_header, jwt_data):
         identity = jwt_data["sub"]
-        return  get_user_by_id(identity)
+        return get_user_by_id(identity)
 
     jwt.init_app(app)

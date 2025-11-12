@@ -1,7 +1,8 @@
-from typing import List, Optional
-from geoalchemy2 import WKTElement
 from datetime import datetime
-from os import getenv
+from typing import List, Optional
+from flask import current_app
+from geoalchemy2 import WKTElement
+
 from src.core.utils.logging_config import get_logger
 from src.core.models.sites import ConservationStatus
 from src.core.models.sites import Site
@@ -204,7 +205,7 @@ def get_sites_filtered(
     )
 
     # Paginación
-    per_page = per_page if per_page else int(getenv("PAGINATION_SIZE", 24))
+    per_page = per_page if per_page else current_app.config.get("PAGINATION_SIZE", 24)
     return query.paginate(page=page, per_page=per_page, error_out=False)
 
 
