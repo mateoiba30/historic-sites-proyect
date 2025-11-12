@@ -55,7 +55,7 @@ function scrollToHighlights() {
             v-model="searchTerm"
             type="text"
             placeholder="Busca una ciudad, un sitio o un tema..."
-            class="h-14 text-lg flex-grow border-2 border-primary/50 bg-white/90 text-gray-900 focus:bg-white transition-colors"
+            class="h-14 text-lg flex-grow border-2 border-primary/50 bg-white/90 text-zinc-900 focus:bg-white transition-colors dark:bg-zinc-800/90 dark:text-white dark:focus:bg-zinc-800"
             @keyup.enter="handleSearch"
           />
           <Button @click="handleSearch" class="h-14 w-14 bg-primary hover:bg-primary/90" aria-label="Buscar">
