@@ -9,6 +9,7 @@ from src.api.schemas.sites_schemas import (
     SiteSchema,
     SitesListResponseSchema,
     SiteInsertArgsSchema,
+    SiteFavouriteRequestSchema,
 )
 from src.core.services.sites.sites_service import (
     get_sites_filtered,
@@ -16,6 +17,7 @@ from src.core.services.sites.sites_service import (
     create_site,
     add_site_to_favourites,
     remove_site_from_favourites,
+    get_user_favourite_sites,
 )
 from src.api.decorators.jwt_decorators import jwt_protected
 from flask_jwt_extended import current_user
@@ -106,43 +108,58 @@ class SiteInsert(MethodView):
 
 
 @sites_api_bp.put("/<int:site_id>/favourite")
-@jwt_protected(sites_api_bp)
 class SiteFavourite(MethodView):
+    @jwt_protected(sites_api_bp)
     @sites_api_bp.response(HTTPStatus.NO_CONTENT)
     def put(self, site_id):
         """
         Marcar un sitio histórico como favorito.
         """
-        user = current_user()
-
         site = get_site_by_id(site_id)
         if not site:
             abort(404, description="Site not found")
 
-        added = add_site_to_favourites(site_id, user.id)
+        added = add_site_to_favourites(site_id, current_user.id)
         if not added:
             abort(500, description="An unexpected error occurred")
         return {"message": "Site marked as favourite"}, HTTPStatus.NO_CONTENT
 
 
 @sites_api_bp.delete("/<int:site_id>/favourite")
-@jwt_protected(sites_api_bp)
 class SiteFavouriteDelete(MethodView):
+    @jwt_protected(sites_api_bp)
     @sites_api_bp.response(HTTPStatus.NO_CONTENT)
     def delete(self, site_id):
         """
         Desmarcar un sitio histórico como favorito.
         """
-        user = current_user()
 
         site = get_site_by_id(site_id)
         if not site:
             abort(404, description="Site not found")
 
-        removed = remove_site_from_favourites(site_id, user.id)
+        removed = remove_site_from_favourites(site_id, current_user.id)
         if not removed:
             abort(500, description="An unexpected error occurred")
         return {"message": "Site removed from favourites"}, HTTPStatus.NO_CONTENT
 
 
-# TODO hacer endpoint para obtener los favoritos de un usuario
+@sites_api_bp.get("/me/favourites")
+class SitesFavourites(MethodView):
+    @jwt_protected(sites_api_bp)
+    @sites_api_bp.arguments(SiteFavouriteRequestSchema, location="query")
+    @sites_api_bp.response(HTTPStatus.OK, SitesListResponseSchema)
+    def get(self, args):
+        """
+        Obtener los sitios favoritos de un usuario.
+        """
+
+        sites = get_user_favourite_sites(current_user.id, **args)
+        return {
+            "data": sites.items,
+            "meta": {
+                "page": sites.page,
+                "per_page": sites.per_page,
+                "total": sites.total,
+            },
+        }

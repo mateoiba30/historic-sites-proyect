@@ -191,3 +191,16 @@ class ErrorResponseSchema(ma.Schema):
     """Esquema para respuestas de error"""
 
     error = ma.fields.Nested(ErrorDetailSchema, required=True)
+
+
+class SiteFavouriteRequestSchema(ma.Schema):
+    page = ma.fields.Int(
+        required=True,
+        validate=validate.Range(min=1, error="Page must be greater than 0"),
+    )
+    per_page = ma.fields.Int(
+        required=True,
+        validate=validate.Range(
+            min=1, max=100, error="Per page must be between 1 and 100"
+        ),
+    )

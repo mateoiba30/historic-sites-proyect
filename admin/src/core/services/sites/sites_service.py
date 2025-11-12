@@ -501,3 +501,15 @@ def remove_site_from_favourites(site_id: int, user_id: int) -> bool:
     except Exception as e:
         logger.error(f"Error al agregar sitio a favoritos: {str(e)}")
         return False
+
+
+def get_user_favourite_sites(
+    user_id: int, page: int = 1, per_page: int = 24
+) -> List[Site]:
+    """
+    Obtener los sitios favoritos de un usuario
+    """
+    query = db.session.query(Site).filter(
+        Site.favourite_users.any(UserFavouriteSite.user_id == user_id)
+    )
+    return query.paginate(page=page, per_page=per_page, error_out=False)
