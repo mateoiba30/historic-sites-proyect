@@ -1,9 +1,9 @@
-from os import getenv
 from typing import Optional, List
-from flask import g
+from flask import g, current_app
 from src.core.utils.bcrypt import bcrypt
 from src.core.utils.db import db
 from src.core.models.users import User
+from src.core.models.roles import Role
 from src.core.models.site_events import SiteEvent
 
 
@@ -59,45 +59,8 @@ def get_users_filtered(
     elif order_by == "created_at:asc":
         query = query.order_by(User.created_at.asc())
 
-    users = query.paginate(page=page, per_page=int(getenv("PAGINATION_SIZE", 24)))
+    users = query.paginate(page=page, per_page=current_app.config.get("PAGINATION_SIZE", 24))
     return users
-
-
-# TODO: borrar. No se usan en ningún lado
-# def get_all_users() -> Optional[List[dict]]:
-#     """Obtener todos los usuarios como diccionarios para Jinja"""
-#     users = db.session.query(User).filter(User.is_deleted == False).limit(24).all()
-#     users = convert_users_to_dict(users)
-#     return users
-#
-#
-# def assign_role(user, role_name, current_user):
-#     """Función para asignar o modificar el rol de un usuario"""
-#     role = db.session.query(Role).filter_by(name=role_name).first()
-#     if not role:
-#         raise ValueError(f"El rol '{role_name}' no existe")
-#     user.role = role
-#     db.session.commit()
-#
-#
-# def block_user(current_user, user):
-#     """Función para bloquear a un usuario"""
-#     if user.is_sysadmin or user.role.name == "admin":
-#         raise PermissionError("Un admin no puede ser bloqueado")
-#     else:
-#         user.is_active = False
-#         db.session.commit()
-#
-#
-# def unblock_user(user):
-#     """Función para desbloquear a un usuario"""
-#     user.is_active = True
-#     db.session.commit()
-#
-#
-# def user_index():
-#     """Función para listar los usuarios registrados"""
-#     return db.session.query(User).all()
 
 
 # TODO: Poner current user después
@@ -221,3 +184,15 @@ def restore_user(user_id: int, current_user: User) -> str:
     db.session.commit()
 
     return f"Usuario '{user.first_name} {user.last_name}' restaurado correctamente"
+
+
+def create_public_user(email: str, first_name: str, last_name: str):
+    new_user = User(
+        email=email,
+        first_name=first_name,
+        last_name=last_name,
+        role= db.session.query(Role).filter_by(name="public_user").first()
+    )
+    db.session.add(new_user)
+    db.session.commit()
+    return new_user

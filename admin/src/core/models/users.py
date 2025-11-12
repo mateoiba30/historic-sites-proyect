@@ -18,7 +18,7 @@ class User(BaseModel):
     email: Mapped[str] = mapped_column(db.String(200), unique=True, nullable=False)
     first_name: Mapped[str] = mapped_column(db.String(200), nullable=False)
     last_name: Mapped[str] = mapped_column(db.String(200), nullable=False)
-    password: Mapped[str] = mapped_column(db.String(128), nullable=False)
+    password: Mapped[str] = mapped_column(db.String(128), nullable=True)
     is_active: Mapped[bool] = mapped_column(db.Boolean, nullable=False, default=True)
     is_blocked: Mapped[bool] = mapped_column(db.Boolean, nullable=False, default=False)
     is_sysadmin: Mapped[bool] = mapped_column(db.Boolean, nullable=False, default=False)

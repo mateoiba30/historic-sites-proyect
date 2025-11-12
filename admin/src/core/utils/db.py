@@ -8,12 +8,14 @@ class BaseModel(DeclarativeBase):
 
     def __repr__(self) -> str:
         """Retorna un string con una representación del modelo, ignorando los campos incluidos en `__repr_hidden__`"""
-        columns = self.__table__.columns.keys()
+        # Usar los nombres de atributo del mapper en lugar de los nombres de columna de la tabla
+        mapper = self.__mapper__
+        columns = [attr.key for attr in mapper.column_attrs]
         hidden = set(getattr(self, "__repr_hidden__", []))
 
         # armar pares campo=valor
         values = ", ".join(
-            f"{col}={getattr(self, col)!r}" for col in columns if col not in hidden
+            f"{col}={getattr(self, col)!r}" for col in columns if col not in hidden and hasattr(self, col)
         )
 
         return f"<{self.__class__.__name__} {values}>"

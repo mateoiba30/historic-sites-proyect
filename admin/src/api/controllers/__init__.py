@@ -1,0 +1,14 @@
+from src.api.controllers.auth_api_controller import auth_api_bp
+from src.api.controllers.sites_api_controller import sites_api_bp
+
+def register_api_blueprints(api):
+
+    api_blueprints = [
+        auth_api_bp,
+        sites_api_bp,
+    ]
+
+    for bp in api_blueprints:
+        # Todos los blueprints se registran con el prefijo "/api" para evitar conflictos
+        # con las rutas del portal de administración:
+        api.register_blueprint(bp, url_prefix=f"/api{bp.url_prefix}")

@@ -1,10 +1,7 @@
-from typing import List, Optional
-from geoalchemy2 import WKTElement
+from typing import List
 from datetime import datetime
-from os import getenv
-from src.core.models.sites import ConservationStatus
-from src.core.models.sites import Site
-from src.core.services.tags_service import get_tags_by_ids
+from flask import current_app
+
 from src.core.utils.db import db
 from src.core.models.site_events import SiteEvent, SiteEventTypes
 
@@ -46,7 +43,9 @@ def get_site_events_filtered(
             pass
 
     return query.paginate(
-        page=page, per_page=int(getenv("PAGINATION_SIZE", 24)), error_out=False
+        page=page,
+        per_page=current_app.config.get("PAGINATION_SIZE", 24),
+        error_out=False
     )
 
 

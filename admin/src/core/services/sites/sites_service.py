@@ -1,7 +1,8 @@
-from typing import List, Optional
-from geoalchemy2 import WKTElement
 from datetime import datetime
-from os import getenv
+from typing import List, Optional
+from flask import current_app
+from geoalchemy2 import WKTElement
+
 from src.core.utils.logging_config import get_logger
 from src.core.models.sites import ConservationStatus
 from src.core.models.sites import Site
@@ -28,9 +29,13 @@ def create_site(
     city: str,
     images,
     user_id: int,
+    api_call: bool = False,
 ):
     # Evitar importaciones circulares:
-    from src.core.services.sites.site_images_service import store_image_v2
+    from src.core.services.sites.site_images_service import (
+        store_image_v2,
+        store_image_api,
+    )
 
     try:
         logger.info(f"Creando nuevo sitio: {name}")
@@ -50,8 +55,13 @@ def create_site(
         db.session.add(site)
         db.session.flush()  # asigna site.id sin hacer el commit
 
-        for image_form in images:
-            store_image_v2(site, image_form.data)
+        if not api_call:
+            if images:
+                for image_form in images:
+                    store_image_v2(site, image_form.data)
+        else:
+            for image in images:
+                store_image_api(site, image)
 
         db.session.commit()
 
@@ -183,6 +193,7 @@ def get_sites_filtered(
     visibility: Optional[str] = None,
     page: int = 1,
     is_sysadmin: bool = False,
+    per_page: Optional[int] = None,
 ):
     """
     Obtener un listado paginado dado los parámetros dados
@@ -202,7 +213,7 @@ def get_sites_filtered(
     )
 
     # Paginación
-    per_page = int(getenv("PAGINATION_SIZE", 24))
+    per_page = per_page if per_page else current_app.config.get("PAGINATION_SIZE", 24)
     return query.paginate(page=page, per_page=per_page, error_out=False)
 
 
@@ -428,11 +439,13 @@ def restore_site(site_id: int, user_id: int) -> bool:
 def get_active_sites():
     """Obtener todos los sitios activos para usar en formularios"""
     try:
-        sites = db.session.query(Site).filter(
-            Site.is_active == True,
-            Site.is_visible == True
-        ).order_by(Site.name.asc()).all()
-        
+        sites = (
+            db.session.query(Site)
+            .filter(Site.is_active == True, Site.is_visible == True)
+            .order_by(Site.name.asc())
+            .all()
+        )
+
         logger.info(f"Obtenidos {len(sites)} sitios activos")
         return sites
     except Exception as e:

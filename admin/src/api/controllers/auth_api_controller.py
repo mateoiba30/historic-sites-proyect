@@ -1,0 +1,84 @@
+from http import HTTPStatus
+from flask import redirect, request, make_response, Response
+from flask_jwt_extended import current_user, set_access_cookies, create_access_token, unset_access_cookies
+from flask_smorest import Blueprint, abort
+
+from src.api.schemas.user_schemas import CurrentUserSchema
+from src.api.decorators.jwt_decorators import jwt_protected
+from src.core.services.users_service import get_user_by_email, create_public_user
+from src.core.services import oauth_google_service
+
+
+# [x] Etapa 1: access_token
+# [ ] Etapa 2: refresh_token
+# [ ] Etapa 3: registro de tokens válidos
+
+
+auth_api_bp = Blueprint(
+    "api-auth",
+    __name__,
+    url_prefix="/auth",
+    description="Operaciones para autenticación con OAuth2",
+)
+
+
+@auth_api_bp.get('/google/login')
+def google_login():
+    """Redirigir al usuario a la pantalla de inicio de sesión de Google"""
+    return redirect(oauth_google_service.get_request_uri())
+
+
+@auth_api_bp.get('/google/callback')
+@auth_api_bp.response(HTTPStatus.OK, CurrentUserSchema)
+def google_callback():
+    """
+    Gestionar el callback de inicio de sesión de Google.
+
+    Obtiene la información del usuario desde OAuth, crea una entrada para el usuario en la BD (si no existe) y
+    establece las cookies HTTP only con el JWT access token.
+    """
+
+    userinfo = oauth_google_service.get_user_info_from_callback_code(request.args.get("code"))
+
+    # You want to make sure their email is verified. The user authenticated with Google, authorized your app,
+    # and now you've verified their email through Google!:
+    if not userinfo.get("email_verified"):
+        abort(HTTPStatus.BAD_REQUEST, message="El correo electrónico no está verificado por Google o no está disponible.")
+
+    email = userinfo["email"]
+    user = get_user_by_email(email)
+
+    if not user:
+        user = create_public_user(email, userinfo["given_name"], userinfo["family_name"])
+    elif user.is_blocked or not user.is_active:
+        abort(HTTPStatus.FORBIDDEN, message="La cuenta está bloqueada o inactiva")
+
+    access_token = create_access_token(identity=user)
+    response = make_response(CurrentUserSchema().dump(user), HTTPStatus.OK)
+    set_access_cookies(response, access_token)
+
+    return response
+
+
+@auth_api_bp.get('/logout')
+@jwt_protected(auth_api_bp)
+@auth_api_bp.response(HTTPStatus.NO_CONTENT)
+def logout():
+    """
+    Cerrar sesión.
+
+    Elimina las cookies de sesión.
+    """
+    response = Response(status=HTTPStatus.NO_CONTENT)
+    unset_access_cookies(response)
+    return response
+
+
+@auth_api_bp.get('/me')
+@jwt_protected(auth_api_bp)
+@auth_api_bp.response(HTTPStatus.OK, CurrentUserSchema)
+def me():
+    """
+    Devuelve la información básica del usuario actual.
+    """
+    return current_user
