@@ -5,11 +5,12 @@ from http import HTTPStatus
 from flask import abort
 
 from src.api.schemas.sites_schemas import (
-    SitesQueryArgsSchema,
+    SitesRequestSchema,
     SiteSchema,
     SitesListResponseSchema,
     SiteInsertArgsSchema,
     SiteFavouriteRequestSchema,
+    ErrorResponseSchema,
 )
 from src.core.services.sites.sites_service import (
     get_sites_filtered,
@@ -59,6 +60,8 @@ def handle_validation_error(error):
 # IMPORTANTE: La ruta más específica debe ir ANTES de la ruta genérica
 @sites_api_bp.route("/<int:site_id>")
 class Site(MethodView):
+    @sites_api_bp.response(HTTPStatus.NOT_FOUND, ErrorResponseSchema)
+    @sites_api_bp.response(HTTPStatus.INTERNAL_SERVER_ERROR, ErrorResponseSchema)
     @sites_api_bp.response(HTTPStatus.OK, SiteSchema)
     def get(self, site_id):
         """
@@ -72,7 +75,9 @@ class Site(MethodView):
 
 @sites_api_bp.route("/")
 class Sites(MethodView):
-    @sites_api_bp.arguments(SitesQueryArgsSchema, location="query")
+    @sites_api_bp.arguments(SitesRequestSchema, location="query")
+    @sites_api_bp.response(HTTPStatus.BAD_REQUEST, ErrorResponseSchema)
+    @sites_api_bp.response(HTTPStatus.INTERNAL_SERVER_ERROR, ErrorResponseSchema)
     @sites_api_bp.response(HTTPStatus.OK, SitesListResponseSchema)
     def get(self, args):
         """
@@ -94,6 +99,8 @@ class Sites(MethodView):
 @sites_api_bp.post("/")
 class SiteInsert(MethodView):
     @sites_api_bp.arguments(SiteInsertArgsSchema, location="json")
+    @sites_api_bp.response(HTTPStatus.BAD_REQUEST, ErrorResponseSchema)
+    @sites_api_bp.response(HTTPStatus.INTERNAL_SERVER_ERROR, ErrorResponseSchema)
     @sites_api_bp.response(HTTPStatus.CREATED, SiteSchema)
     def post(self, data):
         """
@@ -110,6 +117,8 @@ class SiteInsert(MethodView):
 @sites_api_bp.put("/<int:site_id>/favourite")
 class SiteFavourite(MethodView):
     @jwt_protected(sites_api_bp)
+    @sites_api_bp.response(HTTPStatus.NOT_FOUND, ErrorResponseSchema)
+    @sites_api_bp.response(HTTPStatus.INTERNAL_SERVER_ERROR, ErrorResponseSchema)
     @sites_api_bp.response(HTTPStatus.NO_CONTENT)
     def put(self, site_id):
         """
@@ -128,6 +137,8 @@ class SiteFavourite(MethodView):
 @sites_api_bp.delete("/<int:site_id>/favourite")
 class SiteFavouriteDelete(MethodView):
     @jwt_protected(sites_api_bp)
+    @sites_api_bp.response(HTTPStatus.NOT_FOUND, ErrorResponseSchema)
+    @sites_api_bp.response(HTTPStatus.INTERNAL_SERVER_ERROR, ErrorResponseSchema)
     @sites_api_bp.response(HTTPStatus.NO_CONTENT)
     def delete(self, site_id):
         """
@@ -145,9 +156,11 @@ class SiteFavouriteDelete(MethodView):
 
 
 @sites_api_bp.get("/me/favourites")
-class SitesFavourites(MethodView):
+class SitesFavouriteRequest(MethodView):
     @jwt_protected(sites_api_bp)
     @sites_api_bp.arguments(SiteFavouriteRequestSchema, location="query")
+    @sites_api_bp.response(HTTPStatus.NOT_FOUND, ErrorResponseSchema)
+    @sites_api_bp.response(HTTPStatus.INTERNAL_SERVER_ERROR, ErrorResponseSchema)
     @sites_api_bp.response(HTTPStatus.OK, SitesListResponseSchema)
     def get(self, args):
         """
