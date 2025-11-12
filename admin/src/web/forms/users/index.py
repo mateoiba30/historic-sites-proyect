@@ -27,6 +27,7 @@ class FilterUsersForm(FlaskForm):
             ("1", "Administrador"),
             ("2", "Editor"),
             ("3", "Moderador"),
+            ("4", "Públicos"),
         ],
         default="all",
     )
