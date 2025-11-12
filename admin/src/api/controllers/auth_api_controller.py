@@ -1,9 +1,10 @@
-from flask import redirect, request, make_response, Response
-from flask_jwt_extended import current_user, jwt_required, set_access_cookies, create_access_token, unset_access_cookies
-from flask_smorest import Blueprint, abort
 from http import HTTPStatus
+from flask import redirect, request, make_response, Response
+from flask_jwt_extended import current_user, set_access_cookies, create_access_token, unset_access_cookies
+from flask_smorest import Blueprint, abort
 
 from src.api.schemas.user_schemas import CurrentUserSchema
+from src.api.decorators.jwt_decorators import jwt_protected
 from src.core.services.users_service import get_user_by_email, create_public_user
 from src.core.services import oauth_google_service
 
@@ -60,7 +61,7 @@ def google_callback():
 
 
 @auth_api_bp.get('/logout')
-@jwt_required()
+@jwt_protected(auth_api_bp)
 @auth_api_bp.response(HTTPStatus.NO_CONTENT)
 def logout():
     """
@@ -74,7 +75,7 @@ def logout():
 
 
 @auth_api_bp.get('/me')
-@jwt_required()
+@jwt_protected(auth_api_bp)
 @auth_api_bp.response(HTTPStatus.OK, CurrentUserSchema)
 def me():
     """

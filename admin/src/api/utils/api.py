@@ -16,4 +16,14 @@ def api_init(app):
         "https://cdn.jsdelivr.net/npm/swagger-ui-dist/"
     )
 
+    # Definir el esquema de seguridad para OpenAPI/Swagger UI
+    # Esto le dice a Swagger que las rutas protegidas requieren una cookie.
+    app.config["OPENAPI_SECURITY_SCHEMES"] = {
+        "cookieAuth": {
+            "type": "apiKey",
+            "in": "cookie",
+            "name": "access_token_cookie"  # Nombre de la cookie de acceso de JWT
+        }
+    }
+
     api.init_app(app)
