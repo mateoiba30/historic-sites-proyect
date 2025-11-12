@@ -10,6 +10,7 @@ from src.core.services.tags_service import get_tags_by_ids
 from src.core.utils.db import db
 from src.core.models.tags import Tag
 from src.core.services.site_events_services import create_site_event, SiteEventTypes
+from src.core.models.users_favourite_sites import UserFavouriteSite
 
 logger = get_logger(__name__)
 
@@ -451,3 +452,52 @@ def get_active_sites():
     except Exception as e:
         logger.error(f"Error al obtener sitios activos: {str(e)}")
         return []
+
+
+def add_site_to_favourites(site_id: int, user_id: int) -> bool:
+    """
+    Agregar un sitio a los favoritos de un usuario
+    """
+    try:
+        # Verificar si el sitio ya está en los favoritos del usuario
+        if (
+            db.session.query(UserFavouriteSite)
+            .filter_by(user_id=user_id, site_id=site_id)
+            .first()
+        ):
+            logger.warning(
+                f"El sitio {site_id} ya está en los favoritos del usuario {user_id}"
+            )
+            return True
+
+        user_favourite_site = UserFavouriteSite(user_id=user_id, site_id=site_id)
+        db.session.add(user_favourite_site)
+        db.session.commit()
+        return True
+    except Exception as e:
+        logger.error(f"Error al agregar sitio a favoritos: {str(e)}")
+        return False
+
+
+def remove_site_from_favourites(site_id: int, user_id: int) -> bool:
+    """
+    Remueve un sitio de los favoritos de un usuario
+    """
+    try:
+        user_favourite_site = (
+            db.session.query(UserFavouriteSite)
+            .filter_by(user_id=user_id, site_id=site_id)
+            .first()
+        )
+        if not user_favourite_site:
+            logger.warning(
+                f"El sitio {site_id} no está en los favoritos del usuario {user_id}"
+            )
+            return True
+
+        db.session.delete(user_favourite_site)
+        db.session.commit()
+        return True
+    except Exception as e:
+        logger.error(f"Error al agregar sitio a favoritos: {str(e)}")
+        return False

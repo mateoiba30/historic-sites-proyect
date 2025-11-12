@@ -14,6 +14,8 @@ from src.core.services.sites.sites_service import (
     get_sites_filtered,
     get_site_by_id,
     create_site,
+    add_site_to_favourites,
+    remove_site_from_favourites,
 )
 from src.api.decorators.jwt_decorators import jwt_protected
 from flask_jwt_extended import current_user
@@ -117,4 +119,30 @@ class SiteFavourite(MethodView):
         if not site:
             abort(404, description="Site not found")
 
+        added = add_site_to_favourites(site_id, user.id)
+        if not added:
+            abort(500, description="An unexpected error occurred")
         return {"message": "Site marked as favourite"}, HTTPStatus.NO_CONTENT
+
+
+@sites_api_bp.delete("/<int:site_id>/favourite")
+@jwt_protected(sites_api_bp)
+class SiteFavouriteDelete(MethodView):
+    @sites_api_bp.response(HTTPStatus.NO_CONTENT)
+    def delete(self, site_id):
+        """
+        Desmarcar un sitio histórico como favorito.
+        """
+        user = current_user()
+
+        site = get_site_by_id(site_id)
+        if not site:
+            abort(404, description="Site not found")
+
+        removed = remove_site_from_favourites(site_id, user.id)
+        if not removed:
+            abort(500, description="An unexpected error occurred")
+        return {"message": "Site removed from favourites"}, HTTPStatus.NO_CONTENT
+
+
+# TODO hacer endpoint para obtener los favoritos de un usuario
