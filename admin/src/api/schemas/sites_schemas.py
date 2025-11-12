@@ -3,6 +3,29 @@ from marshmallow import validate
 from src.core.models.sites import ConservationStatus
 
 
+class SiteImageSchema(ma.Schema):
+    id = ma.fields.Int()
+    image_url = ma.fields.Str(
+        required=True,
+        validate=validate.Length(
+            max=255, error="Image URL must not exceed 255 characters"
+        ),
+    )
+    title = ma.fields.Str(
+        required=True,
+        validate=validate.Length(max=100, error="Title must not exceed 100 characters"),
+    )
+    description = ma.fields.Str(
+        required=False,
+        allow_none=True,
+        validate=validate.Length(
+            max=255, error="Description must not exceed 255 characters"
+        ),
+    )
+    is_cover = ma.fields.Bool(required=False, load_default=False)
+    order = ma.fields.Int(required=False, load_default=0)
+
+
 class SiteSchema(ma.Schema):
     id = ma.fields.Int()
     name = ma.fields.Str()
@@ -15,6 +38,7 @@ class SiteSchema(ma.Schema):
     lon = ma.fields.Float()
     tags = ma.fields.List(ma.fields.Str())
     state_of_conservation = ma.fields.Str()
+    images = ma.fields.List(ma.fields.Nested(SiteImageSchema))
     inserted_at = ma.fields.DateTime()
     updated_at = ma.fields.DateTime()
 
@@ -23,6 +47,21 @@ class SiteSchema(ma.Schema):
         """Transforma los datos del modelo Site al formato esperado por el esquema"""
         # Si el objeto es un Site de SQLAlchemy, convertir a diccionario
         if hasattr(data, "full_description") and hasattr(data, "conservation_status"):
+            # Transformar las imágenes a un array de diccionarios
+            images_list = []
+            if hasattr(data, "images") and data.images:
+                for image in data.images:
+                    images_list.append(
+                        {
+                            "id": image.id,
+                            "image_url": image.image_url,
+                            "title": image.title,
+                            "description": image.description,
+                            "is_cover": image.is_cover,
+                            "order": image.order,
+                        }
+                    )
+
             site_dict = {
                 "id": data.id,
                 "name": data.name,
@@ -41,6 +80,7 @@ class SiteSchema(ma.Schema):
                 "state_of_conservation": (
                     data.conservation_status.value if data.conservation_status else None
                 ),  # Extraer valor del enum
+                "images": images_list,  # Lista de imágenes transformadas
                 "inserted_at": data.created_at,  # Mapear created_at a inserted_at
                 "updated_at": data.updated_at,
             }
@@ -121,6 +161,11 @@ class SiteInsertArgsSchema(ma.Schema):
     city = ma.fields.Str(
         required=True,
         validate=validate.Length(max=128, error="City must not exceed 128 characters"),
+    )
+    images = ma.fields.List(
+        ma.fields.Nested(SiteImageSchema),
+        required=False,
+        load_default=[],
     )
 
 
