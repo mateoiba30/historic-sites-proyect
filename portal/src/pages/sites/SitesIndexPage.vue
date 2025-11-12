@@ -12,7 +12,7 @@ const demoSites = [
     { id: 4, name: "Estancia Jesuítica", coverImageUrl: "https://placehold.co/400x225/00008B/FFFFFF?text=ID+4", city: "Alta Gracia", province: "Córdoba",tags: "Estancia", rating: null },
     { id: 5, name: "Catedral de Mar del Plata", coverImageUrl: "https://placehold.co/400x225/556B2F/FFFFFF?text=ID+5", city: "Mar del Plata", province: "Buenos Aires", tags: "Catedral", rating: 4.2 },
     { id: 6, name: "Museo Histórico Nacional", coverImageUrl: "https://placehold.co/400x225/A9A9A9/FFFFFF?text=ID+6", city: "Buenos Aires", province: "CABA",tags: "Museo", rating: 4.8 },
-    { id: 7, name: "Cabildo de Córdoba", coverImageUrl: "https://placehold.co/400x225/808080/FFFFFF?text=ID+7", city: "Córdoba", province: "Córdoba", tags: "Cabildo", rating: 4.5 },
+    { id: 7, name: "Museo de Córdoba", coverImageUrl: "https://placehold.co/400x225/808080/FFFFFF?text=ID+7", city: "Córdoba", province: "Córdoba", tags: "Cabildo", rating: 4.5 },
   ]
 
 const filteredSites = ref([...demoSites])

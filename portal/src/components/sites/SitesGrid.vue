@@ -8,6 +8,7 @@ interface Site {
   coverImageUrl: string
   city: string
   province: string
+  tags: string
   rating?: number | null 
 }
 
