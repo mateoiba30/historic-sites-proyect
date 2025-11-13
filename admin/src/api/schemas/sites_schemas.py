@@ -59,7 +59,7 @@ class SiteSchema(SQLAlchemyAutoSchema):
             "city",
             "province",
             "lat",
-            "lng",
+            "lon",
             "tags",
             "conservation_status",
             "images",
@@ -71,7 +71,7 @@ class SiteSchema(SQLAlchemyAutoSchema):
     tags = ma.fields.List(ma.fields.Nested(TagSchema), dump_only=True)
     images = ma.fields.List(ma.fields.Nested(SiteImageSchema), dump_only=True)
     lat = ma.fields.Method("get_lat", dump_only=True)
-    lng = ma.fields.Method("get_lng", dump_only=True)
+    lon = ma.fields.Method("get_lng", dump_only=True)
 
     def get_province_slug(self, obj):
         """Obtiene el slug de la provincia"""

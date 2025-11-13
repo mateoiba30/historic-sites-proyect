@@ -2,6 +2,7 @@ from datetime import datetime
 from typing import List, Optional
 from flask import current_app
 from geoalchemy2 import WKTElement
+from sqlalchemy import func
 
 from src.core.utils.logging_config import get_logger
 from src.core.models.sites import ConservationStatus
@@ -86,6 +87,9 @@ def _build_sites_query(
     order_by: Optional[str] = None,
     order_type: Optional[str] = None,
     visibility: Optional[str] = None,
+    lat: Optional[float] = None,
+    lon: Optional[float] = None,
+    radius: Optional[float] = None,
     is_sysadmin: bool = False,
 ):
     """
@@ -153,6 +157,27 @@ def _build_sites_query(
     elif visibility == "false":
         query = query.filter(Site.is_visible == False)
 
+    # Filtro por radio (distancia desde un punto)
+    if lat is not None and lon is not None and radius is not None:
+        # Crear el punto de referencia desde las coordenadas
+        # Convertimos el radio de kilómetros a metros
+        radius_in_meters = radius * 1000
+
+        # Crear el punto de referencia usando PostGIS con SRID 4326
+        reference_point = func.ST_SetSRID(func.ST_MakePoint(lon, lat), 4326)
+
+        # Usar ST_DWithin con use_spheroid para filtrar por distancia en metros
+        # ST_DWithin con use_spheroid=True calcula distancias precisas en SRID 4326
+        # La distancia debe estar en metros
+        query = query.filter(
+            func.ST_DWithin(
+                Site.location,
+                reference_point,
+                radius_in_meters,
+                True,  # use_spheroid=True para cálculo preciso en coordenadas geográficas
+            )
+        )
+
     # Ordenamiento
     if order_by and order_by.strip():
         if order_by == "name":
@@ -192,6 +217,9 @@ def get_sites_filtered(
     order_by: Optional[str] = None,
     order_type: Optional[str] = None,
     visibility: Optional[str] = None,
+    lat: Optional[float] = None,
+    lon: Optional[float] = None,
+    radius: Optional[float] = None,
     page: int = 1,
     is_sysadmin: bool = False,
     per_page: Optional[int] = None,
@@ -199,6 +227,8 @@ def get_sites_filtered(
     """
     Obtener un listado paginado dado los parámetros dados
     """
+
+    print("---------a!!!!", radius, lat, lon)
     query = _build_sites_query(
         city=city,
         province=province,
@@ -210,6 +240,9 @@ def get_sites_filtered(
         order_by=order_by,
         order_type=order_type,
         visibility=visibility,
+        lat=lat,
+        lon=lon,
+        radius=radius,
         is_sysadmin=is_sysadmin,
     )
 
