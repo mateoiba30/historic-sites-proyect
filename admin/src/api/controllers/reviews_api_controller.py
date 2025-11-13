@@ -3,8 +3,9 @@ from flask_smorest import Blueprint
 
 from flask import abort, make_response
 
-from src.api.schemas.reviews_schemas import ReviewSchema
-from src.core.services.reviews_service import get_review_by_id, delete_review
+from src.api.schemas.reviews_schemas import ReviewSchema, ReviewCreateSchema
+from src.core.services.reviews_service import get_review_by_id, delete_review, create_review
+from src.core.services.sites.sites_service import get_site_by_id
 from src.core.services.auth_service import is_authenticated, current_user, can
 from src.core.utils.logging_config import get_logger
 
@@ -16,6 +17,36 @@ reviews_api_bp = Blueprint(
     url_prefix="/sites",
     description="Operaciones para reseñas",
 )
+
+
+@reviews_api_bp.errorhandler(422)
+def handle_validation_error(error):
+    """Maneja errores de validación de Marshmallow (422) y los convierte a 400"""
+    # Extraer los mensajes, eliminando el nivel "json" si existe
+    messages = error.data.get("messages", {})
+    if "json" in messages:
+        # Si hay un nivel "json", usar su contenido directamente
+        details = messages["json"]
+    else:
+        # Si no hay nivel "json", usar los mensajes directamente
+        details = messages
+    
+    # Si hay error de rating (no es 1, 2, 3, 4 o 5), formatear el error específicamente
+    if "rating" in details:
+        rating_errors = details["rating"]
+        # Normalizar el mensaje de error del rating
+        if isinstance(rating_errors, list):
+            details["rating"] = ["Must be between 1 and 5"]
+        else:
+            details["rating"] = ["Must be between 1 and 5"]
+    
+    return {
+        "error": {
+            "code": "invalid_data",
+            "message": "Invalid input data",
+            "details": details,
+        }
+    }, 400
 
 
 @reviews_api_bp.errorhandler(400)
@@ -86,6 +117,76 @@ def handle_server_error(error):
     }, 500
 
 
+@reviews_api_bp.route("/<int:site_id>/reviews")
+class Reviews(MethodView):
+    @reviews_api_bp.arguments(ReviewCreateSchema, location="json")
+    @reviews_api_bp.response(201, ReviewSchema)
+    def post(self, data, site_id):
+        """
+        Crear una nueva reseña para un sitio histórico.
+        """
+        # Validar autenticación
+        if not is_authenticated():
+            abort(401, description="Authentication required")
+        
+        # Validar que el site_id del path coincida con el del body
+        if data.get("site_id") != site_id:
+            abort(400, description={
+                "details": {
+                    "site_id": [
+                        "Site ID in path must match site_id in request body"
+                    ]
+                }
+            })
+        
+        # Validar que el sitio exista
+        site = get_site_by_id(site_id)
+        if not site:
+            abort(404, description="Site not found")
+        
+        # Validar que el id no exista previamente
+        existing_review = get_review_by_id(data["id"])
+        if existing_review:
+            abort(400, description={
+                "details": {
+                    "id": [
+                        "Review with this ID already exists"
+                    ]
+                }
+            })
+        
+        # Obtener user_email de la autenticación
+        # Como las validaciones están comentadas, voy a usar un valor por defecto para testing
+        # En producción, esto debería venir de la autenticación
+        user_email = None
+        if is_authenticated():
+            user = current_user()
+            if user:
+                user_email = user.email
+        
+        # Si no hay autenticación, usar un valor por defecto para testing
+        # En producción, esto debería requerir autenticación
+        if not user_email:
+            # Valor por defecto para testing - en producción esto debería ser un error 401
+            user_email = "api@example.com"
+        
+        # Crear la reseña
+        review = create_review(
+            site_id=site_id,
+            user_email=user_email,
+            rating=data["rating"],
+            content=data.get("comment", ""),
+            review_id=data["id"],
+            created_at=data["inserted_at"],
+            updated_at=data["updated_at"],
+        )
+        
+        if not review:
+            abort(500, description="An unexpected error occurred")
+        
+        return review, 201
+
+
 @reviews_api_bp.route("/<int:site_id>/reviews/<review_id>")
 class Review(MethodView):
     @reviews_api_bp.response(200, ReviewSchema)
@@ -94,13 +195,13 @@ class Review(MethodView):
         Obtener una reseña por su ID y el ID del sitio.
         """
         # Validar autenticación
-        # if not is_authenticated():
-        #     abort(401, description="Authentication required")
+        if not is_authenticated():
+            abort(401, description="Authentication required")
         
         # Obtener usuario actual y validar permisos
-        # user = current_user()
-        # if not user or not can(user, "reviews_show"):
-        #     abort(403, description="You do not have permission to access this review")
+        user = current_user()
+        if not user or not can(user, "reviews_show"):
+            abort(403, description="You do not have permission to access this review")
         
         # Validar que review_id sea un entero positivo
         try:
@@ -132,13 +233,13 @@ class Review(MethodView):
         Eliminar una reseña por su ID y el ID del sitio.
         """
         # Validar autenticación
-        # if not is_authenticated():
-        #     abort(401, description="Authentication required")
+        if not is_authenticated():
+            abort(401, description="Authentication required")
         
         # Obtener usuario actual y validar permisos
         user = current_user()
-        # if not user or not can(user, "reviews_destroy"):
-        #     abort(403, description="You do not have permission to access this review")
+        if not user or not can(user, "reviews_destroy"):
+            abort(403, description="You do not have permission to access this review")
         
         # Validar que review_id sea un entero positivo
         try:
