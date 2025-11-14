@@ -1,4 +1,5 @@
 from flask_smorest import Api
+from flask_cors import CORS
 
 api = Api()
 
@@ -25,5 +26,11 @@ def api_init(app):
             "name": "access_token_cookie"  # Nombre de la cookie de acceso de JWT
         }
     }
+
+    CORS(
+        app,
+        resources={r"/api/*": {"origins": "http://localhost:5173"}},
+        supports_credentials=True
+    )
 
     api.init_app(app)
