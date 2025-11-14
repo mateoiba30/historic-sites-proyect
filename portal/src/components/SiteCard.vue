@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router'
 import { Star } from 'lucide-vue-next'
-import Text from './Text.vue' 
-import { Card, CardContent, CardTitle } from '@/components/ui/card/index' 
+import Text from './Text.vue'
+import { Card, CardContent, CardTitle } from '@/components/ui/card/index'
 
 interface Site {
   id: number
@@ -10,7 +10,7 @@ interface Site {
   coverImageUrl: string
   city: string
   province: string
-  rating?: number | null 
+  rating?: number | null
 }
 
 const props = defineProps<{
@@ -22,16 +22,16 @@ const detailRoute = { name: 'sites.detail', params: { id: props.site.id } }
 </script>
 
 <template>
-  <Card 
-    :as="RouterLink" 
-    :to="detailRoute" 
-    class="w-full h-full overflow-hidden hover:shadow-lg transition-shadow duration-300 dark:hover:shadow-primary/50"
+  <Card
+    :as="RouterLink"
+    :to="detailRoute"
+    class="group w-full h-full overflow-hidden hover:border-primary transition-border duration-300 mb-1 py-0 gap-0"
   >
     <div class="relative w-full aspect-video bg-muted/50 overflow-hidden">
       <img
         :src="site.coverImageUrl"
         :alt="`Imagen de portada de ${site.name}`"
-        class="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
+        class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
         loading="lazy"
       />
     </div>
@@ -52,6 +52,7 @@ const detailRoute = { name: 'sites.detail', params: { id: props.site.id } }
         </Text>
         <Text variant="muted-sm" class="ms-1">({{ site.rating > 0 ? '5' : '0' }})</Text>
       </div>
+      <Text v-else variant="muted-sm" class="italic">No hay reseñas</Text>
     </CardContent>
   </Card>
 </template>
