@@ -189,8 +189,8 @@ class Reviews(MethodView):
         Crear una nueva reseña para un sitio histórico.
         """
         # Validar autenticación
-        # if not is_authenticated():
-        #     abort(401, description="Authentication required")
+        if not is_authenticated():
+            abort(401, description="Authentication required")
         
         # Validar que el site_id del path coincida con el del body
         if data.get("site_id") != site_id:
