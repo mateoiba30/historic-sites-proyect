@@ -1,11 +1,13 @@
 from src.api.controllers.auth_api_controller import auth_api_bp
 from src.api.controllers.sites_api_controller import sites_api_bp
+from src.api.controllers.reviews_api_controller import reviews_api_bp
 
 def register_api_blueprints(api):
 
     api_blueprints = [
         auth_api_bp,
         sites_api_bp,
+        reviews_api_bp,
     ]
 
     for bp in api_blueprints:
