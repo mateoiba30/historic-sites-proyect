@@ -125,6 +125,7 @@ def get_reviews_filtered(
     order_by: Optional[str] = None,
     order_type: Optional[str] = None,
     page: int = 1,
+    per_page: Optional[int] = None,
 ):
     """
     Obtener un listado paginado de reviews dado los parámetros dados
@@ -141,7 +142,8 @@ def get_reviews_filtered(
     )
 
     # Paginación
-    per_page = int(getenv("PAGINATION_SIZE", 24))
+    if per_page is None:
+        per_page = int(getenv("PAGINATION_SIZE", 24))
     return query.paginate(page=page, per_page=per_page, error_out=False)
 
 
