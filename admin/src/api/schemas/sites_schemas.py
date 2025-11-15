@@ -102,7 +102,13 @@ class SitesRequestSchema(ma.Schema):
     tags = ma.fields.List(
         ma.fields.Int(), required=False
     )  # Convertido a List[Int] para coincidir con el servicio
-    order_by = ma.fields.Str(required=False)
+    order_by = ma.fields.Str(
+        required=False,
+        validate=validate.OneOf(
+            ["rating-5-1", "rating-1-5", "latest", "oldest"],
+            error="Must be one of: rating-5-1, rating-1-5, latest, oldest",
+        ),
+    )
     lat = ma.fields.Float(required=False, allow_none=True)
     lon = ma.fields.Float(required=False, allow_none=True)
     radius = ma.fields.Float(required=False, allow_none=True)

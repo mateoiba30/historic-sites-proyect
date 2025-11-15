@@ -12,6 +12,7 @@ from src.core.utils.db import db
 from src.core.models.tags import Tag
 from src.core.services.site_events_services import create_site_event, SiteEventTypes
 from src.core.models.users_favourite_sites import UserFavouriteSite
+from src.core.models.reviews import Review, ReviewStatus
 
 logger = get_logger(__name__)
 
@@ -180,7 +181,33 @@ def _build_sites_query(
 
     # Ordenamiento
     if order_by and order_by.strip():
-        if order_by == "name":
+        if order_by == "rating-5-1":
+            # Ordenar por promedio de rating (de 5 a 1, mayor promedio primero)
+            query = (
+                query.outerjoin(
+                    Review,
+                    (Review.site_id == Site.id)
+                    & (Review.status == ReviewStatus.APPROVED),
+                )
+                .group_by(Site.id)
+                .order_by(func.coalesce(func.avg(Review.rating), 0).desc())
+            )
+        elif order_by == "rating-1-5":
+            # Ordenar por promedio de rating (de 1 a 5, menor promedio primero)
+            query = (
+                query.outerjoin(
+                    Review,
+                    (Review.site_id == Site.id)
+                    & (Review.status == ReviewStatus.APPROVED),
+                )
+                .group_by(Site.id)
+                .order_by(func.coalesce(func.avg(Review.rating), 0).asc())
+            )
+        elif order_by == "latest":
+            query = query.order_by(Site.created_at.desc())
+        elif order_by == "oldest":
+            query = query.order_by(Site.created_at.asc())
+        elif order_by == "name":
             if order_type == "desc":
                 query = query.order_by(Site.name.desc())
             else:

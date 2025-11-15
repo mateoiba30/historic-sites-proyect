@@ -98,6 +98,7 @@ class Sites(MethodView):
 
 @sites_api_bp.post("/")
 class SiteInsert(MethodView):
+    @jwt_protected(sites_api_bp)
     @sites_api_bp.arguments(SiteInsertArgsSchema, location="json")
     @sites_api_bp.response(HTTPStatus.BAD_REQUEST, ErrorResponseSchema)
     @sites_api_bp.response(HTTPStatus.INTERNAL_SERVER_ERROR, ErrorResponseSchema)

@@ -1,7 +1,7 @@
 from flask.views import MethodView
 from flask_smorest import Blueprint
 
-from flask import abort, make_response, request
+from flask import abort, make_response
 
 from src.api.schemas.reviews_schemas import (
     ReviewSchema,
