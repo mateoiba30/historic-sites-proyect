@@ -1,0 +1,10 @@
+import { ApiAuthApi, Configuration } from './generated'
+
+const configuration = new Configuration({
+  basePath: import.meta.env.VITE_API_BASE_URL,
+  baseOptions: {
+    withCredentials: true,
+  },
+})
+
+export const authApi = new ApiAuthApi(configuration)

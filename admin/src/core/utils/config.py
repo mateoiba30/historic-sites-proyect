@@ -47,6 +47,7 @@ class Config:
         "pool_recycle": 60,
     }
 
+    PORTAL_BASE_URL = None
 
 class ProductionConfig(Config):
     DEBUG = False
@@ -54,21 +55,22 @@ class ProductionConfig(Config):
     # OAuth security flag
     OAUTHLIB_INSECURE_TRANSPORT = False
 
+    PORTAL_BASE_URL = "https://grupo27.proyecto2025.linti.unlp.edu.ar/"
 
 class DevelopmentConfig(Config):
     DEBUG = True
 
     SQLALCHEMY_TRACK_MODIFICATIONS = False
 
-    MINIO_SECURE = getenv("MINIO_SECURE", "false").lower() == "true"
+    MINIO_SECURE = False
 
-    GOOGLE_CLIENT_ID = getenv("GOOGLE_CLIENT_ID")
-    GOOGLE_CLIENT_SECRET = getenv("GOOGLE_CLIENT_SECRET")
-
-    JWT_COOKIE_SECURE = False  # Allow HTTP in development
+    # Allow HTTP in development
+    JWT_COOKIE_SECURE = False
 
     # OAuth security flag - allow insecure transport for local development
     OAUTHLIB_INSECURE_TRANSPORT = True
+
+    PORTAL_BASE_URL = "http://localhost:5173/"
 
 
 class TestingConfig(Config):
