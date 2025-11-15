@@ -81,7 +81,7 @@ def handle_bad_request(error):
 
 @reviews_api_bp.route("/<int:site_id>/reviews")
 class Reviews(MethodView):
-    #  @jwt_protected(reviews_api_bp)
+    @jwt_protected(reviews_api_bp)
     @reviews_api_bp.arguments(ReviewRequestSchema, location="query")
     @reviews_api_bp.response(400, ErrorResponseSchema)
     @reviews_api_bp.response(404, ErrorResponseSchema)
@@ -116,7 +116,7 @@ class Reviews(MethodView):
 
 @reviews_api_bp.post("/<int:site_id>/reviews")
 class CreateReview(MethodView):
-    # @jwt_protected(reviews_api_bp)
+    @jwt_protected(reviews_api_bp)
     @reviews_api_bp.arguments(ReviewCreateSchema, location="json")
     @reviews_api_bp.response(404, ErrorResponseSchema)
     @reviews_api_bp.response(500, ErrorResponseSchema)
@@ -131,7 +131,7 @@ class CreateReview(MethodView):
             abort(404, description="Site not found")
 
         # Crear la reseña
-        review = create_review(site_id=site_id, user_email="example@gmail.com", **args)
+        review = create_review(site_id=site_id, user_email=current_user.email, **args)
 
         if not review:
             abort(500, description="An unexpected error occurred")
@@ -141,7 +141,7 @@ class CreateReview(MethodView):
 
 @reviews_api_bp.route("/<int:site_id>/reviews/<review_id>")
 class Review(MethodView):
-    # @jwt_protected(reviews_api_bp)
+    @jwt_protected(reviews_api_bp)
     @reviews_api_bp.response(404, ErrorResponseSchema)
     @reviews_api_bp.response(403, ErrorResponseSchema)
     @reviews_api_bp.response(500, ErrorResponseSchema)
@@ -176,7 +176,7 @@ class Review(MethodView):
 
         return review
 
-    # @jwt_protected(reviews_api_bp)
+    @jwt_protected(reviews_api_bp)
     @reviews_api_bp.response(204)
     def delete(self, site_id, review_id):
         """
@@ -185,7 +185,7 @@ class Review(MethodView):
         # Obtener usuario actual y validar permisos
         user = current_user
         if not can(user, "reviews_destroy"):
-            abort(403, description="You do not have permission to access this review")
+            abort(403, description="You do not have permission to perform this action")
 
         # Validar que review_id sea un entero positivo
         try:
