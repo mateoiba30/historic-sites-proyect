@@ -181,28 +181,31 @@ def _build_sites_query(
 
     # Ordenamiento
     if order_by and order_by.strip():
-        if order_by == "rating-5-1":
-            # Ordenar por promedio de rating (de 5 a 1, mayor promedio primero)
-            query = (
-                query.outerjoin(
-                    Review,
-                    (Review.site_id == Site.id)
-                    & (Review.status == ReviewStatus.APPROVED),
+        if order_by == "rating-5-1" or order_by == "rating-1-5":
+            # Crear subquery para calcular el promedio de rating por sitio
+            avg_rating_subquery = (
+                db.session.query(
+                    Review.site_id, func.avg(Review.rating).label("avg_rating")
                 )
-                .group_by(Site.id)
-                .order_by(func.coalesce(func.avg(Review.rating), 0).desc())
+                .filter(Review.status == ReviewStatus.APPROVED)
+                .group_by(Review.site_id)
+                .subquery()
             )
-        elif order_by == "rating-1-5":
-            # Ordenar por promedio de rating (de 1 a 5, menor promedio primero)
-            query = (
-                query.outerjoin(
-                    Review,
-                    (Review.site_id == Site.id)
-                    & (Review.status == ReviewStatus.APPROVED),
+
+            # Hacer LEFT JOIN con el subquery
+            query = query.outerjoin(
+                avg_rating_subquery, Site.id == avg_rating_subquery.c.site_id
+            )
+
+            # Ordenar por el promedio (NULL al final para desc, al principio para asc)
+            if order_by == "rating-5-1":
+                query = query.order_by(
+                    avg_rating_subquery.c.avg_rating.desc().nulls_last()
                 )
-                .group_by(Site.id)
-                .order_by(func.coalesce(func.avg(Review.rating), 0).asc())
-            )
+            else:  # rating-1-5
+                query = query.order_by(
+                    avg_rating_subquery.c.avg_rating.asc().nulls_last()
+                )
         elif order_by == "latest":
             query = query.order_by(Site.created_at.desc())
         elif order_by == "oldest":
@@ -254,8 +257,6 @@ def get_sites_filtered(
     """
     Obtener un listado paginado dado los parámetros dados
     """
-
-    print("---------a!!!!", radius, lat, lon)
     query = _build_sites_query(
         city=city,
         province=province,

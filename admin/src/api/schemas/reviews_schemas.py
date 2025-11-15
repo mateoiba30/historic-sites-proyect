@@ -3,7 +3,6 @@ from marshmallow import validate
 
 
 class ReviewCreateSchema(ma.Schema):
-    site_id = ma.fields.Int(required=True)
     rating = ma.fields.Int(
         required=True,
         validate=validate.OneOf([1, 2, 3, 4, 5], error="Must be between 1 and 5"),
