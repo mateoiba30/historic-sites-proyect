@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { reactive } from 'vue'
 
-// 1️⃣ Definimos los filtros y su estado reactivo
+// Definimos los filtros y su estado reactivo
 const filters = reactive({
   search: '',           // búsqueda por texto (nombre o descripción)
   city: '',             // ciudad seleccionada
@@ -10,12 +10,12 @@ const filters = reactive({
   favorites: false      // si solo se muestran favoritos
 })
 
-// 2️⃣ Declaramos qué eventos emitirá el componente al padre
+// Declaramos qué eventos emitirá el componente al padre
 const emit = defineEmits<{
   (e: 'search', filters: any): void
 }>()
 
-// 3️⃣ Listas de ejemplo para selects
+// Listas de ejemplo para selects
 const provinces = ['Buenos Aires', 'Córdoba', 'Tucumán', 'Santa Fe']
 const cities = ['Buenos Aires', 'Córdoba', 'Alta Gracia', 'Mar del Plata']
 const tags = ['Museo', 'Catedral', 'Estancia', 'Casa Histórica']
@@ -27,7 +27,7 @@ function onSearch() {
   })
 }
 
-// 5️⃣ Función para resetear todos los filtros
+// Función para resetear todos los filtros
 function resetFilters() {
   filters.search = ''
   filters.city = ''
@@ -41,7 +41,6 @@ function resetFilters() {
 <template>
   <div class="flex flex-col gap-4 mb-6">
 
-    <!-- 🔹 Fila superior: búsqueda + botón Buscar -->
     <div class="flex items-end gap-3 w-full">
       <div class="flex-1 min-w-[200px]">
         <label>Buscar</label>
@@ -62,7 +61,6 @@ function resetFilters() {
       </div>
     </div>
 
-    <!-- 🔹 Fila inferior: filtros + botón Limpiar -->
     <div class="flex flex-wrap items-end gap-4">
       <div class="min-w-[180px]">
         <label class="block mb-1">Provincia</label>

@@ -19,7 +19,7 @@ const props = defineProps<{
 
 // Estado de paginación
 const currentPage = ref(1)
-const pageSize = 6 // cantidad de sitios por página
+const pageSize = 8 // cantidad de sitios por página
 
 // Cálculos
 const totalPages = computed(() => Math.ceil(props.sites.length / pageSize))
