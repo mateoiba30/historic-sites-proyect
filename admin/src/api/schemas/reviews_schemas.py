@@ -3,12 +3,20 @@ from marshmallow import validate
 
 
 class ReviewCreateSchema(ma.Schema):
+    site_id = ma.fields.Int(required=True)
     rating = ma.fields.Int(
         required=True,
-        validate=validate.OneOf([1, 2, 3, 4, 5], error="Must be between 1 and 5")
+        validate=validate.OneOf([1, 2, 3, 4, 5], error="Must be between 1 and 5"),
     )
-    site_id = ma.fields.Int(required=True)
-    comment = ma.fields.Str(required=False, allow_none=True, load_default="")
+    content = ma.fields.Str(required=False, allow_none=True, load_default="")
+
+    class Meta:
+        ordered = True
+
+
+class ReviewRequestSchema(ma.Schema):
+    page = ma.fields.Int(missing=1, validate=validate.Range(min=1))
+    per_page = ma.fields.Int(missing=10, validate=validate.Range(min=1, max=100))
 
     class Meta:
         ordered = True
@@ -19,7 +27,9 @@ class ReviewSchema(ma.Schema):
     site_id = ma.fields.Int(required=True)
     rating = ma.fields.Int(
         required=True,
-        validate=validate.OneOf([1, 2, 3, 4, 5], error="Rating must be between 1 and 5")
+        validate=validate.OneOf(
+            [1, 2, 3, 4, 5], error="Rating must be between 1 and 5"
+        ),
     )
     comment = ma.fields.Str(required=False, allow_none=True)
     inserted_at = ma.fields.DateTime(required=True)
@@ -59,4 +69,3 @@ class ReviewsListResponseSchema(ma.Schema):
 
     class Meta:
         ordered = True
-

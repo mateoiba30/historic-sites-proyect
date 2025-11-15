@@ -7,6 +7,7 @@ from src.api.schemas.reviews_schemas import (
     ReviewSchema,
     ReviewCreateSchema,
     ReviewsListResponseSchema,
+    ReviewRequestSchema,
 )
 from src.core.services.reviews_service import (
     get_review_by_id,
@@ -19,6 +20,7 @@ from src.core.services.auth_service import can
 from src.core.utils.logging_config import get_logger
 from src.api.decorators.jwt_decorators import jwt_protected
 from flask_jwt_extended import current_user
+from src.api.schemas.sites_schemas import ErrorResponseSchema
 
 logger = get_logger(__name__)
 
@@ -80,8 +82,12 @@ def handle_bad_request(error):
 @reviews_api_bp.route("/<int:site_id>/reviews")
 class Reviews(MethodView):
     @jwt_protected(reviews_api_bp)
+    @reviews_api_bp.arguments(ReviewRequestSchema, location="query")
+    @reviews_api_bp.response(400, ErrorResponseSchema)
+    @reviews_api_bp.response(404, ErrorResponseSchema)
+    @reviews_api_bp.response(500, ErrorResponseSchema)
     @reviews_api_bp.response(200, ReviewsListResponseSchema)
-    def get(self, site_id):
+    def get(self, site_id, args):
         """
         Obtiene una lista paginada de reseñas para un sitio histórico específico.
         """
@@ -90,89 +96,41 @@ class Reviews(MethodView):
         if not site:
             abort(404, description="Site not found")
 
-        # Obtener parámetros de paginación de la query string
-        page = request.args.get("page", 1, type=int)
-
-        # Validar que page sea positivo
-        if page < 1:
-            page = 1
-
-        # Obtener y validar per_page
-        per_page_str = request.args.get("per_page")
-        if per_page_str is None:
-            # Si no se proporciona, usar valor por defecto
-            per_page = 10
-        else:
-            # Intentar convertir a integer
-            try:
-                per_page = int(per_page_str)
-            except (ValueError, TypeError):
-                # Si no es un integer válido, devolver error
-                abort(
-                    400,
-                    description={
-                        "details": {"per_page": ["Must be between 1 and 100"]}
-                    },
-                )
-
-            # Validar que per_page esté entre 1 y 100
-            if per_page < 1 or per_page > 100:
-                abort(
-                    400,
-                    description={
-                        "details": {"per_page": ["Must be between 1 and 100"]}
-                    },
-                )
-
         # Obtener reseñas paginadas para el sitio
         pagination = get_reviews_filtered(
             site_id=site_id,
-            page=page,
-            per_page=per_page,
+            **args,
         )
 
         # Formatear respuesta
         return {
-            "data": pagination.items if pagination else [],
+            "data": pagination.items,
             "meta": {
-                "page": pagination.page if pagination else page,
-                "per_page": pagination.per_page if pagination else per_page,
-                "total": pagination.total if pagination else 0,
+                "page": pagination.page,
+                "per_page": pagination.per_page,
+                "total": pagination.total,
             },
         }, 200
 
+
+@reviews_api_bp.post("/<int:site_id>/reviews")
+class CreateReview(MethodView):
     @jwt_protected(reviews_api_bp)
     @reviews_api_bp.arguments(ReviewCreateSchema, location="json")
+    @reviews_api_bp.response(404, ErrorResponseSchema)
+    @reviews_api_bp.response(500, ErrorResponseSchema)
     @reviews_api_bp.response(201, ReviewSchema)
-    def post(self, data, site_id):
+    def post(self, args, site_id):
         """
         Crear una nueva reseña para un sitio histórico.
         """
-        # Validar que el site_id del path coincida con el del body
-        if data.get("site_id") != site_id:
-            abort(
-                400,
-                description={
-                    "details": {
-                        "site_id": [
-                            "Site ID in path must match site_id in request body"
-                        ]
-                    }
-                },
-            )
-
         # Validar que el sitio exista
         site = get_site_by_id(site_id)
         if not site:
             abort(404, description="Site not found")
 
         # Crear la reseña
-        review = create_review(
-            site_id=site_id,
-            user_email=current_user.email,
-            rating=data["rating"],
-            content=data.get("comment", ""),
-        )
+        review = create_review(user_email=current_user.email, **args)
 
         if not review:
             abort(500, description="An unexpected error occurred")
@@ -183,6 +141,9 @@ class Reviews(MethodView):
 @reviews_api_bp.route("/<int:site_id>/reviews/<review_id>")
 class Review(MethodView):
     @jwt_protected(reviews_api_bp)
+    @reviews_api_bp.response(404, ErrorResponseSchema)
+    @reviews_api_bp.response(403, ErrorResponseSchema)
+    @reviews_api_bp.response(500, ErrorResponseSchema)
     @reviews_api_bp.response(200, ReviewSchema)
     def get(self, site_id, review_id):
         """
