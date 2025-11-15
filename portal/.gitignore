@@ -34,3 +34,9 @@ coverage
 
 # Vitest
 __screenshots__/
+
+# Env
+.env
+
+# Generated
+src/api/generated/

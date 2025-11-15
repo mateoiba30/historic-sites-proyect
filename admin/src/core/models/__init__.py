@@ -9,3 +9,4 @@ from .roles import Role
 from .permissions import Permission
 from .site_images import SiteImage
 from .feature_flags import FeatureFlag
+from .users_favourite_sites import UserFavouriteSite

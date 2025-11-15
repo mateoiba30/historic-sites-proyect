@@ -1,19 +1,27 @@
 from flask.views import MethodView
 from flask_smorest import Blueprint
+from http import HTTPStatus
 
 from flask import abort
 
 from src.api.schemas.sites_schemas import (
-    SitesQueryArgsSchema,
+    SitesRequestSchema,
     SiteSchema,
     SitesListResponseSchema,
     SiteInsertArgsSchema,
+    SiteFavouriteRequestSchema,
+    ErrorResponseSchema,
 )
 from src.core.services.sites.sites_service import (
     get_sites_filtered,
     get_site_by_id,
     create_site,
+    add_site_to_favourites,
+    remove_site_from_favourites,
+    get_user_favourite_sites,
 )
+from src.api.decorators.jwt_decorators import jwt_protected
+from flask_jwt_extended import current_user
 from src.core.models.sites import ConservationStatus
 from src.core.utils.logging_config import get_logger
 
@@ -52,7 +60,9 @@ def handle_validation_error(error):
 # IMPORTANTE: La ruta más específica debe ir ANTES de la ruta genérica
 @sites_api_bp.route("/<int:site_id>")
 class Site(MethodView):
-    @sites_api_bp.response(200, SiteSchema)
+    @sites_api_bp.response(HTTPStatus.NOT_FOUND, ErrorResponseSchema)
+    @sites_api_bp.response(HTTPStatus.INTERNAL_SERVER_ERROR, ErrorResponseSchema)
+    @sites_api_bp.response(HTTPStatus.OK, SiteSchema)
     def get(self, site_id):
         """
         Obtener un sitio histórico por su ID.
@@ -65,8 +75,10 @@ class Site(MethodView):
 
 @sites_api_bp.route("/")
 class Sites(MethodView):
-    @sites_api_bp.arguments(SitesQueryArgsSchema, location="query")
-    @sites_api_bp.response(200, SitesListResponseSchema)
+    @sites_api_bp.arguments(SitesRequestSchema, location="query")
+    @sites_api_bp.response(HTTPStatus.BAD_REQUEST, ErrorResponseSchema)
+    @sites_api_bp.response(HTTPStatus.INTERNAL_SERVER_ERROR, ErrorResponseSchema)
+    @sites_api_bp.response(HTTPStatus.OK, SitesListResponseSchema)
     def get(self, args):
         """
         Obtener un listado de sitios históricos filtrado y paginado.
@@ -87,7 +99,9 @@ class Sites(MethodView):
 @sites_api_bp.post("/")
 class SiteInsert(MethodView):
     @sites_api_bp.arguments(SiteInsertArgsSchema, location="json")
-    @sites_api_bp.response(201, SiteSchema)
+    @sites_api_bp.response(HTTPStatus.BAD_REQUEST, ErrorResponseSchema)
+    @sites_api_bp.response(HTTPStatus.INTERNAL_SERVER_ERROR, ErrorResponseSchema)
+    @sites_api_bp.response(HTTPStatus.CREATED, SiteSchema)
     def post(self, data):
         """
         Crear un nuevo sitio histórico.
@@ -98,3 +112,67 @@ class SiteInsert(MethodView):
         if not site:
             abort(500, description="An unexpected error occurred")
         return site
+
+
+@sites_api_bp.put("/<int:site_id>/favourite")
+class SiteFavourite(MethodView):
+    @jwt_protected(sites_api_bp)
+    @sites_api_bp.response(HTTPStatus.NOT_FOUND, ErrorResponseSchema)
+    @sites_api_bp.response(HTTPStatus.INTERNAL_SERVER_ERROR, ErrorResponseSchema)
+    @sites_api_bp.response(HTTPStatus.NO_CONTENT)
+    def put(self, site_id):
+        """
+        Marcar un sitio histórico como favorito.
+        """
+        site = get_site_by_id(site_id)
+        if not site:
+            abort(404, description="Site not found")
+
+        added = add_site_to_favourites(site_id, current_user.id)
+        if not added:
+            abort(500, description="An unexpected error occurred")
+        return {"message": "Site marked as favourite"}, HTTPStatus.NO_CONTENT
+
+
+@sites_api_bp.delete("/<int:site_id>/favourite")
+class SiteFavouriteDelete(MethodView):
+    @jwt_protected(sites_api_bp)
+    @sites_api_bp.response(HTTPStatus.NOT_FOUND, ErrorResponseSchema)
+    @sites_api_bp.response(HTTPStatus.INTERNAL_SERVER_ERROR, ErrorResponseSchema)
+    @sites_api_bp.response(HTTPStatus.NO_CONTENT)
+    def delete(self, site_id):
+        """
+        Desmarcar un sitio histórico como favorito.
+        """
+
+        site = get_site_by_id(site_id)
+        if not site:
+            abort(404, description="Site not found")
+
+        removed = remove_site_from_favourites(site_id, current_user.id)
+        if not removed:
+            abort(500, description="An unexpected error occurred")
+        return {"message": "Site removed from favourites"}, HTTPStatus.NO_CONTENT
+
+
+@sites_api_bp.get("/me/favourites")
+class SitesFavouriteRequest(MethodView):
+    @jwt_protected(sites_api_bp)
+    @sites_api_bp.arguments(SiteFavouriteRequestSchema, location="query")
+    @sites_api_bp.response(HTTPStatus.NOT_FOUND, ErrorResponseSchema)
+    @sites_api_bp.response(HTTPStatus.INTERNAL_SERVER_ERROR, ErrorResponseSchema)
+    @sites_api_bp.response(HTTPStatus.OK, SitesListResponseSchema)
+    def get(self, args):
+        """
+        Obtener los sitios favoritos de un usuario.
+        """
+
+        sites = get_user_favourite_sites(current_user.id, **args)
+        return {
+            "data": sites.items,
+            "meta": {
+                "page": sites.page,
+                "per_page": sites.per_page,
+                "total": sites.total,
+            },
+        }

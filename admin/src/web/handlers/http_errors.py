@@ -106,7 +106,8 @@ def register_error_handlers(app):
         return render_error(
             code=403,
             message="Acceso denegado",
-            description="No tienes permiso para acceder a este recurso.",
+            description=error.description
+            or "No tienes permiso para acceder a este recurso.",
             error=error,
         )
 
