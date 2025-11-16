@@ -105,8 +105,8 @@ class SitesRequestSchema(ma.Schema):
     order_by = ma.fields.Str(
         required=False,
         validate=validate.OneOf(
-            ["rating-5-1", "rating-1-5", "latest", "oldest"],
-            error="Must be one of: rating-5-1, rating-1-5, latest, oldest",
+            ["rating-5-1", "rating-1-5", "latest", "oldest", "most_viewed"],
+            error="Must be one of: rating-5-1, rating-1-5, latest, oldest, most_viewed",
         ),
     )
     lat = ma.fields.Float(required=False, allow_none=True)
