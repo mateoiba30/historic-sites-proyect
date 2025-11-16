@@ -1,6 +1,7 @@
 from typing import TYPE_CHECKING
 from datetime import datetime, UTC
 from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy import UniqueConstraint
 from src.core.utils.db import BaseModel, db
 
 if TYPE_CHECKING:
@@ -9,13 +10,17 @@ if TYPE_CHECKING:
 
 class SiteView(BaseModel):
     __tablename__ = "site_views"
+    __table_args__ = (
+        UniqueConstraint("site_id", "fingerprint", name="uq_site_fingerprint"),
+    )
 
-    fingerprint: Mapped[str] = mapped_column(db.String(255), primary_key=True)
+    id: Mapped[int] = mapped_column(db.BigInteger, primary_key=True, autoincrement=True)
     site_id: Mapped[int] = mapped_column(
         db.BigInteger,
         db.ForeignKey("sites.id", ondelete="CASCADE", onupdate="CASCADE"),
         nullable=False,
     )
+    fingerprint: Mapped[str] = mapped_column(db.String(255), nullable=False)
     created_at: Mapped[datetime] = mapped_column(
         db.DateTime(timezone=True), default=lambda: datetime.now(UTC), nullable=False
     )
