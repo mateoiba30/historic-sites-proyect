@@ -20,6 +20,7 @@ from src.core.services.sites.sites_service import (
     remove_site_from_favourites,
     get_user_favourite_sites,
 )
+from src.core.services.sites.site_views_service import mark_viewed_site
 from src.api.decorators.jwt_decorators import jwt_protected
 from flask_jwt_extended import current_user
 from src.core.models.sites import ConservationStatus
@@ -177,3 +178,21 @@ class SitesFavouriteRequest(MethodView):
                 "total": sites.total,
             },
         }
+
+
+@sites_api_bp.get("/<int:site_id>/views")
+class SiteViewInsert(MethodView):
+    @sites_api_bp.arguments(SiteFavouriteRequestSchema, location="query")
+    @sites_api_bp.response(HTTPStatus.NOT_FOUND, ErrorResponseSchema)
+    @sites_api_bp.response(HTTPStatus.INTERNAL_SERVER_ERROR, ErrorResponseSchema)
+    @sites_api_bp.response(HTTPStatus.CREATED)
+    def get(self, site_id, fingerprint):
+        """
+        Marca una nueva view para un site
+        """
+        if not get_site_by_id(site_id):
+            abort(404, description="No site found")
+        if not mark_viewed_site(site_id=site_id, fingerprint=fingerprint):
+            abort(505, description="An error has occured")
+
+        return HTTPStatus.CREATED
