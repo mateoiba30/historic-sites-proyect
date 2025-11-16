@@ -36,12 +36,12 @@ watch(() => route.params.id, () => {
 
 // Datos ficticios de sitios (mismos que en ContentSection)
 const demoSites = [
-  { 
-    id: 1, 
-    name: "Museo Histórico Nacional", 
-    coverImageUrl: "https://placehold.co/800x450/A9A9A9/FFFFFF?text=Museo+Historico+Nacional", 
-    city: "Buenos Aires", 
-    province: "CABA", 
+  {
+    id: 1,
+    name: "Museo Histórico Nacional",
+    coverImageUrl: "https://placehold.co/800x450/A9A9A9/FFFFFF?text=Museo+Historico+Nacional",
+    city: "Buenos Aires",
+    province: "CABA",
     rating: 4.8,
     conservationStatus: "Bueno",
     shortDescription: "El Museo Histórico Nacional es una institución dedicada a preservar y difundir la historia de Argentina.",
@@ -55,12 +55,12 @@ const demoSites = [
       "https://placehold.co/800x450/9B59B6/FFFFFF?text=Imagen+5",
     ]
   },
-  { 
-    id: 2, 
-    name: "Cabildo de Córdoba", 
-    coverImageUrl: "https://placehold.co/800x450/808080/FFFFFF?text=Cabildo+de+Cordoba", 
-    city: "Córdoba", 
-    province: "Córdoba", 
+  {
+    id: 2,
+    name: "Cabildo de Córdoba",
+    coverImageUrl: "https://placehold.co/800x450/808080/FFFFFF?text=Cabildo+de+Cordoba",
+    city: "Córdoba",
+    province: "Córdoba",
     rating: 4.5,
     conservationStatus: "Regular",
     shortDescription: "El Cabildo de Córdoba es uno de los edificios históricos más importantes de la ciudad.",
@@ -72,12 +72,12 @@ const demoSites = [
       "https://placehold.co/800x450/E74C3C/FFFFFF?text=Imagen+3",
     ]
   },
-  { 
-    id: 3, 
-    name: "Casa Histórica de Tucumán", 
-    coverImageUrl: "https://placehold.co/800x450/36454F/FFFFFF?text=Casa+Historica+de+Tucuman", 
-    city: "San Miguel", 
-    province: "Tucumán", 
+  {
+    id: 3,
+    name: "Casa Histórica de Tucumán",
+    coverImageUrl: "https://placehold.co/800x450/36454F/FFFFFF?text=Casa+Historica+de+Tucuman",
+    city: "San Miguel",
+    province: "Tucumán",
     rating: 4.9,
     conservationStatus: "Bueno",
     shortDescription: "La Casa Histórica de Tucumán es el lugar donde se declaró la independencia de Argentina.",
@@ -88,12 +88,12 @@ const demoSites = [
       "https://placehold.co/800x450/50C878/FFFFFF?text=Imagen+2",
     ]
   },
-  { 
-    id: 4, 
-    name: "Estancia Jesuítica", 
-    coverImageUrl: "https://placehold.co/800x450/00008B/FFFFFF?text=Estancia+Jesuitica", 
-    city: "Alta Gracia", 
-    province: "Córdoba", 
+  {
+    id: 4,
+    name: "Estancia Jesuítica",
+    coverImageUrl: "https://placehold.co/800x450/00008B/FFFFFF?text=Estancia+Jesuitica",
+    city: "Alta Gracia",
+    province: "Córdoba",
     rating: null,
     conservationStatus: "Regular",
     shortDescription: "Las Estancias Jesuíticas son un conjunto de establecimientos rurales construidos por la Compañía de Jesús.",
@@ -106,12 +106,12 @@ const demoSites = [
       "https://placehold.co/800x450/F39C12/FFFFFF?text=Imagen+4",
     ]
   },
-  { 
-    id: 5, 
-    name: "Catedral de Mar del Plata", 
-    coverImageUrl: "https://placehold.co/800x450/556B2F/FFFFFF?text=Catedral+de+Mar+del+Plata", 
-    city: "Mar del Plata", 
-    province: "Buenos Aires", 
+  {
+    id: 5,
+    name: "Catedral de Mar del Plata",
+    coverImageUrl: "https://placehold.co/800x450/556B2F/FFFFFF?text=Catedral+de+Mar+del+Plata",
+    city: "Mar del Plata",
+    province: "Buenos Aires",
     rating: 4.2,
     conservationStatus: "Bueno",
     shortDescription: "La Catedral de Mar del Plata es un importante templo católico de estilo neogótico.",
@@ -177,9 +177,9 @@ const handleReviewAdded = (newReview: { id: number; user: string; rating: number
 // Volver al listado
 const goBack = () => {
   const query = route.query
-  router.push({ 
-    name: 'sites.index', 
-    query: Object.keys(query).length > 0 ? query : undefined 
+  router.push({
+    name: 'sites.index',
+    query: Object.keys(query).length > 0 ? query : undefined
   })
 }
 </script>
@@ -188,9 +188,9 @@ const goBack = () => {
   <div class="container mx-auto px-4 py-6 min-h-screen">
     <div class="max-w-6xl mx-auto">
       <!-- Botón Volver -->
-      <Button 
-        variant="ghost" 
-        class="mb-4 -ml-2" 
+      <Button
+        variant="ghost"
+        class="mb-4 -ml-2"
         @click="goBack"
         aria-label="Volver al listado de sitios"
       >

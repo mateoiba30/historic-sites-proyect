@@ -18,16 +18,16 @@ const props = defineProps<{
 }>()
 
 
-const detailRoute = { name: 'SiteDetail', params: { id: String(props.site.id) } }
+const detailRoute = { name: 'sites.show', params: { id: String(props.site.id) } }
 </script>
 
 <template>
-  <RouterLink 
-    :to="detailRoute" 
-    class="block w-full h-full" 
+  <RouterLink
+    :to="detailRoute"
+    class="block w-full h-full"
     aria-label="Ver detalles del sitio"
   >
-    <Card 
+    <Card
       class="w-full h-full overflow-hidden hover:shadow-lg transition-shadow duration-300 dark:hover:shadow-primary/50"
     >
       <div class="relative w-full aspect-video bg-muted/50 overflow-hidden">
