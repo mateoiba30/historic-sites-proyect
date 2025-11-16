@@ -1,4 +1,4 @@
-import { ApiAuthApi, Configuration } from './generated'
+import { ApiAuthApi, Configuration } from './_generated'
 
 const configuration = new Configuration({
   basePath: import.meta.env.VITE_API_BASE_URL,

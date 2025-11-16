@@ -14,7 +14,7 @@
     "type-check": "vue-tsc --build",
     "lint": "eslint . --fix --cache",
     "format": "prettier --write src/",
-    "api:generate": "openapi-generator-cli generate -i http://localhost:5000/api/docs/openapi.json -g typescript-axios -o ./src/api/generated"
+    "api:generate": "openapi-generator-cli generate -i http://localhost:5000/api/docs/openapi.json -g typescript-axios -o ./src/api/_generated"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.1.16",
