@@ -206,3 +206,20 @@ class ErrorResponseSchema(ma.Schema):
     """Esquema para respuestas de error"""
 
     error = ma.fields.Nested(ErrorDetailSchema, required=True)
+
+
+class SiteViewRequestSchema(ma.Schema):
+    """Esquema para la petición de marcar un sitio como visto"""
+
+    fingerprint = ma.fields.Str(
+        required=True,
+        validate=validate.Length(
+            min=1, max=255, error="Fingerprint must be between 1 and 255 characters"
+        ),
+    )
+
+
+class MessageResponseSchema(ma.Schema):
+    """Esquema para respuestas con mensaje simple"""
+
+    message = ma.fields.Str(required=True)

@@ -11,6 +11,8 @@ from src.api.schemas.sites_schemas import (
     SiteInsertArgsSchema,
     SiteFavouriteRequestSchema,
     ErrorResponseSchema,
+    SiteViewRequestSchema,
+    MessageResponseSchema,
 )
 from src.core.services.sites.sites_service import (
     get_sites_filtered,
@@ -182,17 +184,21 @@ class SitesFavouriteRequest(MethodView):
 
 @sites_api_bp.get("/<int:site_id>/views")
 class SiteViewInsert(MethodView):
-    @sites_api_bp.arguments(SiteFavouriteRequestSchema, location="query")
+    @sites_api_bp.arguments(SiteViewRequestSchema, location="query")
     @sites_api_bp.response(HTTPStatus.NOT_FOUND, ErrorResponseSchema)
     @sites_api_bp.response(HTTPStatus.INTERNAL_SERVER_ERROR, ErrorResponseSchema)
-    @sites_api_bp.response(HTTPStatus.CREATED)
-    def get(self, site_id, fingerprint):
+    @sites_api_bp.response(HTTPStatus.CREATED, MessageResponseSchema)
+    def get(self, args, site_id):
         """
         Marca una nueva view para un site
         """
+        # Verificar que el sitio existe
         if not get_site_by_id(site_id):
-            abort(404, description="No site found")
-        if not mark_viewed_site(site_id=site_id, fingerprint=fingerprint):
-            abort(505, description="An error has occured")
+            abort(404, description="Site not found")
 
-        return HTTPStatus.CREATED
+        # Marcar el sitio como visto
+        view = mark_viewed_site(site_id=site_id, fingerprint=args["fingerprint"])
+        if not view:
+            abort(500, description="An error has occurred")
+
+        return {"message": "Site view registered successfully"}, HTTPStatus.CREATED
