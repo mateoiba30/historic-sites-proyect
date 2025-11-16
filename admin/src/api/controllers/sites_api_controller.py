@@ -190,7 +190,7 @@ class SiteViewInsert(MethodView):
     @sites_api_bp.response(HTTPStatus.CREATED, MessageResponseSchema)
     def get(self, args, site_id):
         """
-        Marca una nueva view para un site
+        Marca una nueva view para un site, si esta existe simplemente se ignora
         """
         # Verificar que el sitio existe
         if not get_site_by_id(site_id):
