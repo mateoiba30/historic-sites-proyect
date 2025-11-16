@@ -2,22 +2,22 @@
 import { ref, onMounted } from 'vue'
 import { RouterLink } from 'vue-router'
 import Text from './Text.vue'
-import SiteCard from './SiteCard.vue' 
-import { Button } from '@/components/ui/button/index' 
+import SiteCard from './SiteCard.vue'
+import { Button } from '@/components/ui/button/index'
 import {
   Carousel,
   CarouselContent,
   CarouselItem,
   CarouselNext,
   CarouselPrevious,
-} from '@/components/ui/carousel/index' 
+} from '@/components/ui/carousel/index'
 
-interface Site { /* ... definición de Site ... */ } 
+interface Site { /* ... definición de Site ... */ }
 
 const props = defineProps<{
   title: string
-  viewAllRouteName: string 
-  viewAllQuery?: Record<string, string> 
+  viewAllRouteName: string
+  viewAllQuery?: Record<string, string>
 }>()
 
 const sites = ref<any[]>([]) // Usamos 'any' para simplificar, idealmente usa el tipo Site
@@ -25,8 +25,8 @@ const isLoading = ref(true)
 
 const fetchSites = async () => {
   isLoading.value = true
-  await new Promise(resolve => setTimeout(resolve, 800)) 
-  
+  await new Promise(resolve => setTimeout(resolve, 800))
+
   const demoSites = [
     { id: 1, name: "Museo Histórico Nacional", coverImageUrl: "https://placehold.co/400x225/A9A9A9/FFFFFF?text=ID+1", city: "Buenos Aires", province: "CABA", rating: 4.8 },
     { id: 2, name: "Cabildo de Córdoba", coverImageUrl: "https://placehold.co/400x225/808080/FFFFFF?text=ID+2", city: "Córdoba", province: "Córdoba", rating: 4.5 },
@@ -34,8 +34,8 @@ const fetchSites = async () => {
     { id: 4, name: "Estancia Jesuítica", coverImageUrl: "https://placehold.co/400x225/00008B/FFFFFF?text=ID+4", city: "Alta Gracia", province: "Córdoba", rating: null },
     { id: 5, name: "Catedral de Mar del Plata", coverImageUrl: "https://placehold.co/400x225/556B2F/FFFFFF?text=ID+5", city: "Mar del Plata", province: "Buenos Aires", rating: 4.2 },
   ]
-  
-  sites.value = demoSites 
+
+  sites.value = demoSites
   isLoading.value = false
 }
 
@@ -56,24 +56,23 @@ onMounted(fetchSites)
     <div v-if="isLoading" class="grid grid-cols-2 md:grid-cols-4 gap-4">
       <div v-for="n in 4" :key="n" class="w-full aspect-video bg-muted/50 rounded-lg animate-pulse h-[200px]"></div>
     </div>
-    
+
     <div v-else>
-      <Carousel class="w-full">
-        <CarouselContent class="-ml-4"> 
-          
-          <CarouselItem 
-            v-for="site in sites" 
-            :key="site.id" 
-        
-            class="pl-4 basis-full sm:basis-1/2 md:basis-1/3 lg:basis-1/4" 
+      <Carousel class="w-full mb-24">
+        <CarouselContent class="-ml-4">
+
+          <CarouselItem
+            v-for="site in sites"
+            :key="site.id"
+            class="pl-4 basis-full sm:basis-1/2 md:basis-1/3 lg:basis-1/4 pb-1"
           >
             <SiteCard :site="site" />
           </CarouselItem>
         </CarouselContent>
-        
+
         <CarouselPrevious />
         <CarouselNext />
-        
+
       </Carousel>
     </div>
   </section>

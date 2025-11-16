@@ -42,7 +42,7 @@ function onKeyDown(event: KeyboardEvent) {
 <template>
   <div
     data-slot="carousel"
-    :class="cn('relative', props.class)"
+    :class="cn('relative', orientation === 'horizontal' ? 'mb-12' : '', props.class)"
     role="region"
     aria-roledescription="carousel"
     tabindex="0"

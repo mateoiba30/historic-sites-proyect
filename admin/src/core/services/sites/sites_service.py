@@ -2,6 +2,7 @@ from datetime import datetime
 from typing import List, Optional
 from flask import current_app
 from geoalchemy2 import WKTElement
+from sqlalchemy import func
 
 from src.core.utils.logging_config import get_logger
 from src.core.models.sites import ConservationStatus
@@ -10,6 +11,8 @@ from src.core.services.tags_service import get_tags_by_ids
 from src.core.utils.db import db
 from src.core.models.tags import Tag
 from src.core.services.site_events_services import create_site_event, SiteEventTypes
+from src.core.models.users_favourite_sites import UserFavouriteSite
+from src.core.models.reviews import Review, ReviewStatus
 
 logger = get_logger(__name__)
 
@@ -29,9 +32,13 @@ def create_site(
     city: str,
     images,
     user_id: int,
+    api_call: bool = False,
 ):
     # Evitar importaciones circulares:
-    from src.core.services.sites.site_images_service import store_image_v2
+    from src.core.services.sites.site_images_service import (
+        store_image_v2,
+        store_image_api,
+    )
 
     try:
         logger.info(f"Creando nuevo sitio: {name}")
@@ -51,9 +58,13 @@ def create_site(
         db.session.add(site)
         db.session.flush()  # asigna site.id sin hacer el commit
 
-        if images:
-            for image_form in images:
-                store_image_v2(site, image_form.data)
+        if not api_call:
+            if images:
+                for image_form in images:
+                    store_image_v2(site, image_form.data)
+        else:
+            for image in images:
+                store_image_api(site, image)
 
         db.session.commit()
 
@@ -77,6 +88,9 @@ def _build_sites_query(
     order_by: Optional[str] = None,
     order_type: Optional[str] = None,
     visibility: Optional[str] = None,
+    lat: Optional[float] = None,
+    lon: Optional[float] = None,
+    radius: Optional[float] = None,
     is_sysadmin: bool = False,
 ):
     """
@@ -144,9 +158,59 @@ def _build_sites_query(
     elif visibility == "false":
         query = query.filter(Site.is_visible == False)
 
+    # Filtro por radio (distancia desde un punto)
+    if lat is not None and lon is not None and radius is not None:
+        # Crear el punto de referencia desde las coordenadas
+        # Convertimos el radio de kilómetros a metros
+        radius_in_meters = radius * 1000
+
+        # Crear el punto de referencia usando PostGIS con SRID 4326
+        reference_point = func.ST_SetSRID(func.ST_MakePoint(lon, lat), 4326)
+
+        # Usar ST_DWithin con use_spheroid para filtrar por distancia en metros
+        # ST_DWithin con use_spheroid=True calcula distancias precisas en SRID 4326
+        # La distancia debe estar en metros
+        query = query.filter(
+            func.ST_DWithin(
+                Site.location,
+                reference_point,
+                radius_in_meters,
+                True,  # use_spheroid=True para cálculo preciso en coordenadas geográficas
+            )
+        )
+
     # Ordenamiento
     if order_by and order_by.strip():
-        if order_by == "name":
+        if order_by == "rating-5-1" or order_by == "rating-1-5":
+            # Crear subquery para calcular el promedio de rating por sitio
+            avg_rating_subquery = (
+                db.session.query(
+                    Review.site_id, func.avg(Review.rating).label("avg_rating")
+                )
+                .filter(Review.status == ReviewStatus.APPROVED)
+                .group_by(Review.site_id)
+                .subquery()
+            )
+
+            # Hacer LEFT JOIN con el subquery
+            query = query.outerjoin(
+                avg_rating_subquery, Site.id == avg_rating_subquery.c.site_id
+            )
+
+            # Ordenar por el promedio (NULL al final para desc, al principio para asc)
+            if order_by == "rating-5-1":
+                query = query.order_by(
+                    avg_rating_subquery.c.avg_rating.desc().nulls_last()
+                )
+            else:  # rating-1-5
+                query = query.order_by(
+                    avg_rating_subquery.c.avg_rating.asc().nulls_last()
+                )
+        elif order_by == "latest":
+            query = query.order_by(Site.created_at.desc())
+        elif order_by == "oldest":
+            query = query.order_by(Site.created_at.asc())
+        elif order_by == "name":
             if order_type == "desc":
                 query = query.order_by(Site.name.desc())
             else:
@@ -183,6 +247,9 @@ def get_sites_filtered(
     order_by: Optional[str] = None,
     order_type: Optional[str] = None,
     visibility: Optional[str] = None,
+    lat: Optional[float] = None,
+    lon: Optional[float] = None,
+    radius: Optional[float] = None,
     page: int = 1,
     is_sysadmin: bool = False,
     per_page: Optional[int] = None,
@@ -201,6 +268,9 @@ def get_sites_filtered(
         order_by=order_by,
         order_type=order_type,
         visibility=visibility,
+        lat=lat,
+        lon=lon,
+        radius=radius,
         is_sysadmin=is_sysadmin,
     )
 
@@ -443,3 +513,64 @@ def get_active_sites():
     except Exception as e:
         logger.error(f"Error al obtener sitios activos: {str(e)}")
         return []
+
+
+def add_site_to_favourites(site_id: int, user_id: int) -> bool:
+    """
+    Agregar un sitio a los favoritos de un usuario
+    """
+    try:
+        # Verificar si el sitio ya está en los favoritos del usuario
+        if (
+            db.session.query(UserFavouriteSite)
+            .filter_by(user_id=user_id, site_id=site_id)
+            .first()
+        ):
+            logger.warning(
+                f"El sitio {site_id} ya está en los favoritos del usuario {user_id}"
+            )
+            return True
+
+        user_favourite_site = UserFavouriteSite(user_id=user_id, site_id=site_id)
+        db.session.add(user_favourite_site)
+        db.session.commit()
+        return True
+    except Exception as e:
+        logger.error(f"Error al agregar sitio a favoritos: {str(e)}")
+        return False
+
+
+def remove_site_from_favourites(site_id: int, user_id: int) -> bool:
+    """
+    Remueve un sitio de los favoritos de un usuario
+    """
+    try:
+        user_favourite_site = (
+            db.session.query(UserFavouriteSite)
+            .filter_by(user_id=user_id, site_id=site_id)
+            .first()
+        )
+        if not user_favourite_site:
+            logger.warning(
+                f"El sitio {site_id} no está en los favoritos del usuario {user_id}"
+            )
+            return True
+
+        db.session.delete(user_favourite_site)
+        db.session.commit()
+        return True
+    except Exception as e:
+        logger.error(f"Error al agregar sitio a favoritos: {str(e)}")
+        return False
+
+
+def get_user_favourite_sites(
+    user_id: int, page: int = 1, per_page: int = 24
+) -> List[Site]:
+    """
+    Obtener los sitios favoritos de un usuario
+    """
+    query = db.session.query(Site).filter(
+        Site.favourite_users.any(UserFavouriteSite.user_id == user_id)
+    )
+    return query.paginate(page=page, per_page=per_page, error_out=False)

@@ -1,7 +1,7 @@
 from typing import Optional, Union
 from datetime import datetime, date
 from flask import current_app
-
+from os import getenv
 from src.core.utils.logging_config import get_logger
 from src.core.models.reviews import Review, ReviewStatus
 from src.core.utils.db import db
@@ -52,7 +52,7 @@ def _build_reviews_query(
             else:
                 # Es un objeto date
                 start_date = created_at_from
-            
+
             if start_date:
                 # Convertir a datetime al inicio del día
                 start_datetime = datetime.combine(start_date, datetime.min.time())
@@ -71,7 +71,7 @@ def _build_reviews_query(
             else:
                 # Es un objeto date
                 end_date = created_at_to
-            
+
             if end_date:
                 # Convertir a datetime al final del día
                 end_datetime = datetime.combine(end_date, datetime.max.time())
@@ -126,6 +126,7 @@ def get_reviews_filtered(
     order_by: Optional[str] = None,
     order_type: Optional[str] = None,
     page: int = 1,
+    per_page: Optional[int] = None,
 ):
     """
     Obtener un listado paginado de reviews dado los parámetros dados
@@ -142,7 +143,8 @@ def get_reviews_filtered(
     )
 
     # Paginación
-    per_page = current_app.config.get("PAGINATION_SIZE", 24)
+    if per_page is None:
+        per_page = int(getenv("PAGINATION_SIZE", 24))
     return query.paginate(page=page, per_page=per_page, error_out=False)
 
 
@@ -214,7 +216,7 @@ def approve_review(review_id: int) -> bool:
         logger.info(f"Aprobando review ID: {review_id}")
         review.status = ReviewStatus.APPROVED
         review.rejection_reason = None  # Limpiar motivo de rechazo si existía
-        
+
         db.session.commit()
         logger.info(f"Review aprobada exitosamente - ID: {review_id}")
         return True
@@ -235,7 +237,7 @@ def reject_review(review_id: int, rejection_reason: str) -> bool:
         logger.info(f"Rechazando review ID: {review_id}")
         review.status = ReviewStatus.REJECTED
         review.rejection_reason = rejection_reason
-        
+
         db.session.commit()
         logger.info(f"Review rechazada exitosamente - ID: {review_id}")
         return True

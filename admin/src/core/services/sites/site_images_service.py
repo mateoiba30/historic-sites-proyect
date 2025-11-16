@@ -29,6 +29,26 @@ def store_image_v2(site: Site, image):
     return True
 
 
+def store_image_api(site: Site, image):
+    """Guardar la imagen para un sitio histórico (API)"""
+
+    # Si tenemos más de 10 imágenes, no se puede agregar.
+    if len(site.images) >= 10:
+        return False
+
+    new_image = SiteImage(
+        site_id=site.id,
+        image_url=image["image_url"],
+        title=image["title"],
+        description=image["description"],
+        is_cover=image["is_cover"],
+        order=image["order"],
+    )
+    db.session.add(new_image)
+
+    return True
+
+
 # TODO: borrar?
 def store_image(site_id: int, title: str, description: str, image):
     """Guardar imágenes de un sitio histórico"""

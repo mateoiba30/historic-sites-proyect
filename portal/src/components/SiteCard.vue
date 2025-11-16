@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router'
 import { Star } from 'lucide-vue-next'
-import Text from './Text.vue' 
-import { Card, CardContent, CardTitle } from '@/components/ui/card/index' 
+import Text from './Text.vue'
+import { Card, CardContent, CardTitle } from '@/components/ui/card/index'
 
 interface Site {
   id: number
@@ -10,7 +10,7 @@ interface Site {
   coverImageUrl: string
   city: string
   province: string
-  rating?: number | null 
+  rating?: number | null
 }
 
 const props = defineProps<{

@@ -4,13 +4,15 @@ from marshmallow_sqlalchemy import SQLAlchemyAutoSchema
 from src.core.models.users import User
 from src.core.models.roles import Role
 
+
 class RoleSchema(SQLAlchemyAutoSchema):
     """Schema para Role"""
+
     class Meta:
         model = Role
         load_instance = True
         include_relationships = False
-        fields = ("name", )
+        fields = ("name",)
 
 
 class CurrentUserSchema(SQLAlchemyAutoSchema):

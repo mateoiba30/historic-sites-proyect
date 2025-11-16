@@ -1,55 +1,98 @@
 import marshmallow as ma
 from marshmallow import validate
 from src.core.models.sites import ConservationStatus
+from marshmallow_sqlalchemy import SQLAlchemyAutoSchema
+from src.core.models.sites import Site
+from src.core.models.provinces import Province
+from src.core.models.tags import Tag
 
 
-class SiteSchema(ma.Schema):
+class SiteImageSchema(ma.Schema):
     id = ma.fields.Int()
-    name = ma.fields.Str()
-    short_description = ma.fields.Str()
-    description = ma.fields.Str()
-    city = ma.fields.Str()
-    province = ma.fields.Str()
-    country = ma.fields.Str()
-    lat = ma.fields.Float()
-    lon = ma.fields.Float()
-    tags = ma.fields.List(ma.fields.Str())
-    state_of_conservation = ma.fields.Str()
-    inserted_at = ma.fields.DateTime()
-    updated_at = ma.fields.DateTime()
-
-    @ma.pre_dump
-    def transform_data(self, data, **kwargs):
-        """Transforma los datos del modelo Site al formato esperado por el esquema"""
-        # Si el objeto es un Site de SQLAlchemy, convertir a diccionario
-        if hasattr(data, "full_description") and hasattr(data, "conservation_status"):
-            site_dict = {
-                "id": data.id,
-                "name": data.name,
-                "short_description": data.short_description,
-                "description": data.full_description,  # Mapear full_description a description
-                "city": data.city,
-                "province": (
-                    data.province.slug if data.province else None
-                ),  # Extraer nombre de la provincia
-                "country": "AR",  # Campo no disponible en el modelo
-                "lat": data.lat,  # Propiedad del modelo
-                "lon": data.lng,  # Propiedad lng mapeada a lon
-                "tags": (
-                    [tag.name for tag in data.tags] if data.tags else []
-                ),  # Extraer nombres de tags
-                "state_of_conservation": (
-                    data.conservation_status.value if data.conservation_status else None
-                ),  # Extraer valor del enum
-                "inserted_at": data.created_at,  # Mapear created_at a inserted_at
-                "updated_at": data.updated_at,
-            }
-            return site_dict
-        # Si ya es un diccionario, retornarlo sin modificar
-        return data
+    image_url = ma.fields.Str(
+        required=True,
+        validate=validate.Length(
+            max=255, error="Image URL must not exceed 255 characters"
+        ),
+    )
+    title = ma.fields.Str(
+        required=True,
+        validate=validate.Length(max=100, error="Title must not exceed 100 characters"),
+    )
+    description = ma.fields.Str(
+        required=False,
+        allow_none=True,
+        validate=validate.Length(
+            max=255, error="Description must not exceed 255 characters"
+        ),
+    )
+    is_cover = ma.fields.Bool(required=False, load_default=False)
+    order = ma.fields.Int(required=False, load_default=0)
 
 
-class SitesQueryArgsSchema(ma.Schema):
+class ProvinceSchema(SQLAlchemyAutoSchema):
+    class Meta:
+        model = Province
+        load_instance = True
+        include_relationships = False
+        fields = ("slug",)
+
+
+class TagSchema(SQLAlchemyAutoSchema):
+    class Meta:
+        model = Tag
+        load_instance = True
+        include_relationships = False
+        fields = ("name",)
+
+
+class SiteSchema(SQLAlchemyAutoSchema):
+    class Meta:
+        model = Site
+        load_instance = True
+        include_relationships = False
+        fields = (
+            "id",
+            "name",
+            "short_description",
+            "full_description",
+            "city",
+            "province",
+            "lat",
+            "lon",
+            "tags",
+            "conservation_status",
+            "images",
+            "created_at",
+            "updated_at",
+        )
+
+    province = ma.fields.Method("get_province_slug", dump_only=True)
+    tags = ma.fields.List(ma.fields.Nested(TagSchema), dump_only=True)
+    images = ma.fields.List(ma.fields.Nested(SiteImageSchema), dump_only=True)
+    lat = ma.fields.Method("get_lat", dump_only=True)
+    lon = ma.fields.Method("get_lng", dump_only=True)
+
+    def get_province_slug(self, obj):
+        """Obtiene el slug de la provincia"""
+        return obj.province.slug if obj.province else None
+
+    def get_lat(self, obj):
+        """Obtiene la latitud usando la propiedad del modelo"""
+        return obj.lat
+
+    def get_lng(self, obj):
+        """Obtiene la longitud usando la propiedad del modelo"""
+        return obj.lng
+
+
+class PaginationMetaSchema(ma.Schema):
+    page = ma.fields.Int(required=True)
+    per_page = ma.fields.Int(required=True)
+    total = ma.fields.Int(required=True)
+
+
+class SitesRequestSchema(ma.Schema):
     name = ma.fields.Str(required=False)
     description = ma.fields.Str(required=False)
     city = ma.fields.Str(required=False)
@@ -59,12 +102,16 @@ class SitesQueryArgsSchema(ma.Schema):
     tags = ma.fields.List(
         ma.fields.Int(), required=False
     )  # Convertido a List[Int] para coincidir con el servicio
-    order_by = ma.fields.Str(required=False)
-
+    order_by = ma.fields.Str(
+        required=False,
+        validate=validate.OneOf(
+            ["rating-5-1", "rating-1-5", "latest", "oldest"],
+            error="Must be one of: rating-5-1, rating-1-5, latest, oldest",
+        ),
+    )
     lat = ma.fields.Float(required=False, allow_none=True)
     lon = ma.fields.Float(required=False, allow_none=True)
     radius = ma.fields.Float(required=False, allow_none=True)
-
     page = ma.fields.Int(
         load_default=1,
         validate=validate.Range(min=1, error="Must be greater than 0"),
@@ -76,6 +123,19 @@ class SitesQueryArgsSchema(ma.Schema):
 
     class Meta:
         unknown = ma.EXCLUDE
+
+
+class SiteFavouriteRequestSchema(ma.Schema):
+    page = ma.fields.Int(
+        required=True,
+        validate=validate.Range(min=1, error="Page must be greater than 0"),
+    )
+    per_page = ma.fields.Int(
+        required=True,
+        validate=validate.Range(
+            min=1, max=100, error="Per page must be between 1 and 100"
+        ),
+    )
 
 
 class SiteInsertArgsSchema(ma.Schema):
@@ -122,12 +182,11 @@ class SiteInsertArgsSchema(ma.Schema):
         required=True,
         validate=validate.Length(max=128, error="City must not exceed 128 characters"),
     )
-
-
-class PaginationMetaSchema(ma.Schema):
-    page = ma.fields.Int(required=True)
-    per_page = ma.fields.Int(required=True)
-    total = ma.fields.Int(required=True)
+    images = ma.fields.List(
+        ma.fields.Nested(SiteImageSchema),
+        required=False,
+        load_default=[],
+    )
 
 
 class SitesListResponseSchema(ma.Schema):
@@ -140,6 +199,7 @@ class ErrorDetailSchema(ma.Schema):
 
     code = ma.fields.Str(required=True)
     message = ma.fields.Str(required=True)
+    details = ma.fields.Dict(required=False, allow_none=True)
 
 
 class ErrorResponseSchema(ma.Schema):

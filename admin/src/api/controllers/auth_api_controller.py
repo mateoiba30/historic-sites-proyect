@@ -1,5 +1,5 @@
 from http import HTTPStatus
-from flask import redirect, request, make_response, Response
+from flask import redirect, request, make_response, Response, current_app
 from flask_jwt_extended import current_user, set_access_cookies, create_access_token, unset_access_cookies
 from flask_smorest import Blueprint, abort
 
@@ -23,19 +23,21 @@ auth_api_bp = Blueprint(
 
 
 @auth_api_bp.get('/google/login')
+@auth_api_bp.doc(operationId="googleLogin")
 def google_login():
     """Redirigir al usuario a la pantalla de inicio de sesión de Google"""
     return redirect(oauth_google_service.get_request_uri())
 
 
 @auth_api_bp.get('/google/callback')
-@auth_api_bp.response(HTTPStatus.OK, CurrentUserSchema)
+@auth_api_bp.response(HTTPStatus.FOUND)
 def google_callback():
     """
     Gestionar el callback de inicio de sesión de Google.
 
-    Obtiene la información del usuario desde OAuth, crea una entrada para el usuario en la BD (si no existe) y
-    establece las cookies HTTP only con el JWT access token.
+    Obtiene la información del usuario desde OAuth, crea una entrada para el
+    usuario en la BD (si no existe), establece las cookies HTTP only con el
+    JWT access token y redirecciona al home del portal web.
     """
 
     userinfo = oauth_google_service.get_user_info_from_callback_code(request.args.get("code"))
@@ -54,13 +56,14 @@ def google_callback():
         abort(HTTPStatus.FORBIDDEN, message="La cuenta está bloqueada o inactiva")
 
     access_token = create_access_token(identity=user)
-    response = make_response(CurrentUserSchema().dump(user), HTTPStatus.OK)
+    response = make_response(redirect(current_app.config.get('PORTAL_BASE_URL')))
     set_access_cookies(response, access_token)
 
     return response
 
 
 @auth_api_bp.get('/logout')
+@auth_api_bp.doc(operationId="logout")
 @jwt_protected(auth_api_bp)
 @auth_api_bp.response(HTTPStatus.NO_CONTENT)
 def logout():
@@ -75,6 +78,7 @@ def logout():
 
 
 @auth_api_bp.get('/me')
+@auth_api_bp.doc(operationId="getCurrentUser")
 @jwt_protected(auth_api_bp)
 @auth_api_bp.response(HTTPStatus.OK, CurrentUserSchema)
 def me():

@@ -8,6 +8,7 @@ from datetime import datetime
 if TYPE_CHECKING:
     from .roles import Role
     from .site_events import SiteEvent
+    from .users_favourite_sites import UserFavouriteSite
 
 
 class User(BaseModel):
@@ -36,6 +37,9 @@ class User(BaseModel):
     # Relaciones:
     role: Mapped["Role"] = relationship("Role", back_populates="users")
     events: Mapped[List["SiteEvent"]] = relationship(back_populates="user")
+    favourite_sites: Mapped[List["UserFavouriteSite"]] = relationship(
+        "UserFavouriteSite", back_populates="user"
+    )
 
     @property
     def is_admin(self):
