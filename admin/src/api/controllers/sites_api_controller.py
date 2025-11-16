@@ -11,6 +11,8 @@ from src.api.schemas.sites_schemas import (
     SiteInsertArgsSchema,
     SiteFavouriteRequestSchema,
     ErrorResponseSchema,
+    SiteViewRequestSchema,
+    MessageResponseSchema,
 )
 from src.core.services.sites.sites_service import (
     get_sites_filtered,
@@ -20,6 +22,7 @@ from src.core.services.sites.sites_service import (
     remove_site_from_favourites,
     get_user_favourite_sites,
 )
+from src.core.services.sites.site_views_service import mark_viewed_site
 from src.api.decorators.jwt_decorators import jwt_protected
 from flask_jwt_extended import current_user
 from src.core.models.sites import ConservationStatus
@@ -98,6 +101,7 @@ class Sites(MethodView):
 
 @sites_api_bp.post("/")
 class SiteInsert(MethodView):
+    @jwt_protected(sites_api_bp)
     @sites_api_bp.arguments(SiteInsertArgsSchema, location="json")
     @sites_api_bp.response(HTTPStatus.BAD_REQUEST, ErrorResponseSchema)
     @sites_api_bp.response(HTTPStatus.INTERNAL_SERVER_ERROR, ErrorResponseSchema)
@@ -176,3 +180,25 @@ class SitesFavouriteRequest(MethodView):
                 "total": sites.total,
             },
         }
+
+
+@sites_api_bp.get("/<int:site_id>/views")
+class SiteViewInsert(MethodView):
+    @sites_api_bp.arguments(SiteViewRequestSchema, location="query")
+    @sites_api_bp.response(HTTPStatus.NOT_FOUND, ErrorResponseSchema)
+    @sites_api_bp.response(HTTPStatus.INTERNAL_SERVER_ERROR, ErrorResponseSchema)
+    @sites_api_bp.response(HTTPStatus.CREATED, MessageResponseSchema)
+    def get(self, args, site_id):
+        """
+        Marca una nueva view para un site, si esta existe simplemente se ignora
+        """
+        # Verificar que el sitio existe
+        if not get_site_by_id(site_id):
+            abort(404, description="Site not found")
+
+        # Marcar el sitio como visto
+        view = mark_viewed_site(site_id=site_id, fingerprint=args["fingerprint"])
+        if not view:
+            abort(500, description="An error has occurred")
+
+        return {"message": "Site view registered successfully"}, HTTPStatus.CREATED

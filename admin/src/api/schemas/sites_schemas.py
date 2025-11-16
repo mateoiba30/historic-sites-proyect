@@ -102,7 +102,13 @@ class SitesRequestSchema(ma.Schema):
     tags = ma.fields.List(
         ma.fields.Int(), required=False
     )  # Convertido a List[Int] para coincidir con el servicio
-    order_by = ma.fields.Str(required=False)
+    order_by = ma.fields.Str(
+        required=False,
+        validate=validate.OneOf(
+            ["rating-5-1", "rating-1-5", "latest", "oldest", "most_viewed"],
+            error="Must be one of: rating-5-1, rating-1-5, latest, oldest, most_viewed",
+        ),
+    )
     lat = ma.fields.Float(required=False, allow_none=True)
     lon = ma.fields.Float(required=False, allow_none=True)
     radius = ma.fields.Float(required=False, allow_none=True)
@@ -200,3 +206,20 @@ class ErrorResponseSchema(ma.Schema):
     """Esquema para respuestas de error"""
 
     error = ma.fields.Nested(ErrorDetailSchema, required=True)
+
+
+class SiteViewRequestSchema(ma.Schema):
+    """Esquema para la petición de marcar un sitio como visto"""
+
+    fingerprint = ma.fields.Str(
+        required=True,
+        validate=validate.Length(
+            min=1, max=255, error="Fingerprint must be between 1 and 255 characters"
+        ),
+    )
+
+
+class MessageResponseSchema(ma.Schema):
+    """Esquema para respuestas con mensaje simple"""
+
+    message = ma.fields.Str(required=True)

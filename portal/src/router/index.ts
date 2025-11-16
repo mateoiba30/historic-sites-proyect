@@ -16,9 +16,15 @@ const router = createRouter({
       component: SitesIndexPage,
     },
     {
+      //solo para pruebas de componentes, eliminar en version final
       path: '/playground',
       name: 'playground',
       component: () => import('@/pages/PlaygroundView.vue')
+    },
+    {
+      path: '/sitio/:id',
+      name: 'SiteDetail',
+      component: () => import('@/pages/sites/SitesDetail.vue')
     },
 
   ],
