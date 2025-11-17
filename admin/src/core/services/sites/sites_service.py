@@ -94,14 +94,17 @@ def _build_sites_query(
     lon: Optional[float] = None,
     radius: Optional[float] = None,
     is_sysadmin: bool = False,
+    only_visible_sites: Optional[bool] = None,
 ):
     """
     Función base para construir la query de sitios con todos los filtros aplicados
     """
     query = db.session.query(Site).options(
-        joinedload(Site.reviews),
-        joinedload(Site.images)
+        joinedload(Site.reviews), joinedload(Site.images)
     )
+
+    if only_visible_sites:
+        query = query.filter(Site.is_visible == True)
 
     if not is_sysadmin:
         query = query.filter(Site.is_active == True)  # Solo activos
@@ -190,7 +193,8 @@ def _build_sites_query(
             # Crear subquery para contar las vistas por sitio
             views_count_subquery = (
                 db.session.query(
-                    SiteView.site_id, func.count(SiteView.fingerprint).label("view_count")
+                    SiteView.site_id,
+                    func.count(SiteView.fingerprint).label("view_count"),
                 )
                 .group_by(SiteView.site_id)
                 .subquery()
@@ -277,6 +281,7 @@ def get_sites_filtered(
     page: int = 1,
     is_sysadmin: bool = False,
     per_page: Optional[int] = None,
+    only_visible_sites: Optional[bool] = None,
 ):
     """
     Obtener un listado paginado dado los parámetros dados
@@ -296,6 +301,7 @@ def get_sites_filtered(
         lon=lon,
         radius=radius,
         is_sysadmin=is_sysadmin,
+        only_visible_sites=only_visible_sites,
     )
 
     # Paginación

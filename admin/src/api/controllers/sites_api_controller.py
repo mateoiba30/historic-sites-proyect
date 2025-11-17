@@ -92,7 +92,7 @@ def get_all(args):
     """
     # Los args ya vienen con los tipos correctos gracias al esquema
 
-    sites = get_sites_filtered(**args)
+    sites = get_sites_filtered(**args, only_visible_sites=True)
     return {
         "data": sites.items,
         "meta": {
