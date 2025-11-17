@@ -1,52 +1,41 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref } from 'vue'
 import SiteCard from '@/components/SiteCard.vue'
 
 interface Site {
   id: number
   name: string
-  coverImageUrl: string
+  short_description: string
+  description: string
   city: string
   province: string
-  tags: string
-  rating?: number | null 
+  country: string
+  lat: number
+  long: number
+  tags: string[]
+  state_of_conservation: string
+  inserted_at: string
+  updated_at: string
 }
 
-// Props
 const props = defineProps<{
   sites: Site[]
+  page: number
+  totalPages: number
+  onNextPage: () => void
+  onPrevPage: () => void
 }>()
-
-// Estado de paginación
-const currentPage = ref(1)
-const pageSize = 8 // cantidad de sitios por página
-
-// Cálculos
-const totalPages = computed(() => Math.ceil(props.sites.length / pageSize))
-const paginatedSites = computed(() => {
-  const start = (currentPage.value - 1) * pageSize
-  const end = start + pageSize
-  return props.sites.slice(start, end)
-})
-
-// Navegación entre páginas
-function nextPage() {
-  if (currentPage.value < totalPages.value) currentPage.value++
-}
-function prevPage() {
-  if (currentPage.value > 1) currentPage.value--
-}
 </script>
 
 <template>
   <div class="sites-grid">
     <!-- GRID -->
     <div
-      v-if="paginatedSites && paginatedSites.length"
+      v-if="sites && sites.length"
       class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"
     >
       <SiteCard
-        v-for="site in paginatedSites"
+        v-for="site in sites"
         :key="site.id"
         :site="site"
       />
@@ -63,24 +52,25 @@ function prevPage() {
     >
       <button
         class="px-4 py-2 bg-gray-200 rounded disabled:opacity-50"
-        @click="prevPage"
-        :disabled="currentPage === 1"
+        @click="props.onPrevPage"
+        :disabled="props.page === 1"
       >
         ◀ Anterior
       </button>
 
       <span class="text-gray-700">
-        Página {{ currentPage }} de {{ totalPages }}
+        Página {{ props.page }} de {{ props.totalPages }}
       </span>
 
       <button
         class="px-4 py-2 bg-gray-200 rounded disabled:opacity-50"
-        @click="nextPage"
-        :disabled="currentPage === totalPages"
+        @click="props.onNextPage"
+        :disabled="props.page === totalPages"
       >
         Siguiente ▶
       </button>
     </div>
   </div>
 </template>
+
 
