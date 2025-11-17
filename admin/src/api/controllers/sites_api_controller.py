@@ -61,10 +61,11 @@ def handle_validation_error(error):
 
 @sites_api_bp.route("/<int:site_id>")
 @sites_api_bp.doc(operationId="getSiteById")
+@sites_api_bp.arguments(SiteViewRequestSchema, location="query")
 @sites_api_bp.response(HTTPStatus.NOT_FOUND, ErrorResponseSchema)
 @sites_api_bp.response(HTTPStatus.INTERNAL_SERVER_ERROR, ErrorResponseSchema)
 @sites_api_bp.response(HTTPStatus.OK, SiteSchema)
-def get_by_id(site_id: int):
+def get_by_id(args, site_id: int):
     """
     Obtener un sitio histórico por su ID.
     """
@@ -72,6 +73,10 @@ def get_by_id(site_id: int):
     site = get_site_by_id(site_id)
     if not site:
         abort(404, description="Site not found")
+
+    view = mark_viewed_site(site_id=site_id, fingerprint=args["fingerprint"])
+    if not view:
+        abort(500, description="An error has occurred")
     return site
 
 
@@ -179,25 +184,3 @@ def get_favorites(args):
             "total": sites.total,
         },
     }
-
-
-@sites_api_bp.get("/<int:site_id>/views")
-@sites_api_bp.doc(operationId="addView")
-@sites_api_bp.arguments(SiteViewRequestSchema, location="query")
-@sites_api_bp.response(HTTPStatus.NOT_FOUND, ErrorResponseSchema)
-@sites_api_bp.response(HTTPStatus.INTERNAL_SERVER_ERROR, ErrorResponseSchema)
-@sites_api_bp.response(HTTPStatus.CREATED, MessageResponseSchema)
-def insert_view(args, site_id):
-    """
-    Marca una nueva view para un site, si esta existe simplemente se ignora
-    """
-    # Verificar que el sitio existe
-    if not get_site_by_id(site_id):
-        abort(404, description="Site not found")
-
-    # Marcar el sitio como visto
-    view = mark_viewed_site(site_id=site_id, fingerprint=args["fingerprint"])
-    if not view:
-        abort(500, description="An error has occurred")
-
-    return {"message": "Site view registered successfully"}, HTTPStatus.CREATED
