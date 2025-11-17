@@ -9,12 +9,7 @@ from src.core.models.tags import Tag
 
 class SiteImageSchema(ma.Schema):
     id = ma.fields.Int()
-    image_url = ma.fields.Str(
-        required=True,
-        validate=validate.Length(
-            max=255, error="Image URL must not exceed 255 characters"
-        ),
-    )
+    image_url = ma.fields.Method("get_presigned_url", deserialize="load_image_url")
     title = ma.fields.Str(
         required=True,
         validate=validate.Length(max=100, error="Title must not exceed 100 characters"),
@@ -28,6 +23,16 @@ class SiteImageSchema(ma.Schema):
     )
     is_cover = ma.fields.Bool(required=False, load_default=False)
     order = ma.fields.Int(required=False, load_default=0)
+
+    def get_presigned_url(self, obj):
+        """Obtiene la URL pre-firmada de la imagen"""
+        return obj.presigned_image_url
+
+    def load_image_url(self, value):
+        """Carga la URL de la imagen al crear/actualizar"""
+        if not value or len(value) > 255:
+            raise ma.ValidationError("Image URL must not exceed 255 characters")
+        return value
 
 
 class ProvinceSchema(SQLAlchemyAutoSchema):
