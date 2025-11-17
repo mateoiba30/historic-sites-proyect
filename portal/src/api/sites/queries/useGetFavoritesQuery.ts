@@ -1,10 +1,10 @@
 import { sitesApi } from '@/api'
 import type { ApiSitesApiGetFavoriteSitesRequest } from '@/api/_generated'
-import { getCurrentUserQueryKey, useGetCurrentUserQuery } from '@/api/auth'
+import { useGetCurrentUserQuery } from '@/api/auth'
 import { useQuery } from '@tanstack/vue-query'
 
 export function getFavoriteSitesQueryKey(params: ApiSitesApiGetFavoriteSitesRequest) {
-  return [...getCurrentUserQueryKey(), 'sites', 'favorites', params]
+  return ['sites', 'favorites', params] as const
 }
 
 export function useGetFavoriteSitesQuery(params: ApiSitesApiGetFavoriteSitesRequest) {

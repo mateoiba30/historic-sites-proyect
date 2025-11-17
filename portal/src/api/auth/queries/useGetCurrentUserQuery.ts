@@ -2,8 +2,8 @@ import type { AxiosError } from "axios"
 import { authApi } from "@/api"
 import { useQuery } from "@tanstack/vue-query"
 
-export function getCurrentUserQueryKey(): string[] {
-  return ['currentUser']
+export function getCurrentUserQueryKey() {
+  return ['currentUser'] as const
 }
 
 export function useGetCurrentUserQuery() {

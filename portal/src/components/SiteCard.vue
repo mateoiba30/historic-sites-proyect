@@ -12,7 +12,7 @@ const props = defineProps<{
 
 <template>
   <RouterLink
-    :to="{ name: 'sites.show', params: { id: String(props.site.id) } }"
+    :to="{ name: 'sites.show', params: { siteId: String(props.site.id) } }"
     :aria-label="`Ver sitio '${site.name}'`"
   >
     <Card

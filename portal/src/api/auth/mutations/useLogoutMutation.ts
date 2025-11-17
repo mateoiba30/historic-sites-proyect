@@ -13,7 +13,7 @@ export function useLogoutMutation() {
     onSuccess() {
       queryClient.setQueryData(getCurrentUserQueryKey(), null)
       queryClient.removeQueries({
-        queryKey: [...getCurrentUserQueryKey(), 'sites'],
+        queryKey: ['sites', 'favorites'],
       })
     },
   })

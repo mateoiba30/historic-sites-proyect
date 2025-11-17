@@ -17,6 +17,7 @@
     "api:generate": "openapi-generator-cli generate -i http://localhost:5000/api/docs/openapi.json -g typescript-axios -o ./src/api/_generated -c ./openapitools.json"
   },
   "dependencies": {
+    "@fingerprintjs/fingerprintjs": "^5.0.1",
     "@tailwindcss/vite": "^4.1.16",
     "@tanstack/vue-query": "^5.91.0",
     "@tanstack/vue-query-devtools": "^6.0.0",
