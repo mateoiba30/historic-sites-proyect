@@ -5,7 +5,7 @@ import SitesFilters from '@/components/sites/SitesFilters.vue'
 import { useRouter } from 'vue-router'
 
 // Cliente generado por OpenAPI
-import { Configuration, ApiSitesApi } from '@/api/generated'
+import { Configuration, ApiSitesApi } from '@/api/_generated'
 
 const router = useRouter()
 
