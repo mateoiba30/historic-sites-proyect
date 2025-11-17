@@ -3,5 +3,8 @@
   "spaces": 2,
   "generator-cli": {
     "version": "7.17.0"
+  },
+  "additionalProperties": {
+    "useSingleRequestParameter": true
   }
 }
