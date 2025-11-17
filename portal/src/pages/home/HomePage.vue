@@ -2,40 +2,71 @@
 import HeroSection from '@/components/HeroSection.vue'
 import Text from '@/components/Text.vue'
 import ContentSection from '@/components/ContentSection.vue'
-import { useUserStore } from '@/stores/user'
+import { LOGIN_URL, useGetCurrentUserQuery } from '@/api/auth'
+import { useGetAllSitesQuery, useGetFavoriteSitesQuery } from '@/api/sites'
 
-const userStore = useUserStore()
+const { data: currentUser } = useGetCurrentUserQuery()
+
+const mostViewed = useGetAllSitesQuery({
+  orderBy: 'most_viewed',
+  perPage: 10,
+  page: 1,
+})
+
+const betterRating = useGetAllSitesQuery({
+  orderBy: 'rating-5-1',
+  perPage: 10,
+  page: 1,
+})
+
+const recent = useGetAllSitesQuery({
+  orderBy: 'latest',
+  perPage: 10,
+  page: 1,
+})
+
+const favorites = useGetFavoriteSitesQuery({ perPage: 10, page: 1 })
 </script>
 
 <template>
   <HeroSection />
-  
+
   <div id="highlight-sections" class="p-4 max-w-6xl mx-auto">
-      <Text variant="h2" class="mt-8 mb-6 pb-2">Explora Nuestros Sitios</Text>
+    <Text variant="h2" class="mt-8 mb-6 pb-2">Explora Nuestros Sitios</Text>
 
-      <ContentSection 
-        title="Más visitados" 
-        view-all-route-name="sites.index"
-        :view-all-query="{ sort: 'visits' }" 
-      />
+    <ContentSection
+      title="Más visitados"
+      :sites="mostViewed"
+      :view-all-route="{ name: 'sites.index', query: { sort: 'visits' } }"
+    />
 
-      <ContentSection 
-        title="Mejor puntuados" 
-        view-all-route-name="sites.index"
-        :view-all-query="{ sort: 'rating' }" 
-      />
+    <ContentSection
+      title="Mejor puntuados"
+      :sites="betterRating"
+      :view-all-route="{ name: 'sites.index', query: { sort: 'rating' } }"
+    />
 
-      <ContentSection 
-        v-if="userStore.isAuthenticated"
-        title="Favoritos" 
-        view-all-route-name="sites.index"
-        :view-all-query="{ filter: 'favorites' }"
-      />
+    <ContentSection
+      v-if="currentUser"
+      title="Favoritos"
+      :sites="favorites"
+      :view-all-route="{ name: 'sites.index', query: { filter: 'favorites' } }"
+    />
 
-      <ContentSection 
-        title="Recientemente agregados" 
-        view-all-route-name="sites.index"
-        :view-all-query="{ sort: 'recent' }"
-      />
+    <section v-else class="mb-10">
+      <Text variant="h3" class="mb-4 text-2xl font-semibold"> Tus favoritos </Text>
+      <div class="border rounded-xl px-6 py-8 bg-card">
+        <Text as="p" variant="h4" class="font-normal">
+          <a class="underline text-primary-100" :href="LOGIN_URL">Inicia sesión</a> para ver tus
+          sitios favoritos.
+        </Text>
+      </div>
+    </section>
+
+    <ContentSection
+      title="Recientemente agregados"
+      :sites="recent"
+      :view-all-route="{ name: 'sites.index', query: { sort: 'recent' } }"
+    />
   </div>
 </template>

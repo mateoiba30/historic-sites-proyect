@@ -47,11 +47,11 @@ const defaultTagByVariant: Record<TextVariants, string> = {
   h3: 'h3',
   h4: 'h4',
   p: 'p',
-  sm: 'span',
+  sm: 'p',
   muted: 'p',
-  'muted-sm': 'span',
+  'muted-sm': 'p',
   destructive: 'p',
-  'destructive-sm': 'span',
+  'destructive-sm': 'p',
 }
 </script>
 

@@ -14,7 +14,7 @@ const router = createRouter({
       component: () => import('@/pages/sites/SitesIndexPage.vue'),
     },
     {
-      path: '/sitio/:id',
+      path: '/sitio/:siteId(\\d+)',
       name: 'sites.show',
       component: () => import('@/pages/sites/SitesShowPage.vue'),
     },
