@@ -18,5 +18,6 @@ export function useGetCurrentUserQuery() {
         throw err
       }
     },
+    staleTime: Infinity,
   })
 }

@@ -9,10 +9,9 @@ export function getAllSitesQueryKey(params: ApiSitesApiGetAllSitesRequest) {
 export function useGetAllSitesQuery(params: ApiSitesApiGetAllSitesRequest) {
   return useQuery({
     queryKey: getAllSitesQueryKey(params),
-    queryFn: ({ queryKey }) => {
-      const [, queryParams] = queryKey
-      return sitesApi.getAllSites(queryParams)
+    queryFn: () => {
+      return sitesApi.getAllSites(params)
     },
-    select: (response) => response.data
+    select: (response) => response.data,
   })
 }

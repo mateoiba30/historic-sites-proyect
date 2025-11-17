@@ -2,10 +2,10 @@
 import HeroSection from '@/components/HeroSection.vue'
 import Text from '@/components/Text.vue'
 import ContentSection from '@/components/ContentSection.vue'
-// import { useGetCurrentUserQuery } from '@/api/auth'
-import { useGetAllSitesQuery } from '@/api/sites'
+import { LOGIN_URL, useGetCurrentUserQuery } from '@/api/auth'
+import { useGetAllSitesQuery, useGetFavoriteSitesQuery } from '@/api/sites'
 
-// const { data: currentUser } = useGetCurrentUserQuery()
+const { data: currentUser } = useGetCurrentUserQuery()
 
 const mostViewed = useGetAllSitesQuery({
   orderBy: 'most_viewed',
@@ -24,6 +24,8 @@ const recent = useGetAllSitesQuery({
   perPage: 10,
   page: 1,
 })
+
+const favorites = useGetFavoriteSitesQuery({ perPage: 10, page: 1 })
 </script>
 
 <template>
@@ -44,12 +46,22 @@ const recent = useGetAllSitesQuery({
       :view-all-route="{ name: 'sites.index', query: { sort: 'rating' } }"
     />
 
-    <!-- <ContentSection
-        v-if="currentUser"
-        title="Favoritos"
-        view-all-route-name="sites.index"
-        :view-all-query="{ filter: 'favorites' }"
-      /> -->
+    <ContentSection
+      v-if="currentUser"
+      title="Favoritos"
+      :sites="favorites"
+      :view-all-route="{ name: 'sites.index', query: { filter: 'favorites' } }"
+    />
+
+    <section v-else class="mb-10">
+      <Text variant="h3" class="mb-4 text-2xl font-semibold"> Tus favoritos </Text>
+      <div class="border rounded-xl px-6 py-8 bg-card">
+        <Text as="p" variant="h4" class="font-normal">
+          <a class="underline text-primary-100" :href="LOGIN_URL">Inicia sesión</a> para ver tus
+          sitios favoritos.
+        </Text>
+      </div>
+    </section>
 
     <ContentSection
       title="Recientemente agregados"
