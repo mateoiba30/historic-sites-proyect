@@ -9,12 +9,7 @@ from src.core.models.tags import Tag
 
 class SiteImageSchema(ma.Schema):
     id = ma.fields.Int()
-    image_url = ma.fields.Str(
-        required=True,
-        validate=validate.Length(
-            max=255, error="Image URL must not exceed 255 characters"
-        ),
-    )
+    image_url = ma.fields.Method("get_presigned_url", deserialize="load_image_url")
     title = ma.fields.Str(
         required=True,
         validate=validate.Length(max=100, error="Title must not exceed 100 characters"),
@@ -28,6 +23,16 @@ class SiteImageSchema(ma.Schema):
     )
     is_cover = ma.fields.Bool(required=False, load_default=False)
     order = ma.fields.Int(required=False, load_default=0)
+
+    def get_presigned_url(self, obj):
+        """Obtiene la URL pre-firmada de la imagen"""
+        return obj.presigned_image_url
+
+    def load_image_url(self, value):
+        """Carga la URL de la imagen al crear/actualizar"""
+        if not value or len(value) > 255:
+            raise ma.ValidationError("Image URL must not exceed 255 characters")
+        return value
 
 
 class ProvinceSchema(SQLAlchemyAutoSchema):
@@ -65,6 +70,9 @@ class SiteSchema(SQLAlchemyAutoSchema):
             "images",
             "created_at",
             "updated_at",
+            "rating_avg",
+            "rating_amount",
+            "cover_image_url",
         )
 
     province = ma.fields.Method("get_province_slug", dump_only=True)
@@ -72,6 +80,9 @@ class SiteSchema(SQLAlchemyAutoSchema):
     images = ma.fields.List(ma.fields.Nested(SiteImageSchema), dump_only=True)
     lat = ma.fields.Method("get_lat", dump_only=True)
     lon = ma.fields.Method("get_lng", dump_only=True)
+    rating_avg = ma.fields.Method("get_rating_avg", dump_only=True)
+    rating_amount = ma.fields.Method("get_rating_amount", dump_only=True)
+    cover_image_url = ma.fields.Method("get_cover_image_url", dump_only=True)
 
     def get_province_slug(self, obj):
         """Obtiene el slug de la provincia"""
@@ -84,6 +95,20 @@ class SiteSchema(SQLAlchemyAutoSchema):
     def get_lng(self, obj):
         """Obtiene la longitud usando la propiedad del modelo"""
         return obj.lng
+
+    def get_rating_avg(self, obj):
+        """Obtiene el promedio de rating del sitio"""
+        return obj.rating_avg
+
+    def get_rating_amount(self, obj):
+        """Obtiene la cantidad de reseñas del sitio"""
+        return obj.rating_amount
+
+    def get_cover_image_url(self, obj):
+        """Obtiene la URL pre-firmada de la imagen de portada"""
+        if obj.cover_image:
+            return obj.cover_image.presigned_image_url
+        return None
 
 
 class PaginationMetaSchema(ma.Schema):

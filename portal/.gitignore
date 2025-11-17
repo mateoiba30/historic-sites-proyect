@@ -39,4 +39,4 @@ __screenshots__/
 .env
 
 # Generated
-src/api/generated/
+src/api/_generated/

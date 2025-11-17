@@ -30,6 +30,7 @@ def google_login():
 
 
 @auth_api_bp.get('/google/callback')
+@auth_api_bp.doc(operationId="googleCallback")
 @auth_api_bp.response(HTTPStatus.FOUND)
 def google_callback():
     """

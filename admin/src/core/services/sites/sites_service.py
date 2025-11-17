@@ -3,6 +3,7 @@ from typing import List, Optional
 from flask import current_app
 from geoalchemy2 import WKTElement
 from sqlalchemy import func
+from sqlalchemy.orm import joinedload
 
 from src.core.utils.logging_config import get_logger
 from src.core.models.sites import ConservationStatus
@@ -97,7 +98,10 @@ def _build_sites_query(
     """
     Función base para construir la query de sitios con todos los filtros aplicados
     """
-    query = db.session.query(Site)
+    query = db.session.query(Site).options(
+        joinedload(Site.reviews),
+        joinedload(Site.images)
+    )
 
     if not is_sysadmin:
         query = query.filter(Site.is_active == True)  # Solo activos
