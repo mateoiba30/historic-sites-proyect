@@ -98,7 +98,10 @@ def _build_sites_query(
     """
     Función base para construir la query de sitios con todos los filtros aplicados
     """
-    query = db.session.query(Site).options(joinedload(Site.reviews))
+    query = db.session.query(Site).options(
+        joinedload(Site.reviews),
+        joinedload(Site.images)
+    )
 
     if not is_sysadmin:
         query = query.filter(Site.is_active == True)  # Solo activos
