@@ -12,7 +12,7 @@ interface Props {
   isFavorite?: boolean
 }
 
-const props = withDefaults(defineProps<Props>(), {
+withDefaults(defineProps<Props>(), {
   isFavorite: false,
 })
 
@@ -24,9 +24,9 @@ const { data: currentUser } = useGetCurrentUserQuery()
 
 // Colores para estado de conservación
 const conservationStatusColors: Record<string, string> = {
-  'Bueno': 'bg-blue-500/20 text-blue-700 dark:text-blue-400 border-blue-500/50',
-  'Regular': 'bg-yellow-500/20 text-yellow-700 dark:text-yellow-400 border-yellow-500/50',
-  'Malo': 'bg-red-500/20 text-red-700 dark:text-red-400 border-red-500/50',
+  Bueno: 'bg-blue-500/20 text-blue-700 dark:text-blue-400 border-blue-500/50',
+  Regular: 'bg-yellow-500/20 text-yellow-700 dark:text-yellow-400 border-yellow-500/50',
+  Malo: 'bg-red-500/20 text-red-700 dark:text-red-400 border-red-500/50',
 }
 
 const getConservationStatusClass = (status: string) => {
@@ -49,14 +49,12 @@ const toggleFavorite = () => {
         <h1 class="text-2xl sm:text-3xl font-bold text-foreground mb-2">
           {{ name }}
         </h1>
-        <Text variant="muted" class="mb-3">
-          {{ city }}, {{ province }}
-        </Text>
+        <Text variant="muted" class="mb-3"> {{ city }}, {{ province }} </Text>
         <div class="flex flex-wrap items-center gap-2">
-          <span 
+          <span
             :class="[
               'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border',
-              getConservationStatusClass(conservationStatus)
+              getConservationStatusClass(conservationStatus),
             ]"
           >
             Estado: {{ conservationStatus }}
@@ -71,14 +69,8 @@ const toggleFavorite = () => {
         @click="toggleFavorite"
         :aria-label="isFavorite ? 'Quitar de favoritos' : 'Agregar a favoritos'"
       >
-        <Heart 
-          :class="[
-            'w-5 h-5',
-            isFavorite ? 'fill-red-500 text-red-500' : ''
-          ]" 
-        />
+        <Heart :class="['w-5 h-5', isFavorite ? 'fill-red-500 text-red-500' : '']" />
       </Button>
     </div>
   </div>
 </template>
-

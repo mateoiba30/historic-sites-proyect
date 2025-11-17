@@ -3,7 +3,7 @@ import { authApi } from "@/api"
 import { useQuery } from "@tanstack/vue-query"
 
 export function getCurrentUserQueryKey(): string[] {
-  return ['user']
+  return ['currentUser']
 }
 
 export function useGetCurrentUserQuery() {
