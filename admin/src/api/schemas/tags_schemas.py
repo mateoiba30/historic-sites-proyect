@@ -1,4 +1,5 @@
 import marshmallow as ma
+from marshmallow import validate
 from marshmallow_sqlalchemy import SQLAlchemyAutoSchema
 from src.core.models.tags import Tag
 
@@ -17,6 +18,27 @@ class ErrorResponseSchema(ma.Schema):
     error = ma.fields.Nested(ErrorDetailSchema, required=True)
 
 
+class PaginationRequestSchema(ma.Schema):
+    """Esquema para peticiones paginadas"""
+
+    page = ma.fields.Int(
+        load_default=1,
+        validate=validate.Range(min=1, error="Page must be greater than 0"),
+    )
+    per_page = ma.fields.Int(
+        load_default=10,
+        validate=validate.Range(
+            min=1, max=100, error="Per page must be between 1 and 100"
+        ),
+    )
+
+
+class PaginationMetaSchema(ma.Schema):
+    page = ma.fields.Int(required=True)
+    per_page = ma.fields.Int(required=True)
+    total = ma.fields.Int(required=True)
+
+
 class FullTagSchema(SQLAlchemyAutoSchema):
     class Meta:
         model = Tag
@@ -29,3 +51,4 @@ class TagsListResponseSchema(ma.Schema):
     """Esquema para la lista de tags"""
 
     data = ma.fields.List(ma.fields.Nested(FullTagSchema), required=True)
+    meta = ma.fields.Nested(PaginationMetaSchema, required=True)
