@@ -84,3 +84,12 @@ def delete_image(image_url: str) -> bool:
     except Exception as e:
         current_app.logger.error(f"Error al eliminar imagen {image_url}: {str(e)}")
         return False
+
+
+def get_presigned_image_url(image_url: str) -> str:
+    """Genera una URL pre-firmada para acceder a la imagen almacenada."""
+    client = current_app.storage
+    return client.presigned_get_object(
+        bucket_name=current_app.config["MINIO_BUCKET"],
+        object_name=image_url,
+    )

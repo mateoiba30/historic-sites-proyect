@@ -1,5 +1,6 @@
 from flask import current_app, g
 from src.core.services import auth_service
+from src.core.utils.upload import get_presigned_image_url
 
 
 def register_custom_jinja_functions(app):
@@ -13,11 +14,7 @@ def register_custom_jinja_functions(app):
     def image_url(url):
         if url is None:
             return None
-        client = current_app.storage
-        return client.presigned_get_object(
-            bucket_name=current_app.config["MINIO_BUCKET"],
-            object_name=url,
-        )
+        return get_presigned_image_url(url)
 
     app.add_template_global(can, name="can")
     app.add_template_global(image_url, name="image_url")

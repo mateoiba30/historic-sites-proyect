@@ -2,6 +2,7 @@ from typing import TYPE_CHECKING
 from datetime import datetime, UTC
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from src.core.utils.db import BaseModel, db
+from src.core.utils.upload import get_presigned_image_url
 
 if TYPE_CHECKING:
     from .sites import Site
@@ -34,3 +35,8 @@ class SiteImage(BaseModel):
 
     # Relación:
     site: Mapped["Site"] = relationship(back_populates="images")
+
+    @property
+    def presigned_image_url(self) -> str:
+        """Genera una URL pre-firmada para acceder a la imagen almacenada."""
+        return get_presigned_image_url(self.image_url)
