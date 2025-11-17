@@ -1,53 +1,160 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
 import SitesGrid from '@/components/sites/SitesGrid.vue'
-import { useRouter } from 'vue-router'
 import SitesFilters from '@/components/sites/SitesFilters.vue'
+import { useRouter } from 'vue-router'
 
+// Cliente generado por OpenAPI
+import { Configuration, ApiSitesApi } from '@/api/generated'
 
-//todo lo de abajo es para ver como quedaba y funcionaba en modo ejemplo
 const router = useRouter()
-const demoSites = [
-    { id: 1, name: "Museo Histórico Nacional", coverImageUrl: "https://placehold.co/400x225/A9A9A9/FFFFFF?text=ID+1", city: "Buenos Aires", province: "CABA",tags: "Museo", rating: 4.8 },
-    { id: 2, name: "Cabildo de Córdoba", coverImageUrl: "https://placehold.co/400x225/808080/FFFFFF?text=ID+2", city: "Córdoba", province: "Córdoba",tags: "Cabildo", rating: 4.5 },
-    { id: 3, name: "Casa Histórica de Tucumán", coverImageUrl: "https://placehold.co/400x225/36454F/FFFFFF?text=ID+3", city: "San Miguel", province: "Tucumán",tags: "Casa Histórica", rating: 4.9 },
-    { id: 4, name: "Estancia Jesuítica", coverImageUrl: "https://placehold.co/400x225/00008B/FFFFFF?text=ID+4", city: "Alta Gracia", province: "Córdoba",tags: "Estancia", rating: null },
-    { id: 5, name: "Catedral de Mar del Plata", coverImageUrl: "https://placehold.co/400x225/556B2F/FFFFFF?text=ID+5", city: "Mar del Plata", province: "Buenos Aires", tags: "Catedral", rating: 4.2 },
-    { id: 6, name: "Museo Histórico Nacional", coverImageUrl: "https://placehold.co/400x225/A9A9A9/FFFFFF?text=ID+6", city: "Buenos Aires", province: "CABA",tags: "Museo", rating: 4.8 },
-    { id: 7, name: "Museo de Córdoba", coverImageUrl: "https://placehold.co/400x225/808080/FFFFFF?text=ID+7", city: "Córdoba", province: "Córdoba", tags: "Cabildo", rating: 4.5 },
-  ]
 
-const filteredSites = ref([...demoSites])
+// Estado
+const sites = ref<any[]>([])
+const filteredSites = ref<any[]>([])
+const page = ref(1)
+const perPage = ref(12)
 
-function handleSearch(filters: any) {
-  const q = (s: string | undefined) => (s ?? '').toLowerCase()
-  const searchTerm = (filters.search ?? '').toLowerCase().trim()
-
-  // filtrado local
-  filteredSites.value = demoSites.filter(site => {
-    if (searchTerm && !q(site.name).includes(searchTerm)) return false
-    if (filters.province && site.province !== filters.province) return false
-    if (filters.city && site.city !== filters.city) return false
-    if (filters.favorites && !site.favorite) return false
-    if (filters.tags && site.tags !== filters.tags) return false
-    return true
+// Instancia del cliente (usa VITE_API_BASE_URL si está definido)
+const api = new ApiSitesApi(
+  new Configuration({
+    basePath: import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000',
+    // Si necesitás enviar cookies (jwt http-only) descomenta la siguiente línea:
+    // baseOptions: { withCredentials: true } as any
   })
+)
 
-  // actualiza URL (opcional)
-  const query: Record<string, string> = {}
-  if (filters.search) query.search = filters.search
-  if (filters.city) query.city = filters.city
-  if (filters.province) query.province = filters.province
-  if (filters.tags) query.tags = filters.tags
-  if (filters.favorites) query.favorites = '1'
+// Carga inicial
+onMounted(() => {
+  fetchSites().catch(err => console.error(err))
+})
 
-  router.push({ name: 'sites.index', query }).catch(() => {})
+/**
+ * fetchSites
+ * Llama a api.apiSitesGet(...) con los parámetros ordenados según la docs:
+ * (name, description, city, province, tags, orderBy, lat, lon, radius, page, perPage)
+ *
+ * Params aceptados (opcional): { name, city, province, tags, orderBy, page, perPage }
+ * - province: la API espera un número (province id). Si tu UI pasa nombre, hay que mapearlo.
+ * - tags: la API espera Array<number>. Si el filtro te da strings, intento parsearlos.
+ */
+async function fetchSites(params: Record<string, any> = {}) {
+  try {
+    const name = params.name ?? undefined
+    const description = undefined
+    const city = params.city ?? undefined
+
+    // province viene como número (id) en la API; intento parsear si viene como string numérico
+    let province: number | undefined = undefined
+    if (params.province !== undefined && params.province !== '') {
+      const provNum = Number(params.province)
+      if (!Number.isNaN(provNum)) province = provNum
+      // si tu UI usa nombres (ej "Buenos Aires"), deberías mapear nombre->id aquí
+    }
+
+    // tags: la API espera Array<number>
+    let tags: number[] | undefined = undefined
+    if (params.tags) {
+      if (Array.isArray(params.tags)) {
+        tags = params.tags.map((t: any) => Number(t)).filter((n: number) => !Number.isNaN(n))
+      } else if (typeof params.tags === 'string') {
+        // soporta "1,2,3" o un único id en string
+        tags = params.tags.split(',').map(s => Number(s.trim())).filter(n => !Number.isNaN(n))
+      }
+    }
+
+    const orderBy = params.orderBy ?? undefined
+    const lat = undefined
+    const lon = undefined
+    const radius = undefined
+    const p = params.page ?? page.value ?? 1
+    const pp = params.perPage ?? perPage.value ?? 12
+
+    // Llamada al método generado por OpenAPI
+    const result = await api.apiSitesGet(
+      name,
+      description,
+      city,
+      province,
+      tags,
+      orderBy,
+      lat,
+      lon,
+      radius,
+      p,
+      pp
+    )
+
+    // Según la plantilla usada, result.data es el SitesListResponse (con { data, meta })
+    const payload = (result && (result.data ?? result)) as any
+    const list = payload?.data ?? []
+    sites.value = Array.isArray(list) ? list : []
+    filteredSites.value = [...sites.value]
+  } catch (err) {
+    console.error('Error cargando sitios desde API:', err)
+    // fallback: mantener lo que había o dejar vacío
+    sites.value = []
+    filteredSites.value = []
+  }
+}
+
+/**
+ * handleSearch
+ * Si se marca "favorites", uso el endpoint /api/sites/me/favourites
+ * En otro caso delego al servidor para filtrar (si aplica)
+ */
+async function handleSearch(filters: any) {
+  try {
+    // Si querés ver solo favoritos del user (usa JWT), llamo al endpoint correspondiente:
+    if (filters.favorites) {
+      try {
+        const resFav = await api.apiSitesMeFavouritesGet(1, perPage.value)
+        const payload = (resFav && (resFav.data ?? resFav)) as any
+        const list = payload?.data ?? []
+        sites.value = Array.isArray(list) ? list : []
+        filteredSites.value = [...sites.value]
+        // actualizar url
+        const query: Record<string, string> = {}
+        if (filters.search) query.search = filters.search
+        if (filters.city) query.city = filters.city
+        if (filters.province) query.province = String(filters.province)
+        if (filters.tags) query.tags = String(filters.tags)
+        if (filters.favorites) query.favorites = '1'
+        router.push({ name: 'sites.index', query }).catch(() => {})
+        return
+      } catch (err) {
+        console.error('Error cargando favoritos:', err)
+        // caigo al filtrado genérico
+      }
+    }
+
+    // Llamo al servidor usando los filtros que sí puedo mapear
+    await fetchSites({
+      name: filters.search ?? undefined,
+      city: filters.city ?? undefined,
+      province: filters.province ?? undefined, // ojo: API espera id
+      tags: filters.tags ?? undefined,
+      page: 1,
+      perPage: perPage.value
+    })
+
+    // actualizar URL con filtros
+    const query: Record<string, string> = {}
+    if (filters.search) query.search = filters.search
+    if (filters.city) query.city = filters.city
+    if (filters.province) query.province = String(filters.province)
+    if (filters.tags) query.tags = String(filters.tags)
+    if (filters.favorites) query.favorites = '1'
+    router.push({ name: 'sites.index', query }).catch(() => {})
+
+  } catch (err) {
+    console.error('Error en handleSearch:', err)
+  }
 }
 
 function handleCreate() {
-  alert('🛠️ Función de crear sitio (pendiente de implementar)')
+  alert('Crear sitio pendiente')
 }
-
 
 </script>
 
