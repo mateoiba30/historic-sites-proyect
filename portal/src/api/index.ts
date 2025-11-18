@@ -10,3 +10,5 @@ const configuration = new Configuration({
 export const authApi = new ApiAuthApi(configuration)
 export const sitesApi = new ApiSitesApi(configuration)
 export const reviewsApi = new ApiReviewsApi(configuration)
+export const provincesApi = new ApiProvincesApi(configuration)
+export const tagsApi = new ApiTagsApi(configuration)
