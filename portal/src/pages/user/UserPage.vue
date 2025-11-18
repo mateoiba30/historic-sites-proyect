@@ -3,30 +3,82 @@ import { computed, ref } from 'vue'
 import { useGetCurrentUserQuery } from '@/api/auth'
 import { useGetFavoriteSitesQuery } from '@/api/sites'
 import { useGetMyReviewsQuery } from '@/api/reviews'
+import type { Site, Review } from '@/api/_generated'
 import Avatar from '@/components/ui/avatar/Avatar.vue'
 import AvatarFallback from '@/components/ui/avatar/AvatarFallback.vue'
 import ContentSection from '@/components/ContentSection.vue'
 import UserReviewItem from '@/components/user/UserReviewItem.vue'
 import Text from '@/components/Text.vue'
 import { Button } from '@/components/ui/button'
-import { ChevronLeft, ChevronRight } from 'lucide-vue-next'
+import { ChevronLeft, ChevronRight, ArrowUpDown } from 'lucide-vue-next'
 
 const { data: user, isLoading } = useGetCurrentUserQuery()
 const favorites = useGetFavoriteSitesQuery({ perPage: 25, page: 1 })
 const { data: reviewsData, isLoading: isLoadingReviews } = useGetMyReviewsQuery()
 
+// Ordenamiento de favoritos
+type FavoritesOrderType = 'asc' | 'desc'
+const favoritesOrder = ref<FavoritesOrderType>('desc')
+
+const toggleFavoritesOrder = () => {
+  favoritesOrder.value = favoritesOrder.value === 'asc' ? 'desc' : 'asc'
+}
+
+const sortedFavorites = computed(() => {
+  const data = favorites.data.value?.data
+  if (!data) return []
+
+  const sorted = [...data].sort((a: Site, b: Site) => {
+    const dateA = new Date(a.created_at || 0).getTime()
+    const dateB = new Date(b.created_at || 0).getTime()
+    return favoritesOrder.value === 'asc' ? dateA - dateB : dateB - dateA
+  })
+
+  return sorted
+})
+
+// Mock del objeto para ContentSection con datos ordenados
+const sortedFavoritesQuery = computed(() => ({
+  data: computed(() => ({
+    data: sortedFavorites.value,
+    meta: favorites.data.value?.meta,
+  })),
+  isLoading: favorites.isLoading,
+  isError: favorites.isError,
+}))
+
+// Ordenamiento de reviews
+type ReviewsOrderType = 'asc' | 'desc'
+const reviewsOrder = ref<ReviewsOrderType>('desc')
+
+const toggleReviewsOrder = () => {
+  reviewsOrder.value = reviewsOrder.value === 'asc' ? 'desc' : 'asc'
+  // Resetear a la primera página al cambiar el orden
+  currentPage.value = 1
+}
+
+const sortedReviews = computed(() => {
+  const data = reviewsData.value?.data
+  if (!data) return []
+
+  return [...data].sort((a: Review, b: Review) => {
+    const dateA = new Date(a.inserted_at).getTime()
+    const dateB = new Date(b.inserted_at).getTime()
+    return reviewsOrder.value === 'asc' ? dateA - dateB : dateB - dateA
+  })
+})
+
 // Paginación de reviews
 const currentPage = ref(1)
 const reviewsPerPage = 3
 
-const totalReviews = computed(() => reviewsData.value?.data?.length || 0)
+const totalReviews = computed(() => sortedReviews.value.length)
 const totalPages = computed(() => Math.ceil(totalReviews.value / reviewsPerPage))
 
 const paginatedReviews = computed(() => {
-  if (!reviewsData.value?.data) return []
   const start = (currentPage.value - 1) * reviewsPerPage
   const end = start + reviewsPerPage
-  return reviewsData.value.data.slice(start, end)
+  return sortedReviews.value.slice(start, end)
 })
 
 const canGoPrevious = computed(() => currentPage.value > 1)
@@ -106,16 +158,41 @@ const initials = computed(() => {
 
       <!-- Sección de favoritos -->
       <div class="max-w-6xl mb-12">
+        <div class="flex items-center justify-between mb-4">
+          <Text variant="h3" class="text-2xl font-semibold">Mis Sitios Favoritos</Text>
+          <Button
+            variant="outline"
+            size="sm"
+            @click="toggleFavoritesOrder"
+            class="flex items-center gap-2"
+          >
+            <ArrowUpDown class="h-4 w-4" />
+            {{ favoritesOrder === 'asc' ? 'Más antiguos primero' : 'Más recientes primero' }}
+          </Button>
+        </div>
         <ContentSection
-          title="Mis Sitios Favoritos"
-          :sites="favorites"
+          title=""
+          :sites="sortedFavoritesQuery"
           :view-all-route="{ name: 'sites.index', query: { filter: 'favorites' } }"
+          empty-message="¡Aún no tienes sitios favoritos! Explora nuestros sitios históricos y marca tus favoritos con el ícono de corazón para verlos aquí."
         />
       </div>
 
       <!-- Sección de reseñas -->
       <div class="max-w-4xl">
-        <Text variant="h3" class="text-2xl font-semibold mb-6">Mis Reseñas</Text>
+        <div class="flex items-center justify-between mb-6">
+          <Text variant="h3" class="text-2xl font-semibold">Mis Reseñas</Text>
+          <Button
+            v-if="reviewsData?.data && reviewsData.data.length > 0"
+            variant="outline"
+            size="sm"
+            @click="toggleReviewsOrder"
+            class="flex items-center gap-2"
+          >
+            <ArrowUpDown class="h-4 w-4" />
+            {{ reviewsOrder === 'asc' ? 'Más antiguas primero' : 'Más recientes primero' }}
+          </Button>
+        </div>
 
         <div v-if="isLoadingReviews" class="space-y-4">
           <div v-for="n in 3" :key="n" class="h-40 bg-muted/50 rounded-lg animate-pulse"></div>
@@ -158,7 +235,9 @@ const initials = computed(() => {
           v-else
           class="border rounded-xl px-6 py-8 bg-card text-center"
         >
-          <Text variant="muted"> Aún no has escrito ninguna reseña. </Text>
+          <Text variant="muted">
+            ¡Aún no has escrito ninguna reseña! Comparte tu experiencia visitando sitios históricos. Tu opinión ayuda a otros exploradores a descubrir estos lugares increíbles.
+          </Text>
         </div>
       </div>
     </div>
