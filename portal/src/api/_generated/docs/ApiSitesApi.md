@@ -200,7 +200,7 @@ No authorization required
 ### HTTP response details
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
-|**422** | Unprocessable Content |  -  |
+|**422** | Unprocessable Entity |  -  |
 |**200** | OK |  -  |
 |**500** | Internal Server Error |  -  |
 |**400** | Bad Request |  -  |
@@ -316,7 +316,7 @@ No authorization required
 ### HTTP response details
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
-|**422** | Unprocessable Content |  -  |
+|**422** | Unprocessable Entity |  -  |
 |**200** | OK |  -  |
 |**500** | Internal Server Error |  -  |
 |**404** | Not Found |  -  |

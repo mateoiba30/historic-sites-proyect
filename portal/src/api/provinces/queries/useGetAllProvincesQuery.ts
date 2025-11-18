@@ -6,7 +6,7 @@ export function getAllProvincesQueryKey(params: ApiProvincesApiGetAllProvincesRe
   return ['provinces', params] as const
 }
 
-export function useGetAllProveincesQuery(params: ApiProvincesApiGetAllProvincesRequest = {page: 1, perPage: 24}) {
+export function useGetAllProvincesQuery(params: ApiProvincesApiGetAllProvincesRequest = {page: 1, perPage: 24}) {
   return useQuery({
     queryKey: getAllProvincesQueryKey(params),
     queryFn: () => {

@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { ref } from 'vue'
 import SiteCard from '@/components/SiteCard.vue'
 
 interface Site {
@@ -18,6 +17,7 @@ interface Site {
   updated_at: string
 }
 
+// Props requeridas (Opción 2: paginación obligatoria)
 const props = defineProps<{
   sites: Site[]
   page: number
@@ -52,25 +52,26 @@ const props = defineProps<{
     >
       <button
         class="px-4 py-2 bg-gray-200 rounded disabled:opacity-50"
-        @click="props.onPrevPage"
-        :disabled="props.page === 1"
+        @click="onPrevPage"
+        :disabled="page === 1"
       >
         ◀ Anterior
       </button>
 
       <span class="text-gray-700">
-        Página {{ props.page }} de {{ props.totalPages }}
+        Página {{ page }} de {{ totalPages }}
       </span>
 
       <button
         class="px-4 py-2 bg-gray-200 rounded disabled:opacity-50"
-        @click="props.onNextPage"
-        :disabled="props.page === totalPages"
+        @click="onNextPage"
+        :disabled="page === totalPages"
       >
         Siguiente ▶
       </button>
     </div>
   </div>
 </template>
+
 
 
