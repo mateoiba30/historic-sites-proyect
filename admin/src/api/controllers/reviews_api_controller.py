@@ -1,6 +1,4 @@
-from flask.views import MethodView
 from flask_smorest import Blueprint
-
 from flask import abort, make_response
 
 from src.api.schemas.reviews_schemas import (
@@ -79,137 +77,140 @@ def handle_bad_request(error):
     return {"error": {"code": "invalid_data", "message": "Invalid input data"}}, 400
 
 
-@reviews_api_bp.route("/<int:site_id>/reviews")
-class Reviews(MethodView):
-    @jwt_protected(reviews_api_bp)
-    @reviews_api_bp.arguments(ReviewRequestSchema, location="query")
-    @reviews_api_bp.response(400, ErrorResponseSchema)
-    @reviews_api_bp.response(404, ErrorResponseSchema)
-    @reviews_api_bp.response(500, ErrorResponseSchema)
-    @reviews_api_bp.response(200, ReviewsListResponseSchema)
-    def get(self, args, site_id):
-        """
-        Obtiene una lista paginada de reseñas para un sitio histórico específico.
-        """
-        # Validar que el sitio exista
-        print(site_id)
-        site = get_site_by_id(site_id=site_id)
-        if not site:
-            abort(404, description="Site not found")
+@reviews_api_bp.get("/<int:site_id>/reviews")
+@reviews_api_bp.doc(operationId="getAllReviews")
+@jwt_protected(reviews_api_bp)
+@reviews_api_bp.arguments(ReviewRequestSchema, location="query")
+@reviews_api_bp.response(400, ErrorResponseSchema)
+@reviews_api_bp.response(404, ErrorResponseSchema)
+@reviews_api_bp.response(500, ErrorResponseSchema)
+@reviews_api_bp.response(200, ReviewsListResponseSchema)
+def get_all(args, site_id):
+    """
+    Obtiene una lista paginada de reseñas para un sitio histórico específico.
+    """
+    # Validar que el sitio exista
+    print(site_id)
+    site = get_site_by_id(site_id=site_id)
+    if not site:
+        abort(404, description="Site not found")
 
-        # Obtener reseñas paginadas para el sitio
-        pagination = get_reviews_filtered(
-            site_id=site_id,
-            **args,
-        )
+    # Obtener reseñas paginadas para el sitio
+    pagination = get_reviews_filtered(
+        site_id=site_id,
+        **args,
+    )
 
-        # Formatear respuesta
-        return {
-            "data": pagination.items,
-            "meta": {
-                "page": pagination.page,
-                "per_page": pagination.per_page,
-                "total": pagination.total,
-            },
-        }, 200
+    # Formatear respuesta
+    return {
+        "data": pagination.items,
+        "meta": {
+            "page": pagination.page,
+            "per_page": pagination.per_page,
+            "total": pagination.total,
+        },
+    }, 200
 
 
 @reviews_api_bp.post("/<int:site_id>/reviews")
-class CreateReview(MethodView):
-    @jwt_protected(reviews_api_bp)
-    @reviews_api_bp.arguments(ReviewCreateSchema, location="json")
-    @reviews_api_bp.response(404, ErrorResponseSchema)
-    @reviews_api_bp.response(500, ErrorResponseSchema)
-    @reviews_api_bp.response(201, ReviewSchema)
-    def post(self, args, site_id):
-        """
-        Crear una nueva reseña para un sitio histórico.
-        """
-        # Validar que el sitio exista
-        site = get_site_by_id(site_id)
-        if not site:
-            abort(404, description="Site not found")
+@reviews_api_bp.doc(operationId="createReview")
+@jwt_protected(reviews_api_bp)
+@reviews_api_bp.arguments(ReviewCreateSchema, location="json")
+@reviews_api_bp.response(404, ErrorResponseSchema)
+@reviews_api_bp.response(500, ErrorResponseSchema)
+@reviews_api_bp.response(201, ReviewSchema)
+def create(args, site_id):
+    """
+    Crear una nueva reseña para un sitio histórico.
+    """
+    # Validar que el sitio exista
+    site = get_site_by_id(site_id)
+    if not site:
+        abort(404, description="Site not found")
 
-        # Crear la reseña
-        review = create_review(site_id=site_id, user_email=current_user.email, **args)
+    # Crear la reseña
+    review = create_review(site_id=site_id, user_email=current_user.email, **args)
 
-        if not review:
-            abort(500, description="An unexpected error occurred")
+    if not review:
+        abort(500, description="An unexpected error occurred")
 
-        return review, 201
+    return review, 201
 
 
-@reviews_api_bp.route("/<int:site_id>/reviews/<review_id>")
-class Review(MethodView):
-    @jwt_protected(reviews_api_bp)
-    @reviews_api_bp.response(404, ErrorResponseSchema)
-    @reviews_api_bp.response(403, ErrorResponseSchema)
-    @reviews_api_bp.response(500, ErrorResponseSchema)
-    @reviews_api_bp.response(200, ReviewSchema)
-    def get(self, site_id, review_id):
-        """
-        Obtener una reseña por su ID y el ID del sitio.
-        """
-        # Obtener usuario actual y validar permisos
-        user = current_user
-        if not can(user, "reviews_show"):
-            abort(403, description="You do not have permission to access this review")
+@reviews_api_bp.get("/<int:site_id>/reviews/<review_id>")
+@reviews_api_bp.doc(operationId="getReviewById")
+@jwt_protected(reviews_api_bp)
+@reviews_api_bp.response(404, ErrorResponseSchema)
+@reviews_api_bp.response(403, ErrorResponseSchema)
+@reviews_api_bp.response(500, ErrorResponseSchema)
+@reviews_api_bp.response(200, ReviewSchema)
+def get_by_id(site_id, review_id):
+    """
+    Obtener una reseña por su ID y el ID del sitio.
+    """
+    # Obtener usuario actual y validar permisos
+    user = current_user
+    if not can(user, "reviews_show"):
+        abort(403, description="You do not have permission to access this review")
 
-        # Validar que review_id sea un entero positivo
-        try:
-            review_id_int = int(review_id)
-            if review_id_int <= 0:
-                raise ValueError("Must be a positive integer")
-        except (ValueError, TypeError):
-            abort(
-                400,
-                description={"details": {"review_id": ["Must be a positive integer"]}},
-            )
+    # Validar que review_id sea un entero positivo
+    try:
+        review_id_int = int(review_id)
+        if review_id_int <= 0:
+            raise ValueError("Must be a positive integer")
+    except (ValueError, TypeError):
+        abort(
+            400,
+            description={"details": {"review_id": ["Must be a positive integer"]}},
+        )
 
-        review = get_review_by_id(review_id_int)
-        if not review:
-            abort(404, description="Review not found")
+    review = get_review_by_id(review_id_int)
+    if not review:
+        abort(404, description="Review not found")
 
-        # Verificar que la reseña pertenezca al sitio especificado
-        if review.site_id != site_id:
-            abort(404, description="Site not found")
+    # Verificar que la reseña pertenezca al sitio especificado
+    if review.site_id != site_id:
+        abort(404, description="Site not found")
 
-        return review
+    return review
 
-    @jwt_protected(reviews_api_bp)
-    @reviews_api_bp.response(204)
-    def delete(self, site_id, review_id):
-        """
-        Eliminar una reseña por su ID y el ID del sitio.
-        """
-        # Obtener usuario actual y validar permisos
-        user = current_user
-        if not can(user, "reviews_destroy"):
-            abort(403, description="You do not have permission to perform this action")
 
-        # Validar que review_id sea un entero positivo
-        try:
-            review_id_int = int(review_id)
-            if review_id_int <= 0:
-                raise ValueError("Must be a positive integer")
-        except (ValueError, TypeError):
-            abort(
-                400,
-                description={"details": {"review_id": ["Must be a positive integer"]}},
-            )
+@reviews_api_bp.delete("/<int:site_id>/reviews/<review_id>")
+@reviews_api_bp.doc(operationId="deleteReview")
+@jwt_protected(reviews_api_bp)
+@reviews_api_bp.response(204)
+def delete_review_with_id(site_id, review_id):
+    """
+    Eliminar una reseña por su ID y el ID del sitio.
+    """
+    # Obtener usuario actual y validar permisos
+    user = current_user
+    if not can(user, "reviews_destroy"):
+        abort(403, description="You do not have permission to perform this action")
 
-        # Verificar que la reseña exista y pertenezca al sitio
-        review = get_review_by_id(review_id_int)
-        if not review:
-            abort(404, description="Review not found")
+    # Validar que review_id sea un entero positivo
+    try:
+        review_id_int = int(review_id)
+        if review_id_int <= 0:
+            raise ValueError("Must be a positive integer")
+    except (ValueError, TypeError):
+        abort(
+            400,
+            description={"details": {"review_id": ["Must be a positive integer"]}},
+        )
 
-        if review.site_id != site_id:
-            abort(404, description="Site not found")
+    # Verificar que la reseña exista y pertenezca al sitio
+    review = get_review_by_id(review_id_int)
+    if not review:
+        abort(404, description="Review not found")
 
-        # Eliminar la reseña
-        if not delete_review(review_id_int):
-            abort(500, description="An unexpected error occurred")
+    if review.site_id != site_id:
+        abort(404, description="Site not found")
 
-        response = make_response("", 204)
-        response.headers["Content-Type"] = "no content"
-        return response
+    # Eliminar la reseña
+    if not delete_review(review_id_int):
+        abort(500, description="An unexpected error occurred")
+
+    response = make_response("", 204)
+    response.headers["Content-Type"] = "no content"
+    return response

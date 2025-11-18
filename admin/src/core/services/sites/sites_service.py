@@ -3,6 +3,7 @@ from typing import List, Optional
 from flask import current_app
 from geoalchemy2 import WKTElement
 from sqlalchemy import func
+from sqlalchemy.orm import joinedload
 
 from src.core.utils.logging_config import get_logger
 from src.core.models.sites import ConservationStatus
@@ -13,6 +14,7 @@ from src.core.models.tags import Tag
 from src.core.services.site_events_services import create_site_event, SiteEventTypes
 from src.core.models.users_favourite_sites import UserFavouriteSite
 from src.core.models.reviews import Review, ReviewStatus
+from src.core.models.site_views import SiteView
 
 logger = get_logger(__name__)
 
@@ -92,11 +94,17 @@ def _build_sites_query(
     lon: Optional[float] = None,
     radius: Optional[float] = None,
     is_sysadmin: bool = False,
+    only_visible_sites: Optional[bool] = None,
 ):
     """
     Función base para construir la query de sitios con todos los filtros aplicados
     """
-    query = db.session.query(Site)
+    query = db.session.query(Site).options(
+        joinedload(Site.reviews), joinedload(Site.images)
+    )
+
+    if only_visible_sites:
+        query = query.filter(Site.is_visible == True)
 
     if not is_sysadmin:
         query = query.filter(Site.is_active == True)  # Solo activos
@@ -181,7 +189,27 @@ def _build_sites_query(
 
     # Ordenamiento
     if order_by and order_by.strip():
-        if order_by == "rating-5-1" or order_by == "rating-1-5":
+        if order_by == "most_viewed":
+            # Crear subquery para contar las vistas por sitio
+            views_count_subquery = (
+                db.session.query(
+                    SiteView.site_id,
+                    func.count(SiteView.fingerprint).label("view_count"),
+                )
+                .group_by(SiteView.site_id)
+                .subquery()
+            )
+
+            # Hacer LEFT JOIN con el subquery
+            query = query.outerjoin(
+                views_count_subquery, Site.id == views_count_subquery.c.site_id
+            )
+
+            # Ordenar por cantidad de vistas descendente (más visto primero), NULLs al final
+            query = query.order_by(
+                views_count_subquery.c.view_count.desc().nulls_last()
+            )
+        elif order_by == "rating-5-1" or order_by == "rating-1-5":
             # Crear subquery para calcular el promedio de rating por sitio
             avg_rating_subquery = (
                 db.session.query(
@@ -253,6 +281,7 @@ def get_sites_filtered(
     page: int = 1,
     is_sysadmin: bool = False,
     per_page: Optional[int] = None,
+    only_visible_sites: Optional[bool] = None,
 ):
     """
     Obtener un listado paginado dado los parámetros dados
@@ -272,6 +301,7 @@ def get_sites_filtered(
         lon=lon,
         radius=radius,
         is_sysadmin=is_sysadmin,
+        only_visible_sites=only_visible_sites,
     )
 
     # Paginación

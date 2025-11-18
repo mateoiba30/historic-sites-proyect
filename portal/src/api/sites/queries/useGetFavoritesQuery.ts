@@ -1,0 +1,26 @@
+import type { MaybeRefOrGetter } from 'vue'
+import type { ApiSitesApiGetFavoriteSitesRequest } from '@/api/_generated'
+
+import { toValue } from 'vue'
+import { useQuery } from '@tanstack/vue-query'
+import { sitesApi } from '@/api'
+import { useGetCurrentUserQuery } from '@/api/auth'
+
+export function getFavoriteSitesQueryKey(params: MaybeRefOrGetter<ApiSitesApiGetFavoriteSitesRequest>) {
+  return ['sites', 'favorites', params] as const
+}
+
+export function useGetFavoriteSitesQuery(
+  params: MaybeRefOrGetter<ApiSitesApiGetFavoriteSitesRequest>,
+) {
+  const { data: currentUser } = useGetCurrentUserQuery()
+
+  return useQuery({
+    queryKey: getFavoriteSitesQueryKey(params),
+    queryFn: () => {
+      return sitesApi.getFavoriteSites(toValue(params))
+    },
+    select: (response) => response.data,
+    enabled: !!currentUser.value?.id,
+  })
+}

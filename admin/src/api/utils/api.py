@@ -16,6 +16,9 @@ def api_init(app):
     app.config["OPENAPI_SWAGGER_UI_URL"] = (
         "https://cdn.jsdelivr.net/npm/swagger-ui-dist/"
     )
+    app.config["OPENAPI_SWAGGER_UI_CONFIG"] = {
+        "displayOperationId": True,
+    }
 
     # Definir el esquema de seguridad para OpenAPI/Swagger UI
     # Esto le dice a Swagger que las rutas protegidas requieren una cookie.
@@ -29,7 +32,14 @@ def api_init(app):
 
     CORS(
         app,
-        resources={r"/api/*": {"origins": "http://localhost:5173"}},
+        resources={
+            r"/api/*": {
+                "origins": [
+                    "http://localhost:5173",
+                    "https://grupo27.proyecto2025.linti.unlp.edu.ar",
+                ]
+            }
+        },
         supports_credentials=True
     )
 

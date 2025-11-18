@@ -1,6 +1,9 @@
 from src.api.controllers.auth_api_controller import auth_api_bp
 from src.api.controllers.sites_api_controller import sites_api_bp
 from src.api.controllers.reviews_api_controller import reviews_api_bp
+from src.api.controllers.provinces_api_controller import provinces_api_bp
+from src.api.controllers.tags_api_controller import tags_api_bp
+
 
 def register_api_blueprints(api):
 
@@ -8,6 +11,8 @@ def register_api_blueprints(api):
         auth_api_bp,
         sites_api_bp,
         reviews_api_bp,
+        provinces_api_bp,
+        tags_api_bp,
     ]
 
     for bp in api_blueprints:

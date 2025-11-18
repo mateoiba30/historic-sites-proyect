@@ -18,6 +18,7 @@ if TYPE_CHECKING:
     from .site_images import SiteImage
     from .reviews import Review
     from .users_favourite_sites import UserFavouriteSite
+    from .site_views import SiteView
 
 
 class ConservationStatus(enum.Enum):
@@ -79,6 +80,7 @@ class Site(BaseModel):
     favourite_users: Mapped[List["UserFavouriteSite"]] = relationship(
         "UserFavouriteSite", back_populates="site"
     )
+    views: Mapped[List["SiteView"]] = relationship("SiteView", back_populates="site")
 
     @property
     def lat(self) -> float:
@@ -94,3 +96,18 @@ class Site(BaseModel):
     def cover_image(self) -> "SiteImage | None":
         """Retorna la imagen de portada del sitio."""
         return next((img for img in self.images if img.is_cover), None)
+
+    @property
+    def rating_amount(self) -> int:
+        """Retorna la cantidad de reseñas aprobadas del sitio"""
+        from .reviews import ReviewStatus
+        return sum(1 for review in self.reviews if review.status == ReviewStatus.APPROVED)
+
+    @property
+    def rating_avg(self) -> float | None:
+        """Retorna el promedio de rating de las reseñas aprobadas del sitio"""
+        from .reviews import ReviewStatus
+        approved_reviews = [review for review in self.reviews if review.status == ReviewStatus.APPROVED]
+        if not approved_reviews:
+            return None
+        return sum(review.rating for review in approved_reviews) / len(approved_reviews)
