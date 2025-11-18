@@ -25,7 +25,7 @@ def create_app(env="development", static_folder="../../static"):
     app = Flask(__name__, static_folder=static_folder)
 
     app.config.from_object(config[env])
-
+    print("-------- LOG APP ------!!", app.config)
     # Initializers:
     setup_logging(app)
     bcrypt_init(app)
@@ -43,20 +43,20 @@ def create_app(env="development", static_folder="../../static"):
 
     if env == "development":
         from src.cli.cli_actions import register_cli_commands
+
         register_cli_commands(app)
 
     if app.config.get("OAUTHLIB_INSECURE_TRANSPORT"):
-        os.environ['OAUTHLIB_INSECURE_TRANSPORT'] = '1'
+        os.environ["OAUTHLIB_INSECURE_TRANSPORT"] = "1"
     else:
-        os.environ.pop('OAUTHLIB_INSECURE_TRANSPORT', None)
-
+        os.environ.pop("OAUTHLIB_INSECURE_TRANSPORT", None)
 
     @app.get("/")
     def home():
         if not is_authenticated():
-            return redirect(url_for('auth.login'))
-        if g.user.role.name == 'moderator':
-            return redirect(url_for('reviews.index'))
+            return redirect(url_for("auth.login"))
+        if g.user.role.name == "moderator":
+            return redirect(url_for("reviews.index"))
         return redirect(url_for("sites.index"))
 
     create_api(app)
