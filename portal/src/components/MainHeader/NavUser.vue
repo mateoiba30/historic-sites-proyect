@@ -31,7 +31,7 @@ const initials = `${data.value?.first_name.charAt(0)}${data.value?.last_name.cha
 <template>
   <DropdownMenu>
     <DropdownMenuTrigger as-child>
-      <SidebarMenuButton
+      <div
         class="flex items-center gap-2 hover:bg-primary/7 data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground rounded-lg pe-1 cursor-pointer"
       >
         <Avatar class="h-8 w-8 rounded-lg">
@@ -39,7 +39,7 @@ const initials = `${data.value?.first_name.charAt(0)}${data.value?.last_name.cha
         </Avatar>
         <Text variant="sm">{{ full_name }}</Text>
         <ChevronDown class="ml-auto size-4" />
-      </SidebarMenuButton>
+      </div>
     </DropdownMenuTrigger>
     <DropdownMenuContent class="min-w-56 rounded-lg" side="bottom" align="end" :side-offset="4">
       <DropdownMenuLabel class="p-0 font-normal">

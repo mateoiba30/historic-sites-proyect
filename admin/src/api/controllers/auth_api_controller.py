@@ -3,7 +3,7 @@ from flask import redirect, request, make_response, Response, current_app
 from flask_jwt_extended import current_user, set_access_cookies, create_access_token, unset_access_cookies
 from flask_smorest import Blueprint, abort
 
-from src.api.schemas.user_schemas import CurrentUserSchema
+from src.api.schemas.user_schemas import CurrentUserSchema, NextURLQuerySchema
 from src.api.decorators.jwt_decorators import jwt_protected
 from src.core.services.users_service import get_user_by_email, create_public_user
 from src.core.services import oauth_google_service
@@ -24,9 +24,19 @@ auth_api_bp = Blueprint(
 
 @auth_api_bp.get('/google/login')
 @auth_api_bp.doc(operationId="googleLogin")
-def google_login():
-    """Redirigir al usuario a la pantalla de inicio de sesión de Google"""
-    return redirect(oauth_google_service.get_request_uri())
+@auth_api_bp.arguments(NextURLQuerySchema, location="query")
+def google_login(args):
+    """
+    Redirigir al usuario a la pantalla de inicio de sesión de Google.
+    
+    El parámetro next permite definir la ruta a la que se redirige el usuario
+    cuando finaliza el proceso de autenticación.
+    """
+    next_url = args['next']
+    google_auth_url = oauth_google_service.get_request_uri()
+    response = make_response(redirect(google_auth_url))
+    response.set_cookie('auth_next_redirect', next_url, max_age=300, httponly=True)
+    return response
 
 
 @auth_api_bp.get('/google/callback')
@@ -57,8 +67,22 @@ def google_callback():
         abort(HTTPStatus.FORBIDDEN, message="La cuenta está bloqueada o inactiva")
 
     access_token = create_access_token(identity=user)
-    response = make_response(redirect(current_app.config.get('PORTAL_BASE_URL')))
+
+    ###
+
+    next_url = request.cookies.get('auth_next_redirect')
+    base_url = current_app.config.get('PORTAL_BASE_URL') 
+    
+    if next_url:
+        final_redirect = f"{base_url.rstrip('/')}{next_url}"
+    else:
+        final_redirect = base_url
+
+    response = make_response(redirect(final_redirect))    
     set_access_cookies(response, access_token)
+    
+    if next_url:
+        response.delete_cookie('auth_next_redirect')
 
     return response
 
