@@ -1,37 +1,33 @@
 import { ref, computed } from 'vue'
 import { useQueryParams, queryParsers } from '@/composables/useQueryParams'
 import type { ApiSitesApiGetAllSitesRequest } from '@/api/_generated'
-import { GetAllSitesOrderByEnum } from '@/api/_generated'
 
 export interface SitesFiltersForm {
   search: string
   city: string
   province: number | null
-  tags: number[]
+  tags: number | null    // <-- single tag id o null
   favorites: boolean
-  orderBy: GetAllSitesOrderByEnum
+  orderBy: string        // <- ahora es string para que coincida con backend
 }
 
 const defaultFilters: SitesFiltersForm = {
   search: '',
   city: '',
   province: null,
-  tags: [],
+  tags: null,
   favorites: false,
-  orderBy: GetAllSitesOrderByEnum.Latest
+  orderBy: 'latest'      // <- string que entiende backend
 }
 
-// Definir el schema para los query params (incluye search)
+// Schema para query params
 const filtersSchema = {
   search: queryParsers.string(),
   city: queryParsers.string(),
   province: queryParsers.number(),
-  tags: queryParsers.numberArray(),
+  tags: queryParsers.number(),
   favorites: queryParsers.boolean(),
-  orderBy: queryParsers.enum(
-    Object.values(GetAllSitesOrderByEnum),
-    GetAllSitesOrderByEnum.Latest
-  )
+  orderBy: queryParsers.string()
 }
 
 export function useSitesFilters() {
@@ -53,12 +49,11 @@ export function useSitesFilters() {
 
   const apiParams = computed<ApiSitesApiGetAllSitesRequest>(() => {
     const filters = appliedFilters.value
-
     return {
       search: filters.search || undefined,
       city: filters.city || undefined,
       province: filters.province ?? undefined,
-      tags: filters.tags && filters.tags.length > 0 ? filters.tags : undefined,
+      tags: filters.tags !== null && filters.tags !== undefined ? [filters.tags] : undefined,
       favorites: filters.favorites ? true : undefined,
       orderBy: filters.orderBy,
       page: 1,
@@ -99,3 +94,4 @@ export function useSitesFilters() {
     updateField
   }
 }
+

@@ -298,12 +298,13 @@ export const ApiAuthApiAxiosParamCreator = function (configuration?: Configurati
             };
         },
         /**
-         * 
-         * @summary Redirigir al usuario a la pantalla de inicio de sesión de Google
+         * El parámetro next permite definir la ruta a la que se redirige el usuario cuando finaliza el proceso de autenticación.
+         * @summary Redirigir al usuario a la pantalla de inicio de sesión de Google.
+         * @param {string} [next] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        googleLogin: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        googleLogin: async (next?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/auth/google/login`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -315,6 +316,10 @@ export const ApiAuthApiAxiosParamCreator = function (configuration?: Configurati
             const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
+
+            if (next !== undefined) {
+                localVarQueryParameter['next'] = next;
+            }
 
 
     
@@ -391,13 +396,14 @@ export const ApiAuthApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
-         * @summary Redirigir al usuario a la pantalla de inicio de sesión de Google
+         * El parámetro next permite definir la ruta a la que se redirige el usuario cuando finaliza el proceso de autenticación.
+         * @summary Redirigir al usuario a la pantalla de inicio de sesión de Google.
+         * @param {string} [next] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async googleLogin(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Error>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.googleLogin(options);
+        async googleLogin(next?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Error>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.googleLogin(next, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['ApiAuthApi.googleLogin']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -442,13 +448,14 @@ export const ApiAuthApiFactory = function (configuration?: Configuration, basePa
             return localVarFp.googleCallback(options).then((request) => request(axios, basePath));
         },
         /**
-         * 
-         * @summary Redirigir al usuario a la pantalla de inicio de sesión de Google
+         * El parámetro next permite definir la ruta a la que se redirige el usuario cuando finaliza el proceso de autenticación.
+         * @summary Redirigir al usuario a la pantalla de inicio de sesión de Google.
+         * @param {ApiAuthApiGoogleLoginRequest} requestParameters Request parameters.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        googleLogin(options?: RawAxiosRequestConfig): AxiosPromise<Error> {
-            return localVarFp.googleLogin(options).then((request) => request(axios, basePath));
+        googleLogin(requestParameters: ApiAuthApiGoogleLoginRequest = {}, options?: RawAxiosRequestConfig): AxiosPromise<Error> {
+            return localVarFp.googleLogin(requestParameters.next, options).then((request) => request(axios, basePath));
         },
         /**
          * Elimina las cookies de sesión.
@@ -461,6 +468,13 @@ export const ApiAuthApiFactory = function (configuration?: Configuration, basePa
         },
     };
 };
+
+/**
+ * Request parameters for googleLogin operation in ApiAuthApi.
+ */
+export interface ApiAuthApiGoogleLoginRequest {
+    readonly next?: string
+}
 
 /**
  * ApiAuthApi - object-oriented interface
@@ -487,13 +501,14 @@ export class ApiAuthApi extends BaseAPI {
     }
 
     /**
-     * 
-     * @summary Redirigir al usuario a la pantalla de inicio de sesión de Google
+     * El parámetro next permite definir la ruta a la que se redirige el usuario cuando finaliza el proceso de autenticación.
+     * @summary Redirigir al usuario a la pantalla de inicio de sesión de Google.
+     * @param {ApiAuthApiGoogleLoginRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public googleLogin(options?: RawAxiosRequestConfig) {
-        return ApiAuthApiFp(this.configuration).googleLogin(options).then((request) => request(this.axios, this.basePath));
+    public googleLogin(requestParameters: ApiAuthApiGoogleLoginRequest = {}, options?: RawAxiosRequestConfig) {
+        return ApiAuthApiFp(this.configuration).googleLogin(requestParameters.next, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**

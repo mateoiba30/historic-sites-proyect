@@ -6,7 +6,7 @@ All URIs are relative to *http://localhost*
 |------------- | ------------- | -------------|
 |[**getCurrentUser**](#getcurrentuser) | **GET** /api/auth/me | Devuelve la información básica del usuario actual.|
 |[**googleCallback**](#googlecallback) | **GET** /api/auth/google/callback | Gestionar el callback de inicio de sesión de Google.|
-|[**googleLogin**](#googlelogin) | **GET** /api/auth/google/login | Redirigir al usuario a la pantalla de inicio de sesión de Google|
+|[**googleLogin**](#googlelogin) | **GET** /api/auth/google/login | Redirigir al usuario a la pantalla de inicio de sesión de Google.|
 |[**logout**](#logout) | **GET** /api/auth/logout | Cerrar sesión.|
 
 # **getCurrentUser**
@@ -104,6 +104,7 @@ No authorization required
 # **googleLogin**
 > Error googleLogin()
 
+El parámetro next permite definir la ruta a la que se redirige el usuario cuando finaliza el proceso de autenticación.
 
 ### Example
 
@@ -116,11 +117,18 @@ import {
 const configuration = new Configuration();
 const apiInstance = new ApiAuthApi(configuration);
 
-const { status, data } = await apiInstance.googleLogin();
+let next: string; // (optional) (default to '/')
+
+const { status, data } = await apiInstance.googleLogin(
+    next
+);
 ```
 
 ### Parameters
-This endpoint does not have any parameters.
+
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **next** | [**string**] |  | (optional) defaults to '/'|
 
 
 ### Return type
@@ -140,6 +148,7 @@ No authorization required
 ### HTTP response details
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
+|**422** | Unprocessable Entity |  -  |
 |**0** | Default error response |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)

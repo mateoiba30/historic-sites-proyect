@@ -205,12 +205,17 @@ export const queryParsers = {
    * Parser para arrays de strings
    */
   stringArray: (defaultValue: string[] = []): QueryParamParser<string[]> => ({
-    toQuery: (value) => value.length > 0 ? value : undefined,
-    fromQuery: (value) => {
-      if (!value) return defaultValue
-      return Array.isArray(value) ? value.filter(Boolean) : [value].filter(Boolean)
-    }
-  }),
+  toQuery: (value) => value.length > 0 ? value : undefined,
+  fromQuery: (value) => {
+    if (!value) return defaultValue
+
+    const arr = Array.isArray(value) ? value : [value]
+
+    // Filtra null/undefined y castea a string[]
+    return arr.filter((v): v is string => typeof v === 'string')
+  }
+}),
+
 
   /**
    * Parser para enums
