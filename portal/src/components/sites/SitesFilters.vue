@@ -1,11 +1,13 @@
 <script setup lang="ts">
+import type { ApiSitesApiGetAllSitesRequest } from '@/api/_generated';
 import { reactive } from 'vue'
 
+
 // Definimos los filtros y su estado reactivo
-const filters = reactive({
+const filters:Omit<ApiSitesApiGetAllSitesRequest, "page" | "per_page" | "lat" | "lon" | "radius"> = reactive({
   search: '',           // búsqueda por texto (nombre o descripción)
   city: '',             // ciudad seleccionada
-  province: '',         // provincia seleccionada
+  province: int,         // provincia seleccionada
   tags: '', // tags seleccionados (multi)
   favorites: false      // si solo se muestran favoritos
 })
