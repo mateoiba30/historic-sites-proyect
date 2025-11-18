@@ -32,7 +32,14 @@ def api_init(app):
 
     CORS(
         app,
-        resources={r"/api/*": {"origins": "http://localhost:5173"}},
+        resources={
+            r"/api/*": {
+                "origins": [
+                    "http://localhost:5173",
+                    "https://grupo27.proyecto2025.linti.unlp.edu.ar",
+                ]
+            }
+        },
         supports_credentials=True
     )
 
