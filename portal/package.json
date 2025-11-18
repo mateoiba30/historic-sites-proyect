@@ -19,11 +19,13 @@
   "dependencies": {
     "@tailwindcss/vite": "^4.1.16",
     "@tanstack/vue-query": "^5.91.0",
+    "@types/leaflet": "^1.9.21",
     "@vueuse/core": "^14.0.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "embla-carousel": "^8.6.0",
     "embla-carousel-vue": "^8.6.0",
+    "leaflet": "^1.9.4",
     "lucide-vue-next": "^0.547.0",
     "pinia": "^3.0.3",
     "reka-ui": "^2.6.0",
