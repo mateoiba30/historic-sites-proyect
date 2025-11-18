@@ -214,3 +214,29 @@ def delete_review_with_id(site_id, review_id):
     response = make_response("", 204)
     response.headers["Content-Type"] = "no content"
     return response
+
+
+@reviews_api_bp.get("/me/reviews")
+@reviews_api_bp.doc(operationId="getMyReviews")
+@jwt_protected(reviews_api_bp)
+@reviews_api_bp.arguments(ReviewRequestSchema, location="query")
+@reviews_api_bp.response(500, ErrorResponseSchema)
+@reviews_api_bp.response(200, ReviewsListResponseSchema)
+def get_my_reviews(args):
+    """
+    Obtiene una lista de reseñas creadas por el usuario autenticado.
+    """
+    user_email = current_user.email
+
+    # Obtener reseñas del usuario autenticado
+    reviews = get_reviews_filtered(user_email=user_email, **args)
+
+    # Formatear respuesta
+    return {
+        "data": reviews.items,
+        "meta": {
+            "page": reviews.page,
+            "per_page": reviews.per_page,
+            "total": reviews.total,
+        },
+    }, 200

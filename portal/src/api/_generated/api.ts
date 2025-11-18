@@ -770,6 +770,46 @@ export const ApiReviewsApiAxiosParamCreator = function (configuration?: Configur
         },
         /**
          * 
+         * @summary Obtiene una lista de reseñas creadas por el usuario autenticado.
+         * @param {number} [page] 
+         * @param {number} [perPage] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getMyReviews: async (page?: number, perPage?: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/sites/me/reviews`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            if (page !== undefined) {
+                localVarQueryParameter['page'] = page;
+            }
+
+            if (perPage !== undefined) {
+                localVarQueryParameter['per_page'] = perPage;
+            }
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
          * @summary Obtener una reseña por su ID y el ID del sitio.
          * @param {number} siteId 
          * @param {string} reviewId 
@@ -860,6 +900,20 @@ export const ApiReviewsApiFp = function(configuration?: Configuration) {
         },
         /**
          * 
+         * @summary Obtiene una lista de reseñas creadas por el usuario autenticado.
+         * @param {number} [page] 
+         * @param {number} [perPage] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async getMyReviews(page?: number, perPage?: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ReviewsListResponse>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getMyReviews(page, perPage, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ApiReviewsApi.getMyReviews']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
          * @summary Obtener una reseña por su ID y el ID del sitio.
          * @param {number} siteId 
          * @param {string} reviewId 
@@ -913,6 +967,16 @@ export const ApiReviewsApiFactory = function (configuration?: Configuration, bas
         },
         /**
          * 
+         * @summary Obtiene una lista de reseñas creadas por el usuario autenticado.
+         * @param {ApiReviewsApiGetMyReviewsRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getMyReviews(requestParameters: ApiReviewsApiGetMyReviewsRequest = {}, options?: RawAxiosRequestConfig): AxiosPromise<ReviewsListResponse> {
+            return localVarFp.getMyReviews(requestParameters.page, requestParameters.perPage, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
          * @summary Obtener una reseña por su ID y el ID del sitio.
          * @param {ApiReviewsApiGetReviewByIdRequest} requestParameters Request parameters.
          * @param {*} [options] Override http request option.
@@ -948,6 +1012,15 @@ export interface ApiReviewsApiDeleteReviewRequest {
 export interface ApiReviewsApiGetAllReviewsRequest {
     readonly siteId: number
 
+    readonly page?: number
+
+    readonly perPage?: number
+}
+
+/**
+ * Request parameters for getMyReviews operation in ApiReviewsApi.
+ */
+export interface ApiReviewsApiGetMyReviewsRequest {
     readonly page?: number
 
     readonly perPage?: number
@@ -997,6 +1070,17 @@ export class ApiReviewsApi extends BaseAPI {
      */
     public getAllReviews(requestParameters: ApiReviewsApiGetAllReviewsRequest, options?: RawAxiosRequestConfig) {
         return ApiReviewsApiFp(this.configuration).getAllReviews(requestParameters.siteId, requestParameters.page, requestParameters.perPage, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary Obtiene una lista de reseñas creadas por el usuario autenticado.
+     * @param {ApiReviewsApiGetMyReviewsRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public getMyReviews(requestParameters: ApiReviewsApiGetMyReviewsRequest = {}, options?: RawAxiosRequestConfig) {
+        return ApiReviewsApiFp(this.configuration).getMyReviews(requestParameters.page, requestParameters.perPage, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
