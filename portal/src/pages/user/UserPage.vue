@@ -37,15 +37,19 @@ const sortedFavorites = computed(() => {
   return sorted
 })
 
-// Mock del objeto para ContentSection con datos ordenados
-const sortedFavoritesQuery = computed(() => ({
-  data: computed(() => ({
+// Crear un objeto compatible con UseQueryReturnType para ContentSection
+const sortedData = computed(() => {
+  if (!favorites.data.value) return favorites.data.value
+  return {
+    ...favorites.data.value,
     data: sortedFavorites.value,
-    meta: favorites.data.value?.meta,
-  })),
-  isLoading: favorites.isLoading,
-  isError: favorites.isError,
-}))
+  }
+})
+
+const sortedFavoritesQuery = {
+  ...favorites,
+  data: sortedData,
+} as typeof favorites
 
 // Ordenamiento de reviews
 type ReviewsOrderType = 'asc' | 'desc'
