@@ -4,11 +4,13 @@ import Text from '../Text.vue'
 import { RouterLink } from 'vue-router'
 
 import NavigationLinks from './NavigationLinks.vue'
-import { LOGIN_URL, useGetCurrentUserQuery } from '@/api/auth'
+import { useGetCurrentUserQuery } from '@/api/auth'
 import { Button } from '../ui/button'
 import NavUser from './NavUser.vue'
+import { useGoogleAuthWithRedirect } from '@/composables/useGoogleAuthWithRedirect'
 const { data } = useGetCurrentUserQuery()
 
+const { loginWithRedirectToCurrentPath } = useGoogleAuthWithRedirect()
 </script>
 
 <template>
@@ -18,9 +20,7 @@ const { data } = useGetCurrentUserQuery()
 
     <template v-if="!data">
       <ColorMode />
-      <Button variant="secondary" as="a" :href="LOGIN_URL">
-        Iniciar sesión
-      </Button>
+      <Button variant="secondary" @click="loginWithRedirectToCurrentPath">Iniciar sesión</Button>
     </template>
     <NavUser v-else />
   </header>

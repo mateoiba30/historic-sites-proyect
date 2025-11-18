@@ -1,22 +1,23 @@
+import type { MaybeRefOrGetter } from 'vue'
+
+import { computed, toValue } from 'vue'
+import { useQuery } from '@tanstack/vue-query'
 import { sitesApi } from '@/api'
 import { useFingerprint } from '@/composables/useFingerprint'
-import { useQuery } from '@tanstack/vue-query'
-import { computed } from 'vue'
 
-export function getSiteByIdQueryKey(siteId: number) {
+export function getSiteByIdQueryKey(siteId: MaybeRefOrGetter<number>) {
   return ['sites', siteId] as const
 }
 
-export function useGetSiteById(siteId: number) {
+export function useGetSiteById(siteId: MaybeRefOrGetter<number>) {
   const { isLoading: fpIsLoading, fingerprint } = useFingerprint()
 
   return useQuery({
     queryKey: getSiteByIdQueryKey(siteId),
     queryFn: () => {
       return sitesApi.getSiteById({
-        siteId,
-        // Es seguro por el enabled
-        fingerprint: fingerprint.value!,
+        siteId: toValue(siteId),
+        fingerprint: toValue(fingerprint)!, // Es seguro por el enabled
       })
     },
     select: (response) => response.data,
