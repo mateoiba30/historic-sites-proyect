@@ -145,11 +145,15 @@ const apiInstance = new ApiReviewsApi(configuration);
 let siteId: number; // (default to undefined)
 let page: number; // (optional) (default to 1)
 let perPage: number; // (optional) (default to 10)
+let orderBy: string; // (optional) (default to 'created_at')
+let orderType: 'asc' | 'desc'; // (optional) (default to 'desc')
 
 const { status, data } = await apiInstance.getAllReviews(
     siteId,
     page,
-    perPage
+    perPage,
+    orderBy,
+    orderType
 );
 ```
 
@@ -160,6 +164,8 @@ const { status, data } = await apiInstance.getAllReviews(
 | **siteId** | [**number**] |  | defaults to undefined|
 | **page** | [**number**] |  | (optional) defaults to 1|
 | **perPage** | [**number**] |  | (optional) defaults to 10|
+| **orderBy** | [**string**] |  | (optional) defaults to 'created_at'|
+| **orderType** | [**&#39;asc&#39; | &#39;desc&#39;**]**Array<&#39;asc&#39; &#124; &#39;desc&#39;>** |  | (optional) defaults to 'desc'|
 
 
 ### Return type
@@ -207,10 +213,14 @@ const apiInstance = new ApiReviewsApi(configuration);
 
 let page: number; // (optional) (default to 1)
 let perPage: number; // (optional) (default to 10)
+let orderBy: string; // (optional) (default to 'created_at')
+let orderType: 'asc' | 'desc'; // (optional) (default to 'desc')
 
 const { status, data } = await apiInstance.getMyReviews(
     page,
-    perPage
+    perPage,
+    orderBy,
+    orderType
 );
 ```
 
@@ -220,6 +230,8 @@ const { status, data } = await apiInstance.getMyReviews(
 |------------- | ------------- | ------------- | -------------|
 | **page** | [**number**] |  | (optional) defaults to 1|
 | **perPage** | [**number**] |  | (optional) defaults to 10|
+| **orderBy** | [**string**] |  | (optional) defaults to 'created_at'|
+| **orderType** | [**&#39;asc&#39; | &#39;desc&#39;**]**Array<&#39;asc&#39; &#124; &#39;desc&#39;>** |  | (optional) defaults to 'desc'|
 
 
 ### Return type

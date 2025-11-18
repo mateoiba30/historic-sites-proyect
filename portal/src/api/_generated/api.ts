@@ -730,10 +730,12 @@ export const ApiReviewsApiAxiosParamCreator = function (configuration?: Configur
          * @param {number} siteId 
          * @param {number} [page] 
          * @param {number} [perPage] 
+         * @param {string} [orderBy] 
+         * @param {GetAllReviewsOrderTypeEnum} [orderType] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        getAllReviews: async (siteId: number, page?: number, perPage?: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        getAllReviews: async (siteId: number, page?: number, perPage?: number, orderBy?: string, orderType?: GetAllReviewsOrderTypeEnum, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'siteId' is not null or undefined
             assertParamExists('getAllReviews', 'siteId', siteId)
             const localVarPath = `/api/sites/{site_id}/reviews`
@@ -757,6 +759,14 @@ export const ApiReviewsApiAxiosParamCreator = function (configuration?: Configur
                 localVarQueryParameter['per_page'] = perPage;
             }
 
+            if (orderBy !== undefined) {
+                localVarQueryParameter['order_by'] = orderBy;
+            }
+
+            if (orderType !== undefined) {
+                localVarQueryParameter['order_type'] = orderType;
+            }
+
 
     
             setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -773,10 +783,12 @@ export const ApiReviewsApiAxiosParamCreator = function (configuration?: Configur
          * @summary Obtiene una lista de reseñas creadas por el usuario autenticado.
          * @param {number} [page] 
          * @param {number} [perPage] 
+         * @param {string} [orderBy] 
+         * @param {GetMyReviewsOrderTypeEnum} [orderType] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        getMyReviews: async (page?: number, perPage?: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        getMyReviews: async (page?: number, perPage?: number, orderBy?: string, orderType?: GetMyReviewsOrderTypeEnum, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/sites/me/reviews`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -795,6 +807,14 @@ export const ApiReviewsApiAxiosParamCreator = function (configuration?: Configur
 
             if (perPage !== undefined) {
                 localVarQueryParameter['per_page'] = perPage;
+            }
+
+            if (orderBy !== undefined) {
+                localVarQueryParameter['order_by'] = orderBy;
+            }
+
+            if (orderType !== undefined) {
+                localVarQueryParameter['order_type'] = orderType;
             }
 
 
@@ -889,11 +909,13 @@ export const ApiReviewsApiFp = function(configuration?: Configuration) {
          * @param {number} siteId 
          * @param {number} [page] 
          * @param {number} [perPage] 
+         * @param {string} [orderBy] 
+         * @param {GetAllReviewsOrderTypeEnum} [orderType] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async getAllReviews(siteId: number, page?: number, perPage?: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ReviewsListResponse>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.getAllReviews(siteId, page, perPage, options);
+        async getAllReviews(siteId: number, page?: number, perPage?: number, orderBy?: string, orderType?: GetAllReviewsOrderTypeEnum, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ReviewsListResponse>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getAllReviews(siteId, page, perPage, orderBy, orderType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['ApiReviewsApi.getAllReviews']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -903,11 +925,13 @@ export const ApiReviewsApiFp = function(configuration?: Configuration) {
          * @summary Obtiene una lista de reseñas creadas por el usuario autenticado.
          * @param {number} [page] 
          * @param {number} [perPage] 
+         * @param {string} [orderBy] 
+         * @param {GetMyReviewsOrderTypeEnum} [orderType] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async getMyReviews(page?: number, perPage?: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ReviewsListResponse>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.getMyReviews(page, perPage, options);
+        async getMyReviews(page?: number, perPage?: number, orderBy?: string, orderType?: GetMyReviewsOrderTypeEnum, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ReviewsListResponse>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getMyReviews(page, perPage, orderBy, orderType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['ApiReviewsApi.getMyReviews']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -963,7 +987,7 @@ export const ApiReviewsApiFactory = function (configuration?: Configuration, bas
          * @throws {RequiredError}
          */
         getAllReviews(requestParameters: ApiReviewsApiGetAllReviewsRequest, options?: RawAxiosRequestConfig): AxiosPromise<ReviewsListResponse> {
-            return localVarFp.getAllReviews(requestParameters.siteId, requestParameters.page, requestParameters.perPage, options).then((request) => request(axios, basePath));
+            return localVarFp.getAllReviews(requestParameters.siteId, requestParameters.page, requestParameters.perPage, requestParameters.orderBy, requestParameters.orderType, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -973,7 +997,7 @@ export const ApiReviewsApiFactory = function (configuration?: Configuration, bas
          * @throws {RequiredError}
          */
         getMyReviews(requestParameters: ApiReviewsApiGetMyReviewsRequest = {}, options?: RawAxiosRequestConfig): AxiosPromise<ReviewsListResponse> {
-            return localVarFp.getMyReviews(requestParameters.page, requestParameters.perPage, options).then((request) => request(axios, basePath));
+            return localVarFp.getMyReviews(requestParameters.page, requestParameters.perPage, requestParameters.orderBy, requestParameters.orderType, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -1015,6 +1039,10 @@ export interface ApiReviewsApiGetAllReviewsRequest {
     readonly page?: number
 
     readonly perPage?: number
+
+    readonly orderBy?: string
+
+    readonly orderType?: GetAllReviewsOrderTypeEnum
 }
 
 /**
@@ -1024,6 +1052,10 @@ export interface ApiReviewsApiGetMyReviewsRequest {
     readonly page?: number
 
     readonly perPage?: number
+
+    readonly orderBy?: string
+
+    readonly orderType?: GetMyReviewsOrderTypeEnum
 }
 
 /**
@@ -1069,7 +1101,7 @@ export class ApiReviewsApi extends BaseAPI {
      * @throws {RequiredError}
      */
     public getAllReviews(requestParameters: ApiReviewsApiGetAllReviewsRequest, options?: RawAxiosRequestConfig) {
-        return ApiReviewsApiFp(this.configuration).getAllReviews(requestParameters.siteId, requestParameters.page, requestParameters.perPage, options).then((request) => request(this.axios, this.basePath));
+        return ApiReviewsApiFp(this.configuration).getAllReviews(requestParameters.siteId, requestParameters.page, requestParameters.perPage, requestParameters.orderBy, requestParameters.orderType, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -1080,7 +1112,7 @@ export class ApiReviewsApi extends BaseAPI {
      * @throws {RequiredError}
      */
     public getMyReviews(requestParameters: ApiReviewsApiGetMyReviewsRequest = {}, options?: RawAxiosRequestConfig) {
-        return ApiReviewsApiFp(this.configuration).getMyReviews(requestParameters.page, requestParameters.perPage, options).then((request) => request(this.axios, this.basePath));
+        return ApiReviewsApiFp(this.configuration).getMyReviews(requestParameters.page, requestParameters.perPage, requestParameters.orderBy, requestParameters.orderType, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -1095,6 +1127,16 @@ export class ApiReviewsApi extends BaseAPI {
     }
 }
 
+export const GetAllReviewsOrderTypeEnum = {
+    Asc: 'asc',
+    Desc: 'desc'
+} as const;
+export type GetAllReviewsOrderTypeEnum = typeof GetAllReviewsOrderTypeEnum[keyof typeof GetAllReviewsOrderTypeEnum];
+export const GetMyReviewsOrderTypeEnum = {
+    Asc: 'asc',
+    Desc: 'desc'
+} as const;
+export type GetMyReviewsOrderTypeEnum = typeof GetMyReviewsOrderTypeEnum[keyof typeof GetMyReviewsOrderTypeEnum];
 
 
 /**

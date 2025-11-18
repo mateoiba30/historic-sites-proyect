@@ -595,7 +595,11 @@ def remove_site_from_favourites(site_id: int, user_id: int) -> bool:
 
 
 def get_user_favourite_sites(
-    user_id: int, page: int = 1, per_page: int = 24
+    user_id: int,
+    page: int = 1,
+    per_page: int = 24,
+    order_by: Optional[str] = None,
+    order_type: Optional[str] = None,
 ) -> List[Site]:
     """
     Obtener los sitios favoritos de un usuario
