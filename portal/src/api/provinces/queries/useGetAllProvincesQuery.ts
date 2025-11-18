@@ -1,18 +1,25 @@
-import { provincesApi } from "@/api"
-import type { ApiProvincesApiGetAllProvincesRequest } from "@/api/_generated"
-import { useQuery } from "@tanstack/vue-query"
+import type { MaybeRefOrGetter } from 'vue'
+import type { ApiProvincesApiGetAllProvincesRequest } from '@/api/_generated'
 
-export function getAllProvincesQueryKey(params: ApiProvincesApiGetAllProvincesRequest) {
+import { toValue } from 'vue'
+import { useQuery } from '@tanstack/vue-query'
+import { provincesApi } from '@/api'
+
+export function getAllProvincesQueryKey(
+  params: MaybeRefOrGetter<ApiProvincesApiGetAllProvincesRequest>,
+) {
   return ['provinces', params] as const
 }
 
-export function useGetAllProvincesQuery(params: ApiProvincesApiGetAllProvincesRequest = {page: 1, perPage: 24}) {
+export function useGetAllProveincesQuery(
+  params: MaybeRefOrGetter<ApiProvincesApiGetAllProvincesRequest> = { page: 1, perPage: 24 },
+) {
   return useQuery({
     queryKey: getAllProvincesQueryKey(params),
     queryFn: () => {
-      return provincesApi.getAllProvinces(params)
+      return provincesApi.getAllProvinces(toValue(params))
     },
     select: (response) => response.data,
-    staleTime: Infinity
+    staleTime: Infinity,
   })
 }

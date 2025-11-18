@@ -1,0 +1,142 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+
+/**
+ * ORIGINAL SOURCE CODE:
+ * https://vueuse.org/router/useRouteParams/
+ */
+
+import type { MaybeRef, MaybeRefOrGetter, Ref } from 'vue'
+import type { LocationAsRelativeRaw, RouteParamValueRaw, Router } from 'vue-router'
+import { tryOnScopeDispose } from '@vueuse/shared'
+import { customRef, nextTick, toValue, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+
+export type RouteQueryValueRaw = RouteParamValueRaw | string[]
+
+export type RouteHashValueRaw = string | null | undefined
+
+export interface ReactiveRouteOptions {
+  /**
+   * Mode to update the router query, ref is also acceptable
+   *
+   * @default 'replace'
+   */
+  mode?: MaybeRef<'replace' | 'push'>
+
+  /**
+   * Route instance, use `useRoute()` if not given
+   */
+  route?: ReturnType<typeof useRoute>
+
+  /**
+   * Router instance, use `useRouter()` if not given
+   */
+  router?: ReturnType<typeof useRouter>
+}
+
+export interface ReactiveRouteOptionsWithTransform<V, R> extends ReactiveRouteOptions {
+  /**
+   * Function to transform data before return, or an object with one or both functions:
+   * `get` to transform data before returning, and `set` to transform data before setting
+   */
+  transform?:
+    | ((val: V) => R)
+    | {
+        get?: (value: V) => R
+        set?: (value: R) => V
+      }
+}
+
+const _queue = new WeakMap<Router, Map<string, any>>()
+
+export function useRouteParams(name: string): Ref<null | string | string[]>
+
+export function useRouteParams<T extends RouteParamValueRaw = RouteParamValueRaw, K = T>(
+  name: string,
+  defaultValue?: MaybeRefOrGetter<T>,
+  options?: ReactiveRouteOptionsWithTransform<T, K>,
+): Ref<K>
+
+export function useRouteParams<T extends RouteParamValueRaw = RouteParamValueRaw, K = T>(
+  name: string,
+  defaultValue?: MaybeRefOrGetter<T>,
+  options: ReactiveRouteOptionsWithTransform<T, K> = {},
+): Ref<K> {
+  const { mode = 'replace', route = useRoute(), router = useRouter(), transform } = options
+
+  let transformGet = (value: T) => value as unknown as K
+  let transformSet = (value: K) => value as unknown as T
+
+  if (typeof transform === 'function') {
+    transformGet = transform
+  } else if (transform) {
+    if (transform.get) transformGet = transform.get
+    if (transform.set) transformSet = transform.set
+  }
+
+  if (!_queue.has(router)) _queue.set(router, new Map())
+
+  const _paramsQueue = _queue.get(router)!
+
+  let param = route.params[name] as any
+
+  tryOnScopeDispose(() => {
+    param = undefined
+  })
+
+  let _trigger: () => void
+
+  const proxy = customRef<any>((track, trigger) => {
+    _trigger = trigger
+
+    return {
+      get() {
+        track()
+
+        return transformGet(param !== undefined && param !== '' ? param : toValue(defaultValue))
+      },
+      set(v) {
+        v = transformSet(v)
+
+        if (param === v) return
+
+        param = v === toValue(defaultValue) || v === null ? undefined : v
+        _paramsQueue.set(name, v === toValue(defaultValue) || v === null ? undefined : v)
+
+        trigger()
+
+        nextTick(() => {
+          if (_paramsQueue.size === 0) return
+
+          const newParams = Object.fromEntries(_paramsQueue.entries())
+          _paramsQueue.clear()
+
+          const { params, query, hash } = route
+
+          router[toValue(mode)]({
+            params: {
+              ...params,
+              ...newParams,
+            },
+            query,
+            hash,
+          } as LocationAsRelativeRaw)
+        })
+      },
+    }
+  })
+
+  watch(
+    () => route.params[name],
+    (v) => {
+      if (param === transformGet(v as T)) return
+
+      param = v
+
+      _trigger()
+    },
+    { flush: 'sync' },
+  )
+
+  return proxy as Ref<K>
+}

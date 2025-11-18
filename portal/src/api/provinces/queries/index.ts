@@ -1,1 +1,1 @@
-export * from "./useGetAllProvincesQuery"
+export * from './useGetAllProvincesQuery'

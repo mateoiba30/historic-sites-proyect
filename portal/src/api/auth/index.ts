@@ -1,6 +1,6 @@
 export * from './mutations'
 export * from './queries'
 
-export const LOGIN_URL =
+export const GOOGLE_LOGIN_URL =
   (import.meta.env.VITE_API_BASE_URL ?? 'https://admin-grupo27.proyecto2025.linti.unlp.edu.ar') +
   '/api/auth/google/login'
