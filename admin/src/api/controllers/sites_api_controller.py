@@ -23,7 +23,7 @@ from src.core.services.sites.sites_service import (
 )
 from src.core.services.sites.site_views_service import mark_viewed_site
 from src.api.decorators.jwt_decorators import jwt_protected
-from flask_jwt_extended import current_user
+from flask_jwt_extended import verify_jwt_in_request, get_jwt_identity
 from src.core.models.sites import ConservationStatus
 from src.core.utils.logging_config import get_logger
 
@@ -91,8 +91,28 @@ def get_all(args):
     Obtener un listado de sitios históricos filtrado y paginado.
     """
     # Los args ya vienen con los tipos correctos gracias al esquema
-
-    sites = get_sites_filtered(**args, only_visible_sites=True)
+    
+    # Verificar si el usuario está autenticado (opcional - no lanza error si no hay token)
+    # get_jwt_identity() devuelve el user_id del token si existe, None si no hay token
+    try:
+        verify_jwt_in_request(optional=True)
+        jwt_identity = get_jwt_identity()
+        is_authenticated = jwt_identity is not None
+        # get_jwt_identity() devuelve el ID como string, lo convertimos a int
+        user_id = int(jwt_identity) if jwt_identity else None
+    except (Exception, ValueError, TypeError):
+        # Si hay algún error al verificar el token o convertir el ID, asumimos que no está autenticado
+        is_authenticated = False
+        user_id = None
+    # Extraer favorite de args y pasarlo junto con is_authenticated
+    favorite = args.pop("favorite", False)
+    
+    sites = get_sites_filtered(
+        **args, 
+        only_visible_sites=True,
+        favorite=favorite,
+        user_id=user_id if is_authenticated else None
+    )
     return {
         "data": sites.items,
         "meta": {
