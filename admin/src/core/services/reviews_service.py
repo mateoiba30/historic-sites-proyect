@@ -263,14 +263,14 @@ def delete_review(review_id: int) -> bool:
         return False
 
 
-def get_user_review_for_site(site_id: int, user_email: int):
+def get_user_review_for_site(site_id: int, user: User):
     """Devuelve la review de un usuario para un sitio o null en caso que no exista"""
     return (
         db.session()
         .query(Review)
         .filter_by(
             site_id=site_id,
-            user_email=user_email,
+            user=user,
         )
         .first()
         or None

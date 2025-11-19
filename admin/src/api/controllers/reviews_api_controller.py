@@ -19,6 +19,7 @@ from src.core.utils.logging_config import get_logger
 from src.api.decorators.jwt_decorators import jwt_protected
 from flask_jwt_extended import current_user
 from src.api.schemas.common_schemas import ErrorResponseSchema
+from src.core.models.reviews import ReviewStatus
 
 logger = get_logger(__name__)
 
@@ -86,7 +87,7 @@ def handle_bad_request(error):
 @reviews_api_bp.response(200, ReviewsListResponseSchema)
 def get_all(args, site_id):
     """
-    Obtiene una lista paginada de reseñas para un sitio histórico específico.
+    Obtiene una lista paginada de reseñas aprobadas para un sitio histórico específico.
     """
     # Validar que el sitio exista
     print(site_id)
@@ -98,6 +99,7 @@ def get_all(args, site_id):
     pagination = get_reviews_filtered(
         site_id=site_id,
         **args,
+        status=ReviewStatus.APPROVED
     )
 
     # Formatear respuesta
@@ -213,4 +215,4 @@ def get_user_review(site_id):
     Verificar si una reseña pertenece al usuario autenticado.
     """
 
-    return get_user_review_for_site(site_id, current_user.email)
+    return get_user_review_for_site(site_id, current_user)
