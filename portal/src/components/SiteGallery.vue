@@ -14,6 +14,7 @@ import {
 import { cn } from '@/lib/utils'
 import type { SiteImage } from '@/api/_generated'
 import Text from './Text.vue'
+import { Info, Maximize } from 'lucide-vue-next'
 
 const props = defineProps<{
   images: SiteImage[]
@@ -90,25 +91,40 @@ const sortedImages = computed(() => {
               :alt="image.title || `Imagen ${i + 1} del sitio`"
               class="w-full h-full object-cover rounded-lg"
             />
-            <Dialog>
-              <DialogTrigger as-child>
-                <Button size="sm" class="absolute bottom-2 right-2">Más información</Button>
-              </DialogTrigger>
-              <DialogContent class="sm:max-w-[425px]">
-                <DialogHeader>
-                  <DialogTitle>{{ image.title }}</DialogTitle>
-                </DialogHeader>
+            <div class="absolute bottom-2 right-2 space-x-2">
+              <Dialog>
+                <DialogTrigger as-child>
+                  <Button size="sm">
+                    <Info />
+                    Más información
+                  </Button>
+                </DialogTrigger>
+                <DialogContent class="sm:max-w-[425px]">
+                  <DialogHeader>
+                    <DialogTitle>{{ image.title }}</DialogTitle>
+                  </DialogHeader>
 
-                <Text v-if="image.description">{{ image.description }}</Text>
-                <Text v-else variant="muted">Esta imagen no tiene descripción</Text>
+                  <Text v-if="image.description">{{ image.description }}</Text>
+                  <Text v-else variant="muted">Esta imagen no tiene descripción</Text>
 
-                <DialogFooter>
-                  <DialogClose as-child>
-                    <Button variant="outline">Cerrar</Button>
-                  </DialogClose>
-                </DialogFooter>
-              </DialogContent>
-            </Dialog>
+                  <DialogFooter>
+                    <DialogClose as-child>
+                      <Button variant="outline">Cerrar</Button>
+                    </DialogClose>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
+
+              <Button
+                size="icon-sm"
+                as="a"
+                :href="image.image_url"
+                target="_blank"
+                aria-label="Ver imagen en nueva pestaña"
+              >
+                <Maximize />
+              </Button>
+            </div>
           </div>
         </CarouselItem>
       </CarouselContent>
