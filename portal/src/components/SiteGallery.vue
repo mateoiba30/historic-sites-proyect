@@ -1,16 +1,22 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
+import { Carousel, CarouselContent, CarouselItem, type CarouselApi } from '@/components/ui/carousel'
+import { Button } from '@/components/ui/button'
 import {
-  Carousel,
-  CarouselContent,
-  CarouselItem,
-  type CarouselApi,
-} from '@/components/ui/carousel/index'
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogFooter,
+} from '@/components/ui/dialog'
 import { cn } from '@/lib/utils'
 import type { SiteImage } from '@/api/_generated'
+import Text from './Text.vue'
 
-defineProps<{
-  images?: SiteImage[]
+const props = defineProps<{
+  images: SiteImage[]
 }>()
 
 // Referencias para las APIs de los carruseles
@@ -62,6 +68,11 @@ const initThumbCarousel = (api: CarouselApi | undefined) => {
   if (!api) return
   thumbEmblaApi.value = api
 }
+
+const sortedImages = computed(() => {
+  const imagesCopy = props.images.slice()
+  return imagesCopy.sort((a, b) => a.order - b.order)
+})
 </script>
 
 <template>
@@ -72,14 +83,32 @@ const initThumbCarousel = (api: CarouselApi | undefined) => {
       @init-api="initMainCarousel"
     >
       <CarouselContent>
-        <CarouselItem v-for="(image, index) in images" :key="index">
+        <CarouselItem v-for="(image, i) in sortedImages" :key="i">
           <div class="relative w-full aspect-video overflow-hidden rounded-lg bg-muted">
             <img
               :src="image.image_url"
-              :alt="image.title || `Imagen ${index + 1} del sitio`"
-              :title="image.title"
+              :alt="image.title || `Imagen ${i + 1} del sitio`"
               class="w-full h-full object-cover rounded-lg"
             />
+            <Dialog>
+              <DialogTrigger as-child>
+                <Button size="sm" class="absolute bottom-2 right-2">Más información</Button>
+              </DialogTrigger>
+              <DialogContent class="sm:max-w-[425px]">
+                <DialogHeader>
+                  <DialogTitle>{{ image.title }}</DialogTitle>
+                </DialogHeader>
+
+                <Text v-if="image.description">{{ image.description }}</Text>
+                <Text v-else variant="muted">Esta imagen no tiene descripción</Text>
+
+                <DialogFooter>
+                  <DialogClose as-child>
+                    <Button variant="outline">Cerrar</Button>
+                  </DialogClose>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
           </div>
         </CarouselItem>
       </CarouselContent>
@@ -90,7 +119,7 @@ const initThumbCarousel = (api: CarouselApi | undefined) => {
       v-if="images.length > 1"
       :opts="{
         loop: false,
-        align: 'start',
+        align: 'center',
         containScroll: 'keepSnaps',
       }"
       @init-api="initThumbCarousel"
@@ -98,7 +127,7 @@ const initThumbCarousel = (api: CarouselApi | undefined) => {
       <template #default>
         <CarouselContent class="-ml-2">
           <CarouselItem
-            v-for="(image, index) in images"
+            v-for="(image, index) in sortedImages"
             :key="index"
             class="pl-2 basis-1/4 sm:basis-1/5 md:basis-1/6 lg:basis-1/8"
           >
@@ -109,7 +138,7 @@ const initThumbCarousel = (api: CarouselApi | undefined) => {
                   'relative w-full aspect-square overflow-hidden rounded-md border-2 transition-all',
                   selectedIndex === index
                     ? 'border-primary ring-1 ring-primary ring-offset-0'
-                    : 'border-transparent opacity-80 dark:opacity-40',
+                    : 'border-transparent opacity-80 dark:opacity-30',
                 )
               "
               @click="onThumbClick(index)"
