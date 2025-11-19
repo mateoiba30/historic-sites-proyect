@@ -137,44 +137,6 @@ def create(args, site_id):
     return review, 201
 
 
-@reviews_api_bp.get("/<int:site_id>/reviews/<review_id>")
-@reviews_api_bp.doc(operationId="getReviewById")
-@jwt_protected(reviews_api_bp)
-@reviews_api_bp.response(404, ErrorResponseSchema)
-@reviews_api_bp.response(403, ErrorResponseSchema)
-@reviews_api_bp.response(500, ErrorResponseSchema)
-@reviews_api_bp.response(200, ReviewSchema)
-def get_by_id(site_id, review_id):
-    """
-    Obtener una reseña por su ID y el ID del sitio.
-    """
-    # Obtener usuario actual y validar permisos
-    user = current_user
-    if not can(user, "reviews_show"):
-        abort(403, description="You do not have permission to access this review")
-
-    # Validar que review_id sea un entero positivo
-    try:
-        review_id_int = int(review_id)
-        if review_id_int <= 0:
-            raise ValueError("Must be a positive integer")
-    except (ValueError, TypeError):
-        abort(
-            400,
-            description={"details": {"review_id": ["Must be a positive integer"]}},
-        )
-
-    review = get_review_by_id(review_id_int)
-    if not review:
-        abort(404, description="Review not found")
-
-    # Verificar que la reseña pertenezca al sitio especificado
-    if review.site_id != site_id:
-        abort(404, description="Site not found")
-
-    return review
-
-
 @reviews_api_bp.delete("/<int:site_id>/reviews/<review_id>")
 @reviews_api_bp.doc(operationId="deleteReview")
 @jwt_protected(reviews_api_bp)
@@ -243,7 +205,7 @@ def get_my_reviews(args):
 
 
 @reviews_api_bp.get("/<int:site_id>/reviews/me")
-@reviews_api_bp.doc(operationId="getUserReview")
+@reviews_api_bp.doc(operationId="getCurrentUserReviewForSite")
 @jwt_protected(reviews_api_bp)
 @reviews_api_bp.response(404, ErrorResponseSchema)
 @reviews_api_bp.response(200, ReviewSchema)
@@ -253,4 +215,3 @@ def get_user_review(site_id):
     """
 
     return get_user_review_for_site(site_id, current_user.email)
-

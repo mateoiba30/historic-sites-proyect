@@ -37,7 +37,7 @@ class TagSchema(SQLAlchemyAutoSchema):
         model = Tag
         load_instance = True
         include_relationships = False
-        fields = ("name",)
+        fields = ("name", "slug")
 
 
 class SiteSchema(SQLAlchemyAutoSchema):
@@ -133,57 +133,6 @@ class SiteFavouriteRequestSchema(ma.Schema):
     )
 
 
-class SiteInsertArgsSchema(ma.Schema):
-    name = ma.fields.Str(
-        required=True,
-        validate=validate.Length(max=128, error="Name must not exceed 128 characters"),
-    )
-    short_description = ma.fields.Str(
-        required=True,
-        validate=validate.Length(
-            max=255, error="Short description must not exceed 255 characters"
-        ),
-    )
-    full_description = ma.fields.Str(required=True)
-    conservation_status = ma.fields.Str(
-        required=True,
-        validate=validate.OneOf(
-            [status.value for status in ConservationStatus],
-            error=f"Must be one of: {', '.join([status.value for status in ConservationStatus])}",
-        ),
-    )
-    inauguration_date = ma.fields.Int(required=True)
-    category_id = ma.fields.Int(required=True)
-    is_visible = ma.fields.Bool(required=True)
-    tags_ids = ma.fields.List(
-        ma.fields.Int(),
-        required=True,
-        validate=validate.Length(min=1, error="At least one tag is required"),
-    )
-    lat = ma.fields.Float(
-        required=True,
-        validate=validate.Range(
-            min=-90, max=90, error="Latitude must be between -90 and 90"
-        ),
-    )
-    lng = ma.fields.Float(
-        required=True,
-        validate=validate.Range(
-            min=-180, max=180, error="Longitude must be between -180 and 180"
-        ),
-    )
-    province_id = ma.fields.Int(required=True)
-    city = ma.fields.Str(
-        required=True,
-        validate=validate.Length(max=128, error="City must not exceed 128 characters"),
-    )
-    images = ma.fields.List(
-        ma.fields.Nested(SiteImageSchema),
-        required=False,
-        load_default=[],
-    )
-
-
 class SitesListResponseSchema(ma.Schema):
     data = ma.fields.List(ma.fields.Nested(SiteSchema), required=True)
     meta = ma.fields.Nested(PaginationMetaSchema, required=True)
@@ -198,5 +147,3 @@ class SiteViewRequestSchema(ma.Schema):
             min=1, max=255, error="Fingerprint must be between 1 and 255 characters"
         ),
     )
-
-

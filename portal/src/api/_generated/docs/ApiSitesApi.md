@@ -6,7 +6,6 @@ All URIs are relative to *http://localhost*
 |------------- | ------------- | -------------|
 |[**addSiteToFavorites**](#addsitetofavorites) | **PUT** /api/sites/favorites/{site_id} | Marcar un sitio histórico como favorito.|
 |[**checkIfSiteIsFavourite**](#checkifsiteisfavourite) | **GET** /api/sites/favorites/{site_id}/me | Verificar si un sitio histórico es favorito del usuario autenticado.|
-|[**createSite**](#createsite) | **POST** /api/sites/ | Crear un nuevo sitio histórico.|
 |[**getAllSites**](#getallsites) | **GET** /api/sites/ | Obtener un listado de sitios históricos filtrado y paginado.|
 |[**getFavoriteSites**](#getfavoritesites) | **GET** /api/sites/favorites | Obtener los sitios favoritos de un usuario.|
 |[**getSiteById**](#getsitebyid) | **GET** /api/sites/{site_id} | Obtener un sitio histórico por su ID.|
@@ -118,63 +117,6 @@ No authorization required
 |**404** | Not Found |  -  |
 |**403** | Prohibido. El usuario no tiene permisos suficientes. |  -  |
 |**422** | Token JWT malformado o inválido. |  -  |
-|**401** | No autorizado. Token JWT ausente, inválido o expirado. |  -  |
-|**0** | Default error response |  -  |
-
-[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
-
-# **createSite**
-> Site createSite(siteInsertArgs)
-
-
-### Example
-
-```typescript
-import {
-    ApiSitesApi,
-    Configuration,
-    SiteInsertArgs
-} from './api';
-
-const configuration = new Configuration();
-const apiInstance = new ApiSitesApi(configuration);
-
-let siteInsertArgs: SiteInsertArgs; //
-
-const { status, data } = await apiInstance.createSite(
-    siteInsertArgs
-);
-```
-
-### Parameters
-
-|Name | Type | Description  | Notes|
-|------------- | ------------- | ------------- | -------------|
-| **siteInsertArgs** | **SiteInsertArgs**|  | |
-
-
-### Return type
-
-**Site**
-
-### Authorization
-
-No authorization required
-
-### HTTP request headers
-
- - **Content-Type**: application/json
- - **Accept**: application/json
-
-
-### HTTP response details
-| Status code | Description | Response headers |
-|-------------|-------------|------------------|
-|**422** | Token JWT malformado o inválido. |  -  |
-|**201** | Created |  -  |
-|**500** | Internal Server Error |  -  |
-|**400** | Bad Request |  -  |
-|**403** | Prohibido. El usuario no tiene permisos suficientes. |  -  |
 |**401** | No autorizado. Token JWT ausente, inválido o expirado. |  -  |
 |**0** | Default error response |  -  |
 

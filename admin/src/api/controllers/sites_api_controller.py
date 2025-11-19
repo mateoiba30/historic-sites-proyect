@@ -7,7 +7,6 @@ from src.api.schemas.sites_schemas import (
     SitesRequestSchema,
     SiteSchema,
     SitesListResponseSchema,
-    SiteInsertArgsSchema,
     SiteFavouriteRequestSchema,
     SiteViewRequestSchema,
 )
@@ -24,7 +23,6 @@ from src.core.services.sites.sites_service import (
 from src.core.services.sites.site_views_service import mark_viewed_site
 from src.api.decorators.jwt_decorators import jwt_protected
 from flask_jwt_extended import verify_jwt_in_request, get_jwt_identity
-from src.core.models.sites import ConservationStatus
 from src.core.utils.logging_config import get_logger
 
 logger = get_logger(__name__)
@@ -133,25 +131,6 @@ def get_all(args):
             "total": sites.total,
         },
     }
-
-
-@sites_api_bp.post("/")
-@jwt_protected(sites_api_bp)
-@sites_api_bp.doc(operationId="createSite")
-@sites_api_bp.arguments(SiteInsertArgsSchema, location="json")
-@sites_api_bp.response(HTTPStatus.BAD_REQUEST, ErrorResponseSchema)
-@sites_api_bp.response(HTTPStatus.INTERNAL_SERVER_ERROR, ErrorResponseSchema)
-@sites_api_bp.response(HTTPStatus.CREATED, SiteSchema)
-def create(data):
-    """
-    Crear un nuevo sitio histórico.
-    """
-    data["conservation_status"] = ConservationStatus(data["conservation_status"])
-
-    site = create_site(**data, user_id=1, api_call=True)
-    if not site:
-        abort(500, description="An unexpected error occurred")
-    return site
 
 
 @sites_api_bp.put("/favorites/<int:site_id>")
