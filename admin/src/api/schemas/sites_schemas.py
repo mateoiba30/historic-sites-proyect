@@ -1,38 +1,35 @@
 import marshmallow as ma
-from marshmallow_sqlalchemy import SQLAlchemyAutoSchema
+from marshmallow_sqlalchemy import SQLAlchemyAutoSchema, auto_field
 from marshmallow import validate
 
 from src.core.models.sites import Site, ConservationStatus
+from src.core.models.site_images import SiteImage
 from src.core.models.provinces import Province
 from src.core.models.tags import Tag
 
 
-class SiteImageSchema(ma.Schema):
-    id = ma.fields.Int()
-    image_url = ma.fields.Method("get_presigned_url", deserialize="load_image_url")
-    title = ma.fields.Str(
-        required=True,
-        validate=validate.Length(max=100, error="Title must not exceed 100 characters"),
-    )
-    description = ma.fields.Str(
-        required=False,
-        allow_none=True,
-        validate=validate.Length(
-            max=255, error="Description must not exceed 255 characters"
-        ),
-    )
-    is_cover = ma.fields.Bool(required=False, load_default=False)
-    order = ma.fields.Int(required=False, load_default=0)
+class SiteImageSchema(SQLAlchemyAutoSchema):
+    class Meta:
+        model = SiteImage
+        load_instance = True
+        include_relationships = False
+        fields = (
+            "id",
+            "title",
+            "description",
+            "is_cover",
+            "order",
+            "image_url"
+        )
 
-    def get_presigned_url(self, obj):
-        """Obtiene la URL pre-firmada de la imagen"""
-        return obj.presigned_image_url
-
-    def load_image_url(self, value):
-        """Carga la URL de la imagen al crear/actualizar"""
-        if not value or len(value) > 255:
-            raise ma.ValidationError("Image URL must not exceed 255 characters")
-        return value
+    id = auto_field(required=True)
+    title = auto_field(required=True)
+    description = auto_field(required=True)
+    is_cover = auto_field(required=True)
+    order = auto_field(required=True)
+    image_url = ma.fields.String(
+        attribute="presigned_image_url", dump_only=True, required=True
+    )
 
 
 class ProvinceSchema(SQLAlchemyAutoSchema):

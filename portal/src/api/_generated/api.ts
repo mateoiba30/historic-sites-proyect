@@ -189,12 +189,12 @@ export const SiteConservationStatusEnum = {
 export type SiteConservationStatusEnum = typeof SiteConservationStatusEnum[keyof typeof SiteConservationStatusEnum];
 
 export interface SiteImage {
-    'id'?: number;
-    'image_url'?: any;
-    'title': string;
-    'description'?: string | null;
-    'is_cover'?: boolean;
-    'order'?: number;
+    'id': number;
+    'title': string | null;
+    'description': string | null;
+    'is_cover': boolean;
+    'order': number;
+    'image_url': string;
 }
 export interface SiteInsertArgs {
     'name': string;
