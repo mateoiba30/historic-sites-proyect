@@ -32,9 +32,7 @@ const { data, isLoading, isError } = props.sites
 <template>
   <section class="mb-10">
     <div class="flex justify-between items-center mb-4">
-      <Text variant="h3" class="text-2xl font-semibold">
-        {{ title }}
-      </Text>
+      <Text variant="h3">{{ title }}</Text>
       <Button
         :as="RouterLink"
         :to="viewAllRoute"

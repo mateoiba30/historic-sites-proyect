@@ -4,8 +4,6 @@ import {
   Carousel,
   CarouselContent,
   CarouselItem,
-  CarouselNext,
-  CarouselPrevious,
   type CarouselApi,
 } from '@/components/ui/carousel/index'
 import { cn } from '@/lib/utils'
@@ -67,40 +65,33 @@ const initThumbCarousel = (api: CarouselApi | undefined) => {
 </script>
 
 <template>
-  <div v-if="images && images.length > 0" class="w-full space-y-4">
+  <div v-if="images && images.length > 0">
     <Carousel
-      class="w-full mb-24"
-      :opts="{
-        loop: true,
-        align: 'start',
-      }"
+      class="w-full mb-4 rounded-lg overflow-hidden"
+      :opts="{ loop: true }"
       @init-api="initMainCarousel"
     >
       <CarouselContent>
-        <CarouselItem v-for="(image, index) in images" :key="index" class="pl-0">
+        <CarouselItem v-for="(image, index) in images" :key="index">
           <div class="relative w-full aspect-video overflow-hidden rounded-lg bg-muted">
             <img
               :src="image.image_url"
               :alt="image.title || `Imagen ${index + 1} del sitio`"
               :title="image.title"
-              class="w-full h-full object-cover"
+              class="w-full h-full object-cover rounded-lg"
             />
           </div>
         </CarouselItem>
       </CarouselContent>
-      <CarouselPrevious />
-      <CarouselNext />
     </Carousel>
 
     <!-- Carrusel de Miniaturas -->
     <Carousel
       v-if="images.length > 1"
-      class="w-full"
       :opts="{
         loop: false,
         align: 'start',
         containScroll: 'keepSnaps',
-        dragFree: true,
       }"
       @init-api="initThumbCarousel"
     >
@@ -115,10 +106,10 @@ const initThumbCarousel = (api: CarouselApi | undefined) => {
               type="button"
               :class="
                 cn(
-                  'relative w-full aspect-square overflow-hidden rounded-md border-2 transition-all hover:opacity-80',
+                  'relative w-full aspect-square overflow-hidden rounded-md border-2 transition-all',
                   selectedIndex === index
-                    ? 'border-primary ring-2 ring-primary ring-offset-2'
-                    : 'border-transparent opacity-60',
+                    ? 'border-primary ring-1 ring-primary ring-offset-0'
+                    : 'border-transparent opacity-80 dark:opacity-40',
                 )
               "
               @click="onThumbClick(index)"
