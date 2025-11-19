@@ -12,14 +12,14 @@ from src.core.services.reviews_service import (
     delete_review,
     create_review,
     get_reviews_filtered,
-    is_review_from_user,
+    get_user_review_for_site,
 )
 from src.core.services.sites.sites_service import get_site_by_id
 from src.core.services.auth_service import can
 from src.core.utils.logging_config import get_logger
 from src.api.decorators.jwt_decorators import jwt_protected
 from flask_jwt_extended import current_user
-from src.api.schemas.sites_schemas import ErrorResponseSchema
+from src.api.schemas.common_schemas import ErrorResponseSchema
 
 logger = get_logger(__name__)
 
@@ -80,7 +80,6 @@ def handle_bad_request(error):
 
 @reviews_api_bp.get("/<int:site_id>/reviews")
 @reviews_api_bp.doc(operationId="getAllReviews")
-@jwt_protected(reviews_api_bp)
 @reviews_api_bp.arguments(ReviewRequestSchema, location="query")
 @reviews_api_bp.response(400, ErrorResponseSchema)
 @reviews_api_bp.response(404, ErrorResponseSchema)
@@ -243,27 +242,15 @@ def get_my_reviews(args):
     }, 200
 
 
-@reviews_api_bp.get("/<int:site_id>/reviews/<int:review_id>/me")
-@reviews_api_bp.doc(operationId="checkIfReviewIsFromUser")
+@reviews_api_bp.get("/<int:site_id>/reviews/me")
+@reviews_api_bp.doc(operationId="getUserReview")
 @jwt_protected(reviews_api_bp)
 @reviews_api_bp.response(404, ErrorResponseSchema)
-@reviews_api_bp.response(200)
-def check_if_review_is_mine(site_id, review_id):
+@reviews_api_bp.response(200, ReviewSchema)
+def get_user_review(site_id):
     """
     Verificar si una reseña pertenece al usuario autenticado.
     """
-    # Verificar que la reseña exista
-    review = get_review_by_id(review_id)
-    if not review:
-        abort(404, description="Review not found")
 
-    # Verificar que la reseña pertenezca al sitio especificado
-    if review.site_id != site_id:
-        abort(404, description="Site not found or does not match review site-id")
+    return get_user_review_for_site(site_id, current_user.email)
 
-    # Verificar si la reseña es del usuario actual
-    is_mine = is_review_from_user(review_id, current_user.email)
-    if is_mine is None:
-        abort(500, description="An unexpected error occurred")
-
-    return {"status": is_mine}, 200

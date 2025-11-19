@@ -9,10 +9,9 @@ from src.api.schemas.sites_schemas import (
     SitesListResponseSchema,
     SiteInsertArgsSchema,
     SiteFavouriteRequestSchema,
-    ErrorResponseSchema,
     SiteViewRequestSchema,
-    MessageResponseSchema,
 )
+from src.api.schemas.common_schemas import ErrorResponseSchema, MessageResponseSchema
 from src.core.services.sites.sites_service import (
     get_sites_filtered,
     get_site_by_id,

@@ -1,7 +1,6 @@
 from typing import Optional, Union
 from datetime import datetime, date
 from flask import current_app
-from os import getenv
 from src.core.utils.logging_config import get_logger
 from src.core.models.reviews import Review, ReviewStatus
 from src.core.utils.db import db
@@ -117,7 +116,7 @@ def _build_reviews_query(
 
 
 def get_reviews_filtered(
-    status: Optional[str] = None,
+    status: str = 'approved',
     site_id: Optional[int] = None,
     rating: Optional[int] = None,
     created_at_from: Optional[Union[str, date]] = None,
@@ -144,7 +143,7 @@ def get_reviews_filtered(
 
     # Paginación
     if per_page is None:
-        per_page = int(getenv("PAGINATION_SIZE", 24))
+        per_page = int(current_app.config.get("PAGINATION_SIZE", 24))
     return query.paginate(page=page, per_page=per_page, error_out=False)
 
 
@@ -266,17 +265,15 @@ def delete_review(review_id: int) -> bool:
         return False
 
 
-def is_review_from_user(review_id: int, user_email: str) -> bool:
-    """
-    Verifica si una review pertenece a un usuario específico
-    """
-    try:
-        review = (
-            db.session.query(Review)
-            .filter_by(id=review_id, user_email=user_email)
-            .first()
+def get_user_review_for_site(site_id: int, user_email: int):
+    """Devuelve la review de un usuario para un sitio o null en caso que no exista"""
+    return (
+        db.session()
+        .query(Review)
+        .filter_by(
+            site_id=site_id,
+            user_email=user_email,
         )
-        return review is not None
-    except Exception as e:
-        logger.error(f"Error al verificar review del usuario: {str(e)}")
-        return False
+        .first()
+        or None
+    )

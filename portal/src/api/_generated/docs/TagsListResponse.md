@@ -6,7 +6,7 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **data** | [**Array&lt;FullTag&gt;**](FullTag.md) |  | [default to undefined]
-**meta** | [**PaginationMeta2**](PaginationMeta2.md) |  | [default to undefined]
+**meta** | [**PaginationMeta**](PaginationMeta.md) |  | [default to undefined]
 
 ## Example
 

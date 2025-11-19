@@ -2,9 +2,9 @@ import marshmallow as ma
 from marshmallow_sqlalchemy import SQLAlchemyAutoSchema, auto_field
 from marshmallow import validate
 
+from src.api.schemas.common_schemas import PaginationMetaSchema
 from src.core.models.sites import Site, ConservationStatus
 from src.core.models.site_images import SiteImage
-from src.core.models.provinces import Province
 from src.core.models.tags import Tag
 
 
@@ -30,14 +30,6 @@ class SiteImageSchema(SQLAlchemyAutoSchema):
     image_url = ma.fields.String(
         attribute="presigned_image_url", dump_only=True, required=True
     )
-
-
-class ProvinceSchema(SQLAlchemyAutoSchema):
-    class Meta:
-        model = Province
-        load_instance = True
-        include_relationships = False
-        fields = ("slug",)
 
 
 class TagSchema(SQLAlchemyAutoSchema):
@@ -92,12 +84,6 @@ class SiteSchema(SQLAlchemyAutoSchema):
     rating_avg = ma.fields.Float(dump_only=True, required=True)
     rating_amount = ma.fields.Integer(dump_only=True, required=True)
     cover_image_url = ma.fields.String(dump_only=True, required=True)
-
-
-class PaginationMetaSchema(ma.Schema):
-    page = ma.fields.Int(required=True)
-    per_page = ma.fields.Int(required=True)
-    total = ma.fields.Int(required=True)
 
 
 class SitesRequestSchema(ma.Schema):
@@ -203,20 +189,6 @@ class SitesListResponseSchema(ma.Schema):
     meta = ma.fields.Nested(PaginationMetaSchema, required=True)
 
 
-class ErrorDetailSchema(ma.Schema):
-    """Esquema para los detalles del error"""
-
-    code = ma.fields.Str(required=True)
-    message = ma.fields.Str(required=True)
-    details = ma.fields.Dict(required=False, allow_none=True)
-
-
-class ErrorResponseSchema(ma.Schema):
-    """Esquema para respuestas de error"""
-
-    error = ma.fields.Nested(ErrorDetailSchema, required=True)
-
-
 class SiteViewRequestSchema(ma.Schema):
     """Esquema para la petición de marcar un sitio como visto"""
 
@@ -228,7 +200,3 @@ class SiteViewRequestSchema(ma.Schema):
     )
 
 
-class MessageResponseSchema(ma.Schema):
-    """Esquema para respuestas con mensaje simple"""
-
-    message = ma.fields.Str(required=True)

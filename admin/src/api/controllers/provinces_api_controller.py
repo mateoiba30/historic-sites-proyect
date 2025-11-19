@@ -1,11 +1,9 @@
 from flask_smorest import Blueprint
 from http import HTTPStatus
-from flask import abort
 from src.api.schemas.provinces_schemas import (
     ProvincesListResponseSchema,
-    ErrorResponseSchema,
-    PaginationRequestSchema,
 )
+from src.api.schemas.common_schemas import PaginationRequestSchema, ErrorResponseSchema
 from src.core.utils.logging_config import get_logger
 from src.core.services.provinces_service import get_provinces_name_asc_paginated
 
