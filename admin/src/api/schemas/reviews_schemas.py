@@ -16,6 +16,10 @@ class ReviewCreateSchema(ma.Schema):
 class ReviewRequestSchema(ma.Schema):
     page = ma.fields.Int(load_default=1, validate=validate.Range(min=1))
     per_page = ma.fields.Int(load_default=10, validate=validate.Range(min=1, max=100))
+    order_by = ma.fields.Str(load_default="created_at")
+    order_type = ma.fields.Str(
+        load_default="desc", validate=validate.OneOf(["asc", "desc"])
+    )
 
     class Meta:
         ordered = True

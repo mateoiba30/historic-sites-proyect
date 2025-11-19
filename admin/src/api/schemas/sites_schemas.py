@@ -130,13 +130,14 @@ class SitesRequestSchema(ma.Schema):
     order_by = ma.fields.Str(
         required=False,
         validate=validate.OneOf(
-            ["rating-5-1", "rating-1-5", "latest", "oldest", "most_viewed"],
-            error="Must be one of: rating-5-1, rating-1-5, latest, oldest, most_viewed",
+            ["rating-5-1", "rating-1-5", "latest", "oldest", "most_viewed", "name_asc", "name_desc"],
+            error="Must be one of: rating-5-1, rating-1-5, latest, oldest, most_viewed, name_asc, name_desc",
         ),
     )
     lat = ma.fields.Float(required=False, allow_none=True)
     lon = ma.fields.Float(required=False, allow_none=True)
     radius = ma.fields.Float(required=False, allow_none=True)
+    favorite = ma.fields.Bool(required=False, load_default=False)
     page = ma.fields.Int(
         load_default=1,
         validate=validate.Range(min=1, error="Must be greater than 0"),

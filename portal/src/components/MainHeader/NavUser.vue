@@ -18,14 +18,20 @@ import {
 import { ChevronDown, LogOut, User, Sun, Moon, Monitor } from 'lucide-vue-next'
 import Text from '../Text.vue'
 import { useColorMode } from '@vueuse/core'
+import { useRouter } from 'vue-router'
 
 const { data } = useGetCurrentUserQuery()
 const { mutateAsync } = useLogoutMutation()
+const router = useRouter()
 
 const mode = useColorMode()
 
 const full_name = `${data.value?.first_name} ${data.value?.last_name}`
 const initials = `${data.value?.first_name.charAt(0)}${data.value?.last_name.charAt(0)}`
+
+const navigateToProfile = () => {
+  router.push({ name: 'user' })
+}
 </script>
 
 <template>
@@ -55,7 +61,7 @@ const initials = `${data.value?.first_name.charAt(0)}${data.value?.last_name.cha
       </DropdownMenuLabel>
       <DropdownMenuSeparator />
       <DropdownMenuGroup>
-        <DropdownMenuItem>
+        <DropdownMenuItem @click="navigateToProfile">
           <User />
           Ver perfil
         </DropdownMenuItem>

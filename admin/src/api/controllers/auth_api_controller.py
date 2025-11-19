@@ -12,6 +12,9 @@ from src.api.schemas.user_schemas import CurrentUserSchema, NextURLQuerySchema
 from src.api.decorators.jwt_decorators import jwt_protected
 from src.core.services.users_service import get_user_by_email, create_public_user
 from src.core.services import oauth_google_service
+from src.core.utils.logging_config import get_logger
+
+logger = get_logger(__name__)
 
 
 # [x] Etapa 1: access_token
@@ -79,6 +82,12 @@ def google_callback():
         abort(HTTPStatus.FORBIDDEN, message="La cuenta está bloqueada o inactiva")
 
     access_token = create_access_token(identity=user)
+    
+    # Log para debug: verificar el formato del token generado
+    logger.info(f"Token generado (primeros 50 chars): {access_token[:50]}...")
+    logger.info(f"Token tiene puntos: {'.' in access_token}")
+    logger.info(f"Número de segmentos: {len(access_token.split('.'))}")
+    logger.info(f"Longitud total del token: {len(access_token)}")
 
     ###
 

@@ -95,6 +95,8 @@ def _build_sites_query(
     radius: Optional[float] = None,
     is_sysadmin: bool = False,
     only_visible_sites: Optional[bool] = None,
+    favorite: Optional[bool] = None,
+    user_id: Optional[int] = None,
 ):
     """
     Función base para construir la query de sitios con todos los filtros aplicados
@@ -187,6 +189,13 @@ def _build_sites_query(
             )
         )
 
+    # Filtro por favoritos del usuario
+    # Solo filtrar si está autenticado y favorite=True
+    if favorite and user_id is not None:
+        query = query.join(UserFavouriteSite).filter(
+            UserFavouriteSite.user_id == user_id
+        )
+
     # Ordenamiento
     if order_by and order_by.strip():
         if order_by == "most_viewed":
@@ -238,6 +247,10 @@ def _build_sites_query(
             query = query.order_by(Site.created_at.desc())
         elif order_by == "oldest":
             query = query.order_by(Site.created_at.asc())
+        elif order_by == "name_asc":
+            query = query.order_by(Site.name.asc())
+        elif order_by == "name_desc":
+            query = query.order_by(Site.name.desc())
         elif order_by == "name":
             if order_type == "desc":
                 query = query.order_by(Site.name.desc())
@@ -282,6 +295,8 @@ def get_sites_filtered(
     is_sysadmin: bool = False,
     per_page: Optional[int] = None,
     only_visible_sites: Optional[bool] = None,
+    favorite: Optional[bool] = None,
+    user_id: Optional[int] = None,
 ):
     """
     Obtener un listado paginado dado los parámetros dados
@@ -302,6 +317,8 @@ def get_sites_filtered(
         radius=radius,
         is_sysadmin=is_sysadmin,
         only_visible_sites=only_visible_sites,
+        favorite=favorite,
+        user_id=user_id,
     )
 
     # Paginación
@@ -595,7 +612,11 @@ def remove_site_from_favourites(site_id: int, user_id: int) -> bool:
 
 
 def get_user_favourite_sites(
-    user_id: int, page: int = 1, per_page: int = 24
+    user_id: int,
+    page: int = 1,
+    per_page: int = 24,
+    order_by: Optional[str] = None,
+    order_type: Optional[str] = None,
 ) -> List[Site]:
     """
     Obtener los sitios favoritos de un usuario
@@ -604,3 +625,19 @@ def get_user_favourite_sites(
         Site.favourite_users.any(UserFavouriteSite.user_id == user_id)
     )
     return query.paginate(page=page, per_page=per_page, error_out=False)
+
+
+def is_user_favourite_site(user_id: int, site_id: int) -> bool:
+    """
+    Verifica si un sitio es favorito de un usuario
+    """
+    try:
+        favourite = (
+            db.session.query(UserFavouriteSite)
+            .filter_by(user_id=user_id, site_id=site_id)
+            .first()
+        )
+        return favourite is not None
+    except Exception as e:
+        logger.error(f"Error al verificar sitio favorito: {str(e)}")
+        return False
