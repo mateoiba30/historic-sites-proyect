@@ -1342,12 +1342,13 @@ export const ApiSitesApiAxiosParamCreator = function (configuration?: Configurat
          * @param {number | null} [lat] 
          * @param {number | null} [lon] 
          * @param {number | null} [radius] 
+         * @param {boolean} [favorite] 
          * @param {number} [page] 
          * @param {number} [perPage] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        getAllSites: async (name?: string, description?: string, city?: string, province?: number | null, tags?: Array<number>, orderBy?: GetAllSitesOrderByEnum, lat?: number | null, lon?: number | null, radius?: number | null, page?: number, perPage?: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        getAllSites: async (name?: string, description?: string, city?: string, province?: number | null, tags?: Array<number>, orderBy?: GetAllSitesOrderByEnum, lat?: number | null, lon?: number | null, radius?: number | null, favorite?: boolean, page?: number, perPage?: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/sites/`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -1394,6 +1395,10 @@ export const ApiSitesApiAxiosParamCreator = function (configuration?: Configurat
 
             if (radius !== undefined) {
                 localVarQueryParameter['radius'] = radius;
+            }
+
+            if (favorite !== undefined) {
+                localVarQueryParameter['favorite'] = favorite;
             }
 
             if (page !== undefined) {
@@ -1594,13 +1599,14 @@ export const ApiSitesApiFp = function(configuration?: Configuration) {
          * @param {number | null} [lat] 
          * @param {number | null} [lon] 
          * @param {number | null} [radius] 
+         * @param {boolean} [favorite] 
          * @param {number} [page] 
          * @param {number} [perPage] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async getAllSites(name?: string, description?: string, city?: string, province?: number | null, tags?: Array<number>, orderBy?: GetAllSitesOrderByEnum, lat?: number | null, lon?: number | null, radius?: number | null, page?: number, perPage?: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<SitesListResponse>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.getAllSites(name, description, city, province, tags, orderBy, lat, lon, radius, page, perPage, options);
+        async getAllSites(name?: string, description?: string, city?: string, province?: number | null, tags?: Array<number>, orderBy?: GetAllSitesOrderByEnum, lat?: number | null, lon?: number | null, radius?: number | null, favorite?: boolean, page?: number, perPage?: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<SitesListResponse>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getAllSites(name, description, city, province, tags, orderBy, lat, lon, radius, favorite, page, perPage, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['ApiSitesApi.getAllSites']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -1693,7 +1699,7 @@ export const ApiSitesApiFactory = function (configuration?: Configuration, baseP
          * @throws {RequiredError}
          */
         getAllSites(requestParameters: ApiSitesApiGetAllSitesRequest = {}, options?: RawAxiosRequestConfig): AxiosPromise<SitesListResponse> {
-            return localVarFp.getAllSites(requestParameters.name, requestParameters.description, requestParameters.city, requestParameters.province, requestParameters.tags, requestParameters.orderBy, requestParameters.lat, requestParameters.lon, requestParameters.radius, requestParameters.page, requestParameters.perPage, options).then((request) => request(axios, basePath));
+            return localVarFp.getAllSites(requestParameters.name, requestParameters.description, requestParameters.city, requestParameters.province, requestParameters.tags, requestParameters.orderBy, requestParameters.lat, requestParameters.lon, requestParameters.radius, requestParameters.favorite, requestParameters.page, requestParameters.perPage, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -1771,6 +1777,8 @@ export interface ApiSitesApiGetAllSitesRequest {
 
     readonly radius?: number | null
 
+    readonly favorite?: boolean
+
     readonly page?: number
 
     readonly perPage?: number
@@ -1846,7 +1854,7 @@ export class ApiSitesApi extends BaseAPI {
      * @throws {RequiredError}
      */
     public getAllSites(requestParameters: ApiSitesApiGetAllSitesRequest = {}, options?: RawAxiosRequestConfig) {
-        return ApiSitesApiFp(this.configuration).getAllSites(requestParameters.name, requestParameters.description, requestParameters.city, requestParameters.province, requestParameters.tags, requestParameters.orderBy, requestParameters.lat, requestParameters.lon, requestParameters.radius, requestParameters.page, requestParameters.perPage, options).then((request) => request(this.axios, this.basePath));
+        return ApiSitesApiFp(this.configuration).getAllSites(requestParameters.name, requestParameters.description, requestParameters.city, requestParameters.province, requestParameters.tags, requestParameters.orderBy, requestParameters.lat, requestParameters.lon, requestParameters.radius, requestParameters.favorite, requestParameters.page, requestParameters.perPage, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -1888,7 +1896,9 @@ export const GetAllSitesOrderByEnum = {
     Rating15: 'rating-1-5',
     Latest: 'latest',
     Oldest: 'oldest',
-    MostViewed: 'most_viewed'
+    MostViewed: 'most_viewed',
+    NameAsc: 'name_asc',
+    NameDesc: 'name_desc'
 } as const;
 export type GetAllSitesOrderByEnum = typeof GetAllSitesOrderByEnum[keyof typeof GetAllSitesOrderByEnum];
 

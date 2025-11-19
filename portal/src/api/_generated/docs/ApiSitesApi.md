@@ -200,10 +200,11 @@ let description: string; // (optional) (default to undefined)
 let city: string; // (optional) (default to undefined)
 let province: number; // (optional) (default to undefined)
 let tags: Array<number>; // (optional) (default to undefined)
-let orderBy: 'rating-5-1' | 'rating-1-5' | 'latest' | 'oldest' | 'most_viewed'; // (optional) (default to undefined)
+let orderBy: 'rating-5-1' | 'rating-1-5' | 'latest' | 'oldest' | 'most_viewed' | 'name_asc' | 'name_desc'; // (optional) (default to undefined)
 let lat: number; // (optional) (default to undefined)
 let lon: number; // (optional) (default to undefined)
 let radius: number; // (optional) (default to undefined)
+let favorite: boolean; // (optional) (default to false)
 let page: number; // (optional) (default to 1)
 let perPage: number; // (optional) (default to 10)
 
@@ -217,6 +218,7 @@ const { status, data } = await apiInstance.getAllSites(
     lat,
     lon,
     radius,
+    favorite,
     page,
     perPage
 );
@@ -231,10 +233,11 @@ const { status, data } = await apiInstance.getAllSites(
 | **city** | [**string**] |  | (optional) defaults to undefined|
 | **province** | [**number**] |  | (optional) defaults to undefined|
 | **tags** | **Array&lt;number&gt;** |  | (optional) defaults to undefined|
-| **orderBy** | [**&#39;rating-5-1&#39; | &#39;rating-1-5&#39; | &#39;latest&#39; | &#39;oldest&#39; | &#39;most_viewed&#39;**]**Array<&#39;rating-5-1&#39; &#124; &#39;rating-1-5&#39; &#124; &#39;latest&#39; &#124; &#39;oldest&#39; &#124; &#39;most_viewed&#39;>** |  | (optional) defaults to undefined|
+| **orderBy** | [**&#39;rating-5-1&#39; | &#39;rating-1-5&#39; | &#39;latest&#39; | &#39;oldest&#39; | &#39;most_viewed&#39; | &#39;name_asc&#39; | &#39;name_desc&#39;**]**Array<&#39;rating-5-1&#39; &#124; &#39;rating-1-5&#39; &#124; &#39;latest&#39; &#124; &#39;oldest&#39; &#124; &#39;most_viewed&#39; &#124; &#39;name_asc&#39; &#124; &#39;name_desc&#39;>** |  | (optional) defaults to undefined|
 | **lat** | [**number**] |  | (optional) defaults to undefined|
 | **lon** | [**number**] |  | (optional) defaults to undefined|
 | **radius** | [**number**] |  | (optional) defaults to undefined|
+| **favorite** | [**boolean**] |  | (optional) defaults to false|
 | **page** | [**number**] |  | (optional) defaults to 1|
 | **perPage** | [**number**] |  | (optional) defaults to 10|
 
@@ -256,7 +259,7 @@ No authorization required
 ### HTTP response details
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
-|**422** | Unprocessable Content |  -  |
+|**422** | Unprocessable Entity |  -  |
 |**200** | OK |  -  |
 |**500** | Internal Server Error |  -  |
 |**400** | Bad Request |  -  |
@@ -372,7 +375,7 @@ No authorization required
 ### HTTP response details
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
-|**422** | Unprocessable Content |  -  |
+|**422** | Unprocessable Entity |  -  |
 |**200** | OK |  -  |
 |**500** | Internal Server Error |  -  |
 |**404** | Not Found |  -  |
