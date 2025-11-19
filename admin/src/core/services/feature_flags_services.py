@@ -37,6 +37,15 @@ def toggle_flag(flag: FeatureFlag, user_id: int, maintenance_message: Optional[s
         # Validar longitud máxima del mensaje (255 caracteres)
         if len(maintenance_message.strip()) > 255:
             raise ValueError("El mensaje de mantenimiento no puede exceder 255 caracteres.")
+    
+    # Validar que maintenance_message sea obligatorio al activar admin_maintenance_mode
+    if flag.name == "admin_maintenance_mode" and not old_state and new_state:
+        if not maintenance_message or not maintenance_message.strip():
+            raise ValueError("El mensaje de mantenimiento es obligatorio al activar el modo de mantenimiento del sistema de administración.")
+        
+        # Validar longitud máxima del mensaje (255 caracteres)
+        if len(maintenance_message.strip()) > 255:
+            raise ValueError("El mensaje de mantenimiento no puede exceder 255 caracteres.")
 
     flag.is_active = new_state  # Invertimos el estado del flag
 

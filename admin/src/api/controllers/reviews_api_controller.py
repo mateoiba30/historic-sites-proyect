@@ -16,6 +16,7 @@ from src.core.services.reviews_service import (
 )
 from src.core.services.sites.sites_service import get_site_by_id
 from src.core.services.auth_service import can
+from src.core.services import feature_flags_services
 from src.core.utils.logging_config import get_logger
 from src.api.decorators.jwt_decorators import jwt_protected
 from flask_jwt_extended import current_user
@@ -116,6 +117,7 @@ def get_all(args, site_id):
 @reviews_api_bp.doc(operationId="createReview")
 @jwt_protected(reviews_api_bp)
 @reviews_api_bp.arguments(ReviewCreateSchema, location="json")
+@reviews_api_bp.response(403, ErrorResponseSchema)
 @reviews_api_bp.response(404, ErrorResponseSchema)
 @reviews_api_bp.response(500, ErrorResponseSchema)
 @reviews_api_bp.response(201, ReviewSchema)
@@ -123,6 +125,11 @@ def create(args, site_id):
     """
     Crear una nueva reseña para un sitio histórico.
     """
+    # Validar que las reseñas estén habilitadas
+    reviews_enabled_flag = feature_flags_services.get_flag("reviews_enabled")
+    if not reviews_enabled_flag or not reviews_enabled_flag.is_active:
+        abort(403, description="Las reseñas se encuentran deshabilitadas")
+
     # Validar que el sitio exista
     site = get_site_by_id(site_id)
     if not site:
