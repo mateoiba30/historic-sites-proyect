@@ -3,13 +3,15 @@ from datetime import datetime, date
 from flask import current_app
 from src.core.utils.logging_config import get_logger
 from src.core.models.reviews import Review, ReviewStatus
+from src.core.models.sites import Site
+from src.core.models.users import User
 from src.core.utils.db import db
 
 logger = get_logger(__name__)
 
 
 def _build_reviews_query(
-    status: Optional[str] = None,
+    status: Optional[ReviewStatus] = None,
     site_id: Optional[int] = None,
     rating: Optional[int] = None,
     created_at_from: Optional[Union[str, date]] = None,
@@ -24,12 +26,8 @@ def _build_reviews_query(
     query = db.session.query(Review)
 
     # Filtro por estado
-    if status and status.strip():
-        try:
-            review_status = ReviewStatus(status)
-            query = query.filter(Review.status == review_status)
-        except ValueError:
-            pass
+    if status:
+        query = query.filter(Review.status == ReviewStatus(status))
 
     # Filtro por sitio
     if site_id and site_id != 0:
@@ -81,7 +79,7 @@ def _build_reviews_query(
     # Filtro por email de usuario
     if user_email and user_email.strip():
         search_term = f"%{user_email}%"
-        query = query.filter(Review.user_email.ilike(search_term))
+        query = query.filter(Review.user.email.ilike(search_term))
 
     # Ordenamiento
     if order_by and order_by.strip():
@@ -102,9 +100,9 @@ def _build_reviews_query(
                 query = query.order_by(Review.status.asc())
         elif order_by == "user_email":
             if order_type == "desc":
-                query = query.order_by(Review.user_email.desc())
+                query = query.order_by(Review.user.email.desc())
             else:
-                query = query.order_by(Review.user_email.asc())
+                query = query.order_by(Review.user.email.asc())
         else:
             # Ordenamiento por defecto si el campo no es reconocido
             query = query.order_by(Review.created_at.desc())
@@ -116,7 +114,7 @@ def _build_reviews_query(
 
 
 def get_reviews_filtered(
-    status: str = 'approved',
+    status: Optional[ReviewStatus] = None,
     site_id: Optional[int] = None,
     rating: Optional[int] = None,
     created_at_from: Optional[Union[str, date]] = None,
@@ -153,17 +151,17 @@ def get_review_by_id(review_id: int) -> Optional[Review]:
 
 
 def create_review(
-    site_id: int,
-    user_email: str,
+    site: Site,
+    user: User,
     rating: int,
     content: str,
 ):
     """Crear una nueva review"""
     try:
-        logger.info(f"Creando nueva review para sitio {site_id} por {user_email}")
+        logger.info(f"Creando nueva review para sitio {site.id} por {user.id}")
         review = Review(
-            site_id=site_id,
-            user_email=user_email,
+            site=site,
+            user=user,
             rating=rating,
             content=content,
             status=ReviewStatus.PENDING,

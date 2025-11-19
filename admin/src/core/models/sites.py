@@ -1,7 +1,6 @@
 from typing import List
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from src.core.utils.db import db
-from src.core.utils.db import BaseModel
+from src.core.utils.db import db, BaseModel
 import enum
 from typing import TYPE_CHECKING
 from datetime import datetime, UTC

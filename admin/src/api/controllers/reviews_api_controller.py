@@ -2,10 +2,9 @@ from flask_smorest import Blueprint
 from flask import abort, make_response
 
 from src.api.schemas.reviews_schemas import (
-    ReviewSchema,
-    ReviewCreateSchema,
+    CreateReviewSchema,
     ReviewsListResponseSchema,
-    ReviewRequestSchema,
+    ReviewRequestSchema, FullReviewSchema,
 )
 from src.core.services.reviews_service import (
     get_review_by_id,
@@ -115,10 +114,10 @@ def get_all(args, site_id):
 @reviews_api_bp.post("/<int:site_id>/reviews")
 @reviews_api_bp.doc(operationId="createReview")
 @jwt_protected(reviews_api_bp)
-@reviews_api_bp.arguments(ReviewCreateSchema, location="json")
+@reviews_api_bp.arguments(CreateReviewSchema, location="json")
 @reviews_api_bp.response(404, ErrorResponseSchema)
 @reviews_api_bp.response(500, ErrorResponseSchema)
-@reviews_api_bp.response(201, ReviewSchema)
+@reviews_api_bp.response(201, FullReviewSchema)
 def create(args, site_id):
     """
     Crear una nueva reseña para un sitio histórico.
@@ -129,7 +128,7 @@ def create(args, site_id):
         abort(404, description="Site not found")
 
     # Crear la reseña
-    review = create_review(site_id=site_id, user_email=current_user.email, **args)
+    review = create_review(site=site, user=current_user, **args)
 
     if not review:
         abort(500, description="An unexpected error occurred")
@@ -208,7 +207,7 @@ def get_my_reviews(args):
 @reviews_api_bp.doc(operationId="getCurrentUserReviewForSite")
 @jwt_protected(reviews_api_bp)
 @reviews_api_bp.response(404, ErrorResponseSchema)
-@reviews_api_bp.response(200, ReviewSchema)
+@reviews_api_bp.response(200, FullReviewSchema)
 def get_user_review(site_id):
     """
     Verificar si una reseña pertenece al usuario autenticado.
