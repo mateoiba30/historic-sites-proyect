@@ -45,8 +45,8 @@ defineProps<{
 .maintenance-content {
   background: white;
   border-radius: 16px;
-  padding: 3rem 2rem;
-  max-width: 600px;
+  padding: 3rem 2.5rem;
+  max-width: 800px;
   width: 100%;
   text-align: center;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
@@ -71,6 +71,13 @@ defineProps<{
   color: #4a5568;
   line-height: 1.6;
   margin-bottom: 2rem;
+  word-wrap: break-word;
+  word-break: break-word;
+  overflow-wrap: break-word;
+  white-space: pre-wrap;
+  min-height: 3rem;
+  max-width: 100%;
+  padding: 0 0.5rem;
 }
 
 .maintenance-footer {

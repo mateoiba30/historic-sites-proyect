@@ -15,6 +15,7 @@
         <th>Nombre</th>
         <th>Descripción</th>
         <th>Estado</th>
+        <th>Última Modificación</th>
         <th>Acción</th>
       </tr>
     </thead>
@@ -31,24 +32,104 @@
           {% endif %}
         </td>
         <td>
+          {% if flag.updated_by and flag.updater %}
+            <div class="small">
+              <div><strong>{{ flag.updater.first_name }} {{ flag.updater.last_name }}</strong></div>
+              <div class="text-muted">{{ flag.updated_at.strftime('%d/%m/%Y %H:%M:%S') }}</div>
+            </div>
+          {% elif flag.updated_at %}
+            <div class="small text-muted">
+              {{ flag.updated_at.strftime('%d/%m/%Y %H:%M:%S') }}
+            </div>
+          {% else %}
+            <span class="text-muted small">Sin modificar</span>
+          {% endif %}
+        </td>
+        <td>
           {% if g.user.is_sysadmin %}
             {% if flag.name == 'portal_maintenance_mode' and not flag.is_active %}
-              <form action="{{ url_for('feature_flags.toggle', name=flag.name) }}" method="post" class="d-inline">
-                {{csrf()}}
-                <div class="input-group input-group-sm">
-                  <input 
-                    type="text" 
-                    name="maintenance_message" 
-                    class="form-control" 
-                    placeholder="Motivo del mantenimiento (obligatorio)" 
-                    required
-                    minlength="1"
-                  >
-                  <button type="submit" class="btn btn-success">
-                    Activar
-                  </button>
-                </div>
-              </form>
+              <div id="activate-button-container-{{ flag.id }}">
+                <button type="button" class="btn btn-sm btn-success" onclick="showMaintenanceForm({{ flag.id }})">
+                  Activar
+                </button>
+              </div>
+              <div id="activate-form-container-{{ flag.id }}" style="display: none;">
+                <form action="{{ url_for('feature_flags.toggle', name=flag.name) }}" method="post" class="d-inline" id="activate-maintenance-form-{{ flag.id }}" onsubmit="return confirmActivateMaintenance(event, {{ flag.id }})">
+                  {{csrf()}}
+                  <div class="input-group input-group-sm">
+                    <input 
+                      type="text" 
+                      name="maintenance_message" 
+                      class="form-control" 
+                      placeholder="Motivo del mantenimiento (obligatorio, máx. 255 caracteres)" 
+                      required
+                      minlength="1"
+                      maxlength="255"
+                      id="maintenance-message-{{ flag.id }}"
+                    >
+                    <button type="submit" class="btn btn-success">
+                      Confirmar
+                    </button>
+                    <button type="button" class="btn btn-secondary" onclick="hideMaintenanceForm({{ flag.id }})">
+                      Cancelar
+                    </button>
+                  </div>
+                  <small class="text-muted d-block mt-1">
+                    <span id="char-count-{{ flag.id }}">0</span>/255 caracteres
+                  </small>
+                </form>
+              </div>
+              <script>
+                (function() {
+                  const input = document.getElementById('maintenance-message-{{ flag.id }}');
+                  const counter = document.getElementById('char-count-{{ flag.id }}');
+                  if (input && counter) {
+                    input.addEventListener('input', function() {
+                      counter.textContent = this.value.length;
+                    });
+                  }
+                })();
+                
+                function showMaintenanceForm(flagId) {
+                  document.getElementById('activate-button-container-' + flagId).style.display = 'none';
+                  document.getElementById('activate-form-container-' + flagId).style.display = 'block';
+                  const input = document.getElementById('maintenance-message-' + flagId);
+                  if (input) {
+                    input.focus();
+                  }
+                }
+                
+                function hideMaintenanceForm(flagId) {
+                  document.getElementById('activate-button-container-' + flagId).style.display = 'block';
+                  document.getElementById('activate-form-container-' + flagId).style.display = 'none';
+                  const input = document.getElementById('maintenance-message-' + flagId);
+                  if (input) {
+                    input.value = '';
+                    document.getElementById('char-count-' + flagId).textContent = '0';
+                  }
+                }
+                
+                function confirmActivateMaintenance(event, flagId) {
+                  const form = event.target;
+                  const messageInput = form.querySelector('input[name="maintenance_message"]');
+                  const message = messageInput ? messageInput.value.trim() : '';
+                  
+                  if (!message) {
+                    event.preventDefault();
+                    alert('El motivo del mantenimiento es obligatorio.');
+                    return false;
+                  }
+                  
+                  if (message.length > 255) {
+                    event.preventDefault();
+                    alert('El mensaje de mantenimiento no puede exceder 255 caracteres.');
+                    return false;
+                  }
+                  
+                  const confirmed = confirm('¿Está seguro de que desea activar el modo de mantenimiento del portal?\n\nEsto bloqueará el acceso de todos los usuarios al portal público.\n\nMensaje: ' + message);
+                  return confirmed;
+                }
+              </script>
             {% elif flag.name == 'portal_maintenance_mode' and flag.is_active %}
               <form action="{{ url_for('feature_flags.toggle', name=flag.name) }}" method="post" class="d-inline">
                 {{csrf()}}
