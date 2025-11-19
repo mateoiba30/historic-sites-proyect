@@ -162,22 +162,22 @@ export interface Role {
     'name': string;
 }
 export interface Site {
-    'id'?: number;
+    'id': number;
     'name': string;
     'short_description': string;
     'full_description': string;
     'city': string;
-    'province'?: any;
-    'lat'?: any;
-    'lon'?: any;
-    'tags'?: Array<Tag>;
+    'province': string;
+    'lat': number;
+    'lon': number;
+    'tags': Array<Tag>;
     'conservation_status': SiteConservationStatusEnum;
-    'images'?: Array<SiteImage>;
-    'created_at'?: string;
-    'updated_at'?: string;
-    'rating_avg'?: any;
-    'rating_amount'?: any;
-    'cover_image_url'?: any;
+    'images': Array<SiteImage>;
+    'created_at': string;
+    'updated_at': string;
+    'rating_avg': number;
+    'rating_amount': number;
+    'cover_image_url': string;
 }
 
 export const SiteConservationStatusEnum = {

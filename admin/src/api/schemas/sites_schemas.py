@@ -1,8 +1,8 @@
 import marshmallow as ma
-from marshmallow import validate
-from src.core.models.sites import ConservationStatus
 from marshmallow_sqlalchemy import SQLAlchemyAutoSchema
-from src.core.models.sites import Site
+from marshmallow import validate
+
+from src.core.models.sites import Site, ConservationStatus
 from src.core.models.provinces import Province
 from src.core.models.tags import Tag
 
@@ -75,40 +75,26 @@ class SiteSchema(SQLAlchemyAutoSchema):
             "cover_image_url",
         )
 
-    province = ma.fields.Method("get_province_slug", dump_only=True)
-    tags = ma.fields.List(ma.fields.Nested(TagSchema), dump_only=True)
-    images = ma.fields.List(ma.fields.Nested(SiteImageSchema), dump_only=True)
-    lat = ma.fields.Method("get_lat", dump_only=True)
-    lon = ma.fields.Method("get_lng", dump_only=True)
-    rating_avg = ma.fields.Method("get_rating_avg", dump_only=True)
-    rating_amount = ma.fields.Method("get_rating_amount", dump_only=True)
-    cover_image_url = ma.fields.Method("get_cover_image_url", dump_only=True)
+    # Hay que marcarlos como required manualmente:
+    id = ma.fields.Integer(dump_only=True, required=True)
+    created_at = ma.fields.DateTime(dump_only=True, required=True)
+    updated_at = ma.fields.DateTime(dump_only=True, required=True)
 
-    def get_province_slug(self, obj):
-        """Obtiene el slug de la provincia"""
-        return obj.province.slug if obj.province else None
+    # Relaciones:
+    tags = ma.fields.List(ma.fields.Nested(TagSchema), dump_only=True, required=True)
+    images = ma.fields.List(
+        ma.fields.Nested(SiteImageSchema), dump_only=True, required=True
+    )
+    province = ma.fields.String(
+        attribute="province.slug", dump_only=True, required=True
+    )
 
-    def get_lat(self, obj):
-        """Obtiene la latitud usando la propiedad del modelo"""
-        return obj.lat
-
-    def get_lng(self, obj):
-        """Obtiene la longitud usando la propiedad del modelo"""
-        return obj.lng
-
-    def get_rating_avg(self, obj):
-        """Obtiene el promedio de rating del sitio"""
-        return obj.rating_avg
-
-    def get_rating_amount(self, obj):
-        """Obtiene la cantidad de reseñas del sitio"""
-        return obj.rating_amount
-
-    def get_cover_image_url(self, obj):
-        """Obtiene la URL pre-firmada de la imagen de portada"""
-        if obj.cover_image:
-            return obj.cover_image.presigned_image_url
-        return None
+    # Propiedades:
+    lat = ma.fields.Float(dump_only=True, required=True)
+    lon = ma.fields.Float(attribute="lng", dump_only=True, required=True)
+    rating_avg = ma.fields.Float(dump_only=True, required=True)
+    rating_amount = ma.fields.Integer(dump_only=True, required=True)
+    cover_image_url = ma.fields.String(dump_only=True, required=True)
 
 
 class PaginationMetaSchema(ma.Schema):
