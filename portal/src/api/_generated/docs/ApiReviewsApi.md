@@ -4,11 +4,70 @@ All URIs are relative to *http://localhost*
 
 |Method | HTTP request | Description|
 |------------- | ------------- | -------------|
+|[**checkIfReviewIsFromUser**](#checkifreviewisfromuser) | **GET** /api/sites/{site_id}/reviews/{review_id}/me | Verificar si una reseña pertenece al usuario autenticado.|
 |[**createReview**](#createreview) | **POST** /api/sites/{site_id}/reviews | Crear una nueva reseña para un sitio histórico.|
 |[**deleteReview**](#deletereview) | **DELETE** /api/sites/{site_id}/reviews/{review_id} | Eliminar una reseña por su ID y el ID del sitio.|
 |[**getAllReviews**](#getallreviews) | **GET** /api/sites/{site_id}/reviews | Obtiene una lista paginada de reseñas para un sitio histórico específico.|
 |[**getMyReviews**](#getmyreviews) | **GET** /api/sites/me/reviews | Obtiene una lista de reseñas creadas por el usuario autenticado.|
 |[**getReviewById**](#getreviewbyid) | **GET** /api/sites/{site_id}/reviews/{review_id} | Obtener una reseña por su ID y el ID del sitio.|
+
+# **checkIfReviewIsFromUser**
+> checkIfReviewIsFromUser()
+
+
+### Example
+
+```typescript
+import {
+    ApiReviewsApi,
+    Configuration
+} from './api';
+
+const configuration = new Configuration();
+const apiInstance = new ApiReviewsApi(configuration);
+
+let siteId: number; // (default to undefined)
+let reviewId: number; // (default to undefined)
+
+const { status, data } = await apiInstance.checkIfReviewIsFromUser(
+    siteId,
+    reviewId
+);
+```
+
+### Parameters
+
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **siteId** | [**number**] |  | defaults to undefined|
+| **reviewId** | [**number**] |  | defaults to undefined|
+
+
+### Return type
+
+void (empty response body)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+|**200** | OK |  -  |
+|**404** | Not Found |  -  |
+|**403** | Prohibido. El usuario no tiene permisos suficientes. |  -  |
+|**422** | Token JWT malformado o inválido. |  -  |
+|**401** | No autorizado. Token JWT ausente, inválido o expirado. |  -  |
+|**0** | Default error response |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **createReview**
 > Review createReview(reviewCreate)
