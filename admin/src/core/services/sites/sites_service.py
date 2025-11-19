@@ -608,3 +608,19 @@ def get_user_favourite_sites(
         Site.favourite_users.any(UserFavouriteSite.user_id == user_id)
     )
     return query.paginate(page=page, per_page=per_page, error_out=False)
+
+
+def is_user_favourite_site(user_id: int, site_id: int) -> bool:
+    """
+    Verifica si un sitio es favorito de un usuario
+    """
+    try:
+        favourite = (
+            db.session.query(UserFavouriteSite)
+            .filter_by(user_id=user_id, site_id=site_id)
+            .first()
+        )
+        return favourite is not None
+    except Exception as e:
+        logger.error(f"Error al verificar sitio favorito: {str(e)}")
+        return False

@@ -20,6 +20,7 @@ from src.core.services.sites.sites_service import (
     add_site_to_favourites,
     remove_site_from_favourites,
     get_user_favourite_sites,
+    is_user_favourite_site,
 )
 from src.core.services.sites.site_views_service import mark_viewed_site
 from src.api.decorators.jwt_decorators import jwt_protected
@@ -184,3 +185,23 @@ def get_favorites(args):
             "total": sites.total,
         },
     }
+
+
+@sites_api_bp.get("/favorites/<int:site_id>/me")
+@sites_api_bp.doc(operationId="checkIfSiteIsFavourite")
+@jwt_protected(sites_api_bp)
+@sites_api_bp.response(HTTPStatus.NOT_FOUND, ErrorResponseSchema)
+@sites_api_bp.response(HTTPStatus.OK)
+def check_if_favourite(site_id):
+    """
+    Verificar si un sitio histórico es favorito del usuario autenticado.
+    """
+    site = get_site_by_id(site_id)
+    if not site:
+        abort(404, description="Site not found")
+
+    is_favourite = is_user_favourite_site(current_user.id, site_id)
+    if is_favourite is None:
+        abort(500, description="An unexpected error occurred")
+
+    return {"status": is_favourite}, HTTPStatus.OK
