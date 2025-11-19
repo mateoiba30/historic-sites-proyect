@@ -26,4 +26,8 @@ const router = createRouter({
   ],
 })
 
+// El router guard permite todas las navegaciones.
+// App.vue se encarga de mostrar el componente de mantenimiento
+// cuando el flag está activo, bloqueando efectivamente la UI.
+
 export default router
