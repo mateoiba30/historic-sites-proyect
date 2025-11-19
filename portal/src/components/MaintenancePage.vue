@@ -1,26 +1,42 @@
 <template>
-  <div class="maintenance-container">
-    <div class="maintenance-content">
-      <div class="maintenance-icon">
+  <div class="min-h-screen bg-background text-foreground py-16 px-4">
+    <div class="max-w-3xl mx-auto text-center">
+
+      <!-- Ícono -->
+      <div class="flex justify-center mb-10">
         <svg
           xmlns="http://www.w3.org/2000/svg"
-          width="64"
-          height="64"
+          width="72"
+          height="72"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
           stroke-width="2"
           stroke-linecap="round"
           stroke-linejoin="round"
+          class="stroke-white opacity-90"
         >
           <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
           <path d="M9 12l2 2 4-4" />
         </svg>
       </div>
-      <h1 class="maintenance-title">Portal en Mantenimiento</h1>
-      <p class="maintenance-message">{{ message }}</p>
-      <div class="maintenance-footer">
-        <p class="maintenance-note">Estamos trabajando para mejorar su experiencia. Vuelva pronto.</p>
+
+      <!-- Título estilo /home -->
+      <h1 class="text-4xl font-semibold tracking-tight mb-4">
+        Portal en Mantenimiento
+      </h1>
+
+      <!-- Mensaje -->
+      <p class="text-muted-foreground text-lg leading-relaxed mb-10 whitespace-pre-wrap">
+        {{ message }}
+      </p>
+
+      <!-- Caja estilo bg-card -->
+      <div class="bg-card border border-border rounded-xl px-8 py-10 shadow-md">
+        <p class="text-muted-foreground text-base">
+          Estamos trabajando para mejorar su experiencia. <br />
+          <span class="text-primary font-medium">Vuelva pronto.</span>
+        </p>
       </div>
     </div>
   </div>
@@ -33,63 +49,21 @@ defineProps<{
 </script>
 
 <style scoped>
-.maintenance-container {
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  padding: 2rem;
+/* Si no usás Tailwind tokens (bg-background, bg-card, etc)
+   podés definirlos acá para hacer match exacto */
+:root {
+  --background: #0d0d0f;
+  --card: #1a1a1d;
+  --border: rgba(255, 255, 255, 0.08);
+  --foreground: #f5f5f7;
+  --muted-foreground: #9b9ba3;
+  --primary: #9f7aea;
 }
 
-.maintenance-content {
-  background: white;
-  border-radius: 16px;
-  padding: 3rem 2.5rem;
-  max-width: 800px;
-  width: 100%;
-  text-align: center;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-}
-
-.maintenance-icon {
-  color: #667eea;
-  margin-bottom: 1.5rem;
-  display: flex;
-  justify-content: center;
-}
-
-.maintenance-title {
-  font-size: 2rem;
-  font-weight: 700;
-  color: #1a202c;
-  margin-bottom: 1rem;
-}
-
-.maintenance-message {
-  font-size: 1.125rem;
-  color: #4a5568;
-  line-height: 1.6;
-  margin-bottom: 2rem;
-  word-wrap: break-word;
-  word-break: break-word;
-  overflow-wrap: break-word;
-  white-space: pre-wrap;
-  min-height: 3rem;
-  max-width: 100%;
-  padding: 0 0.5rem;
-}
-
-.maintenance-footer {
-  border-top: 1px solid #e2e8f0;
-  padding-top: 1.5rem;
-  margin-top: 2rem;
-}
-
-.maintenance-note {
-  font-size: 0.875rem;
-  color: #718096;
-  margin: 0;
-}
+.bg-background { background: var(--background); }
+.bg-card { background: var(--card); }
+.border-border { border-color: var(--border); }
+.text-foreground { color: var(--foreground); }
+.text-muted-foreground { color: var(--muted-foreground); }
+.text-primary { color: var(--primary); }
 </style>
-

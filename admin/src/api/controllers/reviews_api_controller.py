@@ -154,7 +154,10 @@ def delete_review_with_id(site_id, review_id):
     """
     # Obtener usuario actual y validar permisos
     user = current_user
+    logger.debug(f"Usuario intentando eliminar review: {user.email}, is_sysadmin: {user.is_sysadmin}, is_active: {user.is_active}")
+    
     if not can(user, "reviews_destroy"):
+        logger.warning(f"Permiso denegado para usuario {user.email} (is_sysadmin={user.is_sysadmin}, is_active={user.is_active})")
         abort(403, description="You do not have permission to perform this action")
 
     # Validar que review_id sea un entero positivo
