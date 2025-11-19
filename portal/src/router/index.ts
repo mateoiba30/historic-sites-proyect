@@ -18,6 +18,11 @@ const router = createRouter({
       name: 'sites.show',
       component: () => import('@/pages/sites/SitesShowPage.vue'),
     },
+    {
+      path: '/usuario',
+      name: 'user',
+      component: () => import('@/pages/user/UserPage.vue'),
+    },
   ],
 })
 

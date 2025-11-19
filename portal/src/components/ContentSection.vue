@@ -14,11 +14,17 @@ import type { UseQueryReturnType } from '@tanstack/vue-query'
 import type { SitesListResponse } from '@/api/_generated'
 import { ChevronRight } from 'lucide-vue-next'
 
-const props = defineProps<{
-  title: string
-  sites: UseQueryReturnType<SitesListResponse, Error>
-  viewAllRoute: RouterLinkProps['to'],
-}>()
+const props = withDefaults(
+  defineProps<{
+    title: string
+    sites: UseQueryReturnType<SitesListResponse, Error>
+    viewAllRoute: RouterLinkProps['to']
+    emptyMessage?: string
+  }>(),
+  {
+    emptyMessage: 'Lo sentimos! Aún no hay sitios disponibles para esta categoría.',
+  }
+)
 
 const { data, isLoading, isError } = props.sites
 </script>
@@ -61,9 +67,9 @@ const { data, isLoading, isError } = props.sites
       <CarouselNext />
     </Carousel>
 
-    <Text v-else-if="data?.data && data.data.length === 0" variant="muted-sm" class="mt-5 mb-10">
-      Lo sentimos! Aún no hay sitios disponibles para esta categoría.
-    </Text>
+    <div v-else-if="data?.data && data.data.length === 0" class="border rounded-xl px-6 py-8 bg-card text-center mt-5 mb-10">
+      <Text variant="muted">{{ emptyMessage }}</Text>
+    </div>
 
     <Text v-else-if="isError" variant="muted-sm" class="mt-5 mb-10">
       Error al cargar los sitios

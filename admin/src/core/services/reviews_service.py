@@ -264,3 +264,19 @@ def delete_review(review_id: int) -> bool:
         logger.error(f"Error al eliminar review ID {review_id}: {str(e)}")
         db.session.rollback()
         return False
+
+
+def is_review_from_user(review_id: int, user_email: str) -> bool:
+    """
+    Verifica si una review pertenece a un usuario específico
+    """
+    try:
+        review = (
+            db.session.query(Review)
+            .filter_by(id=review_id, user_email=user_email)
+            .first()
+        )
+        return review is not None
+    except Exception as e:
+        logger.error(f"Error al verificar review del usuario: {str(e)}")
+        return False

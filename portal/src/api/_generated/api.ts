@@ -298,12 +298,13 @@ export const ApiAuthApiAxiosParamCreator = function (configuration?: Configurati
             };
         },
         /**
-         * 
-         * @summary Redirigir al usuario a la pantalla de inicio de sesión de Google
+         * El parámetro next permite definir la ruta a la que se redirige el usuario cuando finaliza el proceso de autenticación.
+         * @summary Redirigir al usuario a la pantalla de inicio de sesión de Google.
+         * @param {string} [next] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        googleLogin: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        googleLogin: async (next?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/auth/google/login`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -315,6 +316,10 @@ export const ApiAuthApiAxiosParamCreator = function (configuration?: Configurati
             const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
+
+            if (next !== undefined) {
+                localVarQueryParameter['next'] = next;
+            }
 
 
     
@@ -391,13 +396,14 @@ export const ApiAuthApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
-         * @summary Redirigir al usuario a la pantalla de inicio de sesión de Google
+         * El parámetro next permite definir la ruta a la que se redirige el usuario cuando finaliza el proceso de autenticación.
+         * @summary Redirigir al usuario a la pantalla de inicio de sesión de Google.
+         * @param {string} [next] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async googleLogin(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Error>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.googleLogin(options);
+        async googleLogin(next?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Error>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.googleLogin(next, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['ApiAuthApi.googleLogin']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -442,13 +448,14 @@ export const ApiAuthApiFactory = function (configuration?: Configuration, basePa
             return localVarFp.googleCallback(options).then((request) => request(axios, basePath));
         },
         /**
-         * 
-         * @summary Redirigir al usuario a la pantalla de inicio de sesión de Google
+         * El parámetro next permite definir la ruta a la que se redirige el usuario cuando finaliza el proceso de autenticación.
+         * @summary Redirigir al usuario a la pantalla de inicio de sesión de Google.
+         * @param {ApiAuthApiGoogleLoginRequest} requestParameters Request parameters.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        googleLogin(options?: RawAxiosRequestConfig): AxiosPromise<Error> {
-            return localVarFp.googleLogin(options).then((request) => request(axios, basePath));
+        googleLogin(requestParameters: ApiAuthApiGoogleLoginRequest = {}, options?: RawAxiosRequestConfig): AxiosPromise<Error> {
+            return localVarFp.googleLogin(requestParameters.next, options).then((request) => request(axios, basePath));
         },
         /**
          * Elimina las cookies de sesión.
@@ -461,6 +468,13 @@ export const ApiAuthApiFactory = function (configuration?: Configuration, basePa
         },
     };
 };
+
+/**
+ * Request parameters for googleLogin operation in ApiAuthApi.
+ */
+export interface ApiAuthApiGoogleLoginRequest {
+    readonly next?: string
+}
 
 /**
  * ApiAuthApi - object-oriented interface
@@ -487,13 +501,14 @@ export class ApiAuthApi extends BaseAPI {
     }
 
     /**
-     * 
-     * @summary Redirigir al usuario a la pantalla de inicio de sesión de Google
+     * El parámetro next permite definir la ruta a la que se redirige el usuario cuando finaliza el proceso de autenticación.
+     * @summary Redirigir al usuario a la pantalla de inicio de sesión de Google.
+     * @param {ApiAuthApiGoogleLoginRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public googleLogin(options?: RawAxiosRequestConfig) {
-        return ApiAuthApiFp(this.configuration).googleLogin(options).then((request) => request(this.axios, this.basePath));
+    public googleLogin(requestParameters: ApiAuthApiGoogleLoginRequest = {}, options?: RawAxiosRequestConfig) {
+        return ApiAuthApiFp(this.configuration).googleLogin(requestParameters.next, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -633,6 +648,44 @@ export const ApiReviewsApiAxiosParamCreator = function (configuration?: Configur
     return {
         /**
          * 
+         * @summary Verificar si una reseña pertenece al usuario autenticado.
+         * @param {number} siteId 
+         * @param {number} reviewId 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        checkIfReviewIsFromUser: async (siteId: number, reviewId: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'siteId' is not null or undefined
+            assertParamExists('checkIfReviewIsFromUser', 'siteId', siteId)
+            // verify required parameter 'reviewId' is not null or undefined
+            assertParamExists('checkIfReviewIsFromUser', 'reviewId', reviewId)
+            const localVarPath = `/api/sites/{site_id}/reviews/{review_id}/me`
+                .replace(`{${"site_id"}}`, encodeURIComponent(String(siteId)))
+                .replace(`{${"review_id"}}`, encodeURIComponent(String(reviewId)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
          * @summary Crear una nueva reseña para un sitio histórico.
          * @param {number} siteId 
          * @param {ReviewCreate} reviewCreate 
@@ -715,10 +768,12 @@ export const ApiReviewsApiAxiosParamCreator = function (configuration?: Configur
          * @param {number} siteId 
          * @param {number} [page] 
          * @param {number} [perPage] 
+         * @param {string} [orderBy] 
+         * @param {GetAllReviewsOrderTypeEnum} [orderType] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        getAllReviews: async (siteId: number, page?: number, perPage?: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        getAllReviews: async (siteId: number, page?: number, perPage?: number, orderBy?: string, orderType?: GetAllReviewsOrderTypeEnum, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'siteId' is not null or undefined
             assertParamExists('getAllReviews', 'siteId', siteId)
             const localVarPath = `/api/sites/{site_id}/reviews`
@@ -740,6 +795,64 @@ export const ApiReviewsApiAxiosParamCreator = function (configuration?: Configur
 
             if (perPage !== undefined) {
                 localVarQueryParameter['per_page'] = perPage;
+            }
+
+            if (orderBy !== undefined) {
+                localVarQueryParameter['order_by'] = orderBy;
+            }
+
+            if (orderType !== undefined) {
+                localVarQueryParameter['order_type'] = orderType;
+            }
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary Obtiene una lista de reseñas creadas por el usuario autenticado.
+         * @param {number} [page] 
+         * @param {number} [perPage] 
+         * @param {string} [orderBy] 
+         * @param {GetMyReviewsOrderTypeEnum} [orderType] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getMyReviews: async (page?: number, perPage?: number, orderBy?: string, orderType?: GetMyReviewsOrderTypeEnum, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/sites/me/reviews`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            if (page !== undefined) {
+                localVarQueryParameter['page'] = page;
+            }
+
+            if (perPage !== undefined) {
+                localVarQueryParameter['per_page'] = perPage;
+            }
+
+            if (orderBy !== undefined) {
+                localVarQueryParameter['order_by'] = orderBy;
+            }
+
+            if (orderType !== undefined) {
+                localVarQueryParameter['order_type'] = orderType;
             }
 
 
@@ -802,6 +915,20 @@ export const ApiReviewsApiFp = function(configuration?: Configuration) {
     return {
         /**
          * 
+         * @summary Verificar si una reseña pertenece al usuario autenticado.
+         * @param {number} siteId 
+         * @param {number} reviewId 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async checkIfReviewIsFromUser(siteId: number, reviewId: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.checkIfReviewIsFromUser(siteId, reviewId, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ApiReviewsApi.checkIfReviewIsFromUser']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
          * @summary Crear una nueva reseña para un sitio histórico.
          * @param {number} siteId 
          * @param {ReviewCreate} reviewCreate 
@@ -834,13 +961,31 @@ export const ApiReviewsApiFp = function(configuration?: Configuration) {
          * @param {number} siteId 
          * @param {number} [page] 
          * @param {number} [perPage] 
+         * @param {string} [orderBy] 
+         * @param {GetAllReviewsOrderTypeEnum} [orderType] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async getAllReviews(siteId: number, page?: number, perPage?: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ReviewsListResponse>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.getAllReviews(siteId, page, perPage, options);
+        async getAllReviews(siteId: number, page?: number, perPage?: number, orderBy?: string, orderType?: GetAllReviewsOrderTypeEnum, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ReviewsListResponse>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getAllReviews(siteId, page, perPage, orderBy, orderType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['ApiReviewsApi.getAllReviews']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @summary Obtiene una lista de reseñas creadas por el usuario autenticado.
+         * @param {number} [page] 
+         * @param {number} [perPage] 
+         * @param {string} [orderBy] 
+         * @param {GetMyReviewsOrderTypeEnum} [orderType] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async getMyReviews(page?: number, perPage?: number, orderBy?: string, orderType?: GetMyReviewsOrderTypeEnum, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ReviewsListResponse>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getMyReviews(page, perPage, orderBy, orderType, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ApiReviewsApi.getMyReviews']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
@@ -866,6 +1011,16 @@ export const ApiReviewsApiFp = function(configuration?: Configuration) {
 export const ApiReviewsApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
     const localVarFp = ApiReviewsApiFp(configuration)
     return {
+        /**
+         * 
+         * @summary Verificar si una reseña pertenece al usuario autenticado.
+         * @param {ApiReviewsApiCheckIfReviewIsFromUserRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        checkIfReviewIsFromUser(requestParameters: ApiReviewsApiCheckIfReviewIsFromUserRequest, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.checkIfReviewIsFromUser(requestParameters.siteId, requestParameters.reviewId, options).then((request) => request(axios, basePath));
+        },
         /**
          * 
          * @summary Crear una nueva reseña para un sitio histórico.
@@ -894,7 +1049,17 @@ export const ApiReviewsApiFactory = function (configuration?: Configuration, bas
          * @throws {RequiredError}
          */
         getAllReviews(requestParameters: ApiReviewsApiGetAllReviewsRequest, options?: RawAxiosRequestConfig): AxiosPromise<ReviewsListResponse> {
-            return localVarFp.getAllReviews(requestParameters.siteId, requestParameters.page, requestParameters.perPage, options).then((request) => request(axios, basePath));
+            return localVarFp.getAllReviews(requestParameters.siteId, requestParameters.page, requestParameters.perPage, requestParameters.orderBy, requestParameters.orderType, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary Obtiene una lista de reseñas creadas por el usuario autenticado.
+         * @param {ApiReviewsApiGetMyReviewsRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getMyReviews(requestParameters: ApiReviewsApiGetMyReviewsRequest = {}, options?: RawAxiosRequestConfig): AxiosPromise<ReviewsListResponse> {
+            return localVarFp.getMyReviews(requestParameters.page, requestParameters.perPage, requestParameters.orderBy, requestParameters.orderType, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -908,6 +1073,15 @@ export const ApiReviewsApiFactory = function (configuration?: Configuration, bas
         },
     };
 };
+
+/**
+ * Request parameters for checkIfReviewIsFromUser operation in ApiReviewsApi.
+ */
+export interface ApiReviewsApiCheckIfReviewIsFromUserRequest {
+    readonly siteId: number
+
+    readonly reviewId: number
+}
 
 /**
  * Request parameters for createReview operation in ApiReviewsApi.
@@ -936,6 +1110,23 @@ export interface ApiReviewsApiGetAllReviewsRequest {
     readonly page?: number
 
     readonly perPage?: number
+
+    readonly orderBy?: string
+
+    readonly orderType?: GetAllReviewsOrderTypeEnum
+}
+
+/**
+ * Request parameters for getMyReviews operation in ApiReviewsApi.
+ */
+export interface ApiReviewsApiGetMyReviewsRequest {
+    readonly page?: number
+
+    readonly perPage?: number
+
+    readonly orderBy?: string
+
+    readonly orderType?: GetMyReviewsOrderTypeEnum
 }
 
 /**
@@ -951,6 +1142,17 @@ export interface ApiReviewsApiGetReviewByIdRequest {
  * ApiReviewsApi - object-oriented interface
  */
 export class ApiReviewsApi extends BaseAPI {
+    /**
+     * 
+     * @summary Verificar si una reseña pertenece al usuario autenticado.
+     * @param {ApiReviewsApiCheckIfReviewIsFromUserRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public checkIfReviewIsFromUser(requestParameters: ApiReviewsApiCheckIfReviewIsFromUserRequest, options?: RawAxiosRequestConfig) {
+        return ApiReviewsApiFp(this.configuration).checkIfReviewIsFromUser(requestParameters.siteId, requestParameters.reviewId, options).then((request) => request(this.axios, this.basePath));
+    }
+
     /**
      * 
      * @summary Crear una nueva reseña para un sitio histórico.
@@ -981,7 +1183,18 @@ export class ApiReviewsApi extends BaseAPI {
      * @throws {RequiredError}
      */
     public getAllReviews(requestParameters: ApiReviewsApiGetAllReviewsRequest, options?: RawAxiosRequestConfig) {
-        return ApiReviewsApiFp(this.configuration).getAllReviews(requestParameters.siteId, requestParameters.page, requestParameters.perPage, options).then((request) => request(this.axios, this.basePath));
+        return ApiReviewsApiFp(this.configuration).getAllReviews(requestParameters.siteId, requestParameters.page, requestParameters.perPage, requestParameters.orderBy, requestParameters.orderType, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary Obtiene una lista de reseñas creadas por el usuario autenticado.
+     * @param {ApiReviewsApiGetMyReviewsRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public getMyReviews(requestParameters: ApiReviewsApiGetMyReviewsRequest = {}, options?: RawAxiosRequestConfig) {
+        return ApiReviewsApiFp(this.configuration).getMyReviews(requestParameters.page, requestParameters.perPage, requestParameters.orderBy, requestParameters.orderType, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -996,6 +1209,16 @@ export class ApiReviewsApi extends BaseAPI {
     }
 }
 
+export const GetAllReviewsOrderTypeEnum = {
+    Asc: 'asc',
+    Desc: 'desc'
+} as const;
+export type GetAllReviewsOrderTypeEnum = typeof GetAllReviewsOrderTypeEnum[keyof typeof GetAllReviewsOrderTypeEnum];
+export const GetMyReviewsOrderTypeEnum = {
+    Asc: 'asc',
+    Desc: 'desc'
+} as const;
+export type GetMyReviewsOrderTypeEnum = typeof GetMyReviewsOrderTypeEnum[keyof typeof GetMyReviewsOrderTypeEnum];
 
 
 /**
@@ -1023,6 +1246,40 @@ export const ApiSitesApiAxiosParamCreator = function (configuration?: Configurat
             }
 
             const localVarRequestOptions = { method: 'PUT', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary Verificar si un sitio histórico es favorito del usuario autenticado.
+         * @param {number} siteId 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        checkIfSiteIsFavourite: async (siteId: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'siteId' is not null or undefined
+            assertParamExists('checkIfSiteIsFavourite', 'siteId', siteId)
+            const localVarPath = `/api/sites/favorites/{site_id}/me`
+                .replace(`{${"site_id"}}`, encodeURIComponent(String(siteId)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
@@ -1301,6 +1558,19 @@ export const ApiSitesApiFp = function(configuration?: Configuration) {
         },
         /**
          * 
+         * @summary Verificar si un sitio histórico es favorito del usuario autenticado.
+         * @param {number} siteId 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async checkIfSiteIsFavourite(siteId: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.checkIfSiteIsFavourite(siteId, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ApiSitesApi.checkIfSiteIsFavourite']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
          * @summary Crear un nuevo sitio histórico.
          * @param {SiteInsertArgs} siteInsertArgs 
          * @param {*} [options] Override http request option.
@@ -1397,6 +1667,16 @@ export const ApiSitesApiFactory = function (configuration?: Configuration, baseP
         },
         /**
          * 
+         * @summary Verificar si un sitio histórico es favorito del usuario autenticado.
+         * @param {ApiSitesApiCheckIfSiteIsFavouriteRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        checkIfSiteIsFavourite(requestParameters: ApiSitesApiCheckIfSiteIsFavouriteRequest, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.checkIfSiteIsFavourite(requestParameters.siteId, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
          * @summary Crear un nuevo sitio histórico.
          * @param {ApiSitesApiCreateSiteRequest} requestParameters Request parameters.
          * @param {*} [options] Override http request option.
@@ -1452,6 +1732,13 @@ export const ApiSitesApiFactory = function (configuration?: Configuration, baseP
  * Request parameters for addSiteToFavorites operation in ApiSitesApi.
  */
 export interface ApiSitesApiAddSiteToFavoritesRequest {
+    readonly siteId: number
+}
+
+/**
+ * Request parameters for checkIfSiteIsFavourite operation in ApiSitesApi.
+ */
+export interface ApiSitesApiCheckIfSiteIsFavouriteRequest {
     readonly siteId: number
 }
 
@@ -1527,6 +1814,17 @@ export class ApiSitesApi extends BaseAPI {
      */
     public addSiteToFavorites(requestParameters: ApiSitesApiAddSiteToFavoritesRequest, options?: RawAxiosRequestConfig) {
         return ApiSitesApiFp(this.configuration).addSiteToFavorites(requestParameters.siteId, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary Verificar si un sitio histórico es favorito del usuario autenticado.
+     * @param {ApiSitesApiCheckIfSiteIsFavouriteRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public checkIfSiteIsFavourite(requestParameters: ApiSitesApiCheckIfSiteIsFavouriteRequest, options?: RawAxiosRequestConfig) {
+        return ApiSitesApiFp(this.configuration).checkIfSiteIsFavourite(requestParameters.siteId, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**

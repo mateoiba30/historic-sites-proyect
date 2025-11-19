@@ -5,6 +5,7 @@ All URIs are relative to *http://localhost*
 |Method | HTTP request | Description|
 |------------- | ------------- | -------------|
 |[**addSiteToFavorites**](#addsitetofavorites) | **PUT** /api/sites/favorites/{site_id} | Marcar un sitio histórico como favorito.|
+|[**checkIfSiteIsFavourite**](#checkifsiteisfavourite) | **GET** /api/sites/favorites/{site_id}/me | Verificar si un sitio histórico es favorito del usuario autenticado.|
 |[**createSite**](#createsite) | **POST** /api/sites/ | Crear un nuevo sitio histórico.|
 |[**getAllSites**](#getallsites) | **GET** /api/sites/ | Obtener un listado de sitios históricos filtrado y paginado.|
 |[**getFavoriteSites**](#getfavoritesites) | **GET** /api/sites/favorites | Obtener los sitios favoritos de un usuario.|
@@ -59,6 +60,61 @@ No authorization required
 |-------------|-------------|------------------|
 |**204** | No Content |  -  |
 |**500** | Internal Server Error |  -  |
+|**404** | Not Found |  -  |
+|**403** | Prohibido. El usuario no tiene permisos suficientes. |  -  |
+|**422** | Token JWT malformado o inválido. |  -  |
+|**401** | No autorizado. Token JWT ausente, inválido o expirado. |  -  |
+|**0** | Default error response |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **checkIfSiteIsFavourite**
+> checkIfSiteIsFavourite()
+
+
+### Example
+
+```typescript
+import {
+    ApiSitesApi,
+    Configuration
+} from './api';
+
+const configuration = new Configuration();
+const apiInstance = new ApiSitesApi(configuration);
+
+let siteId: number; // (default to undefined)
+
+const { status, data } = await apiInstance.checkIfSiteIsFavourite(
+    siteId
+);
+```
+
+### Parameters
+
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **siteId** | [**number**] |  | defaults to undefined|
+
+
+### Return type
+
+void (empty response body)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+|**200** | OK |  -  |
 |**404** | Not Found |  -  |
 |**403** | Prohibido. El usuario no tiene permisos suficientes. |  -  |
 |**422** | Token JWT malformado o inválido. |  -  |

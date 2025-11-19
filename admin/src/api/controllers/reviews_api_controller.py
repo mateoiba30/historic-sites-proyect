@@ -12,6 +12,7 @@ from src.core.services.reviews_service import (
     delete_review,
     create_review,
     get_reviews_filtered,
+    is_review_from_user,
 )
 from src.core.services.sites.sites_service import get_site_by_id
 from src.core.services.auth_service import can
@@ -214,3 +215,55 @@ def delete_review_with_id(site_id, review_id):
     response = make_response("", 204)
     response.headers["Content-Type"] = "no content"
     return response
+
+
+@reviews_api_bp.get("/me/reviews")
+@reviews_api_bp.doc(operationId="getMyReviews")
+@jwt_protected(reviews_api_bp)
+@reviews_api_bp.arguments(ReviewRequestSchema, location="query")
+@reviews_api_bp.response(500, ErrorResponseSchema)
+@reviews_api_bp.response(200, ReviewsListResponseSchema)
+def get_my_reviews(args):
+    """
+    Obtiene una lista de reseñas creadas por el usuario autenticado.
+    """
+    user_email = current_user.email
+
+    # Obtener reseñas del usuario autenticado
+    reviews = get_reviews_filtered(user_email=user_email, **args)
+
+    # Formatear respuesta
+    return {
+        "data": reviews.items,
+        "meta": {
+            "page": reviews.page,
+            "per_page": reviews.per_page,
+            "total": reviews.total,
+        },
+    }, 200
+
+
+@reviews_api_bp.get("/<int:site_id>/reviews/<int:review_id>/me")
+@reviews_api_bp.doc(operationId="checkIfReviewIsFromUser")
+@jwt_protected(reviews_api_bp)
+@reviews_api_bp.response(404, ErrorResponseSchema)
+@reviews_api_bp.response(200)
+def check_if_review_is_mine(site_id, review_id):
+    """
+    Verificar si una reseña pertenece al usuario autenticado.
+    """
+    # Verificar que la reseña exista
+    review = get_review_by_id(review_id)
+    if not review:
+        abort(404, description="Review not found")
+
+    # Verificar que la reseña pertenezca al sitio especificado
+    if review.site_id != site_id:
+        abort(404, description="Site not found or does not match review site-id")
+
+    # Verificar si la reseña es del usuario actual
+    is_mine = is_review_from_user(review_id, current_user.email)
+    if is_mine is None:
+        abort(500, description="An unexpected error occurred")
+
+    return {"status": is_mine}, 200
