@@ -36,6 +36,8 @@ const hasCoordinates = computed(
 )
 
 const DEFAULT_ZOOM = 14
+const DEFAULT_LAT = -34.9215
+const DEFAULT_LON = -57.9545
 
 const defaultMarkerIcon = L.icon({
   iconRetinaUrl: markerIcon2xUrl,
@@ -49,8 +51,21 @@ const defaultMarkerIcon = L.icon({
 
 L.Marker.prototype.options.icon = defaultMarkerIcon
 
+const removeMarker = () => {
+  if (markerInstance.value) {
+    markerInstance.value.remove()
+    markerInstance.value = null
+  }
+}
+
 const renderMarker = () => {
-  if (!mapInstance.value || !hasCoordinates.value) return
+  if (!mapInstance.value) return
+
+  // Si no hay coordenadas, remover el marcador si existe
+  if (!hasCoordinates.value) {
+    removeMarker()
+    return
+  }
 
   const coordinates: L.LatLngTuple = [Number(props.lat), Number(props.lon)]
 
@@ -91,7 +106,11 @@ const renderMarker = () => {
 }
 
 const initializeMap = () => {
-  if (!mapContainerRef.value || !hasCoordinates.value) return
+  if (!mapContainerRef.value) return
+
+  // Si es interactivo, siempre mostrar el mapa (incluso sin coordenadas)
+  // Si no es interactivo, solo mostrar si hay coordenadas
+  if (!props.interactive && !hasCoordinates.value) return
 
   if (!mapInstance.value) {
     mapInstance.value = L.map(mapContainerRef.value, {
@@ -104,19 +123,42 @@ const initializeMap = () => {
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
     }).addTo(mapInstance.value as L.Map)
 
-    // Si es interactivo, permitir clicks en el mapa para mover el marcador
+    // Si es interactivo, permitir clicks en el mapa para crear/mover el marcador
     if (props.interactive) {
       mapInstance.value.on('click', (e: L.LeafletMouseEvent) => {
         if (markerInstance.value) {
+          // Si ya existe el marcador, moverlo
           markerInstance.value.setLatLng(e.latlng)
-          emit('location-change', { lat: e.latlng.lat, lon: e.latlng.lng })
+        } else {
+          // Si no existe, crearlo
+          markerInstance.value = L.marker(e.latlng, {
+            title: props.name,
+            riseOnHover: true,
+            draggable: true,
+          }).addTo(mapInstance.value as L.Map)
+
+          markerInstance.value.on('dragend', () => {
+            if (markerInstance.value) {
+              const position = markerInstance.value.getLatLng()
+              emit('location-change', { lat: position.lat, lon: position.lng })
+            }
+          })
         }
+        emit('location-change', { lat: e.latlng.lat, lon: e.latlng.lng })
       })
     }
   }
 
-  const coordinates: L.LatLngTuple = [Number(props.lat), Number(props.lon)]
-  mapInstance.value.setView(coordinates, DEFAULT_ZOOM)
+  // Actualizar la vista del mapa (tanto si es nuevo como si ya existe)
+  if (hasCoordinates.value) {
+    const coordinates: L.LatLngTuple = [Number(props.lat), Number(props.lon)]
+    mapInstance.value.setView(coordinates, DEFAULT_ZOOM)
+  } else if (props.interactive) {
+    // Si es interactivo y no hay coordenadas, mostrar vista por defecto
+    const defaultCoordinates: L.LatLngTuple = [DEFAULT_LAT, DEFAULT_LON]
+    mapInstance.value.setView(defaultCoordinates, DEFAULT_ZOOM)
+  }
+
   mapInstance.value.invalidateSize()
   renderMarker()
 }
@@ -135,7 +177,9 @@ const scheduleMapUpdate = () => {
 }
 
 onMounted(() => {
-  if (hasCoordinates.value) {
+  // Si es interactivo, siempre inicializar el mapa
+  // Si no es interactivo, solo si hay coordenadas
+  if (props.interactive || hasCoordinates.value) {
     scheduleMapUpdate()
   }
   window.addEventListener('resize', scheduleMapUpdate)
@@ -149,10 +193,12 @@ onBeforeUnmount(() => {
 watch(
   () => [props.lat, props.lon],
   () => {
-    if (!hasCoordinates.value) {
+    // Si no es interactivo y no hay coordenadas, destruir el mapa
+    if (!props.interactive && !hasCoordinates.value) {
       teardownMap()
       return
     }
+    // Si es interactivo, actualizar el mapa (puede estar sin marcador)
     scheduleMapUpdate()
   },
 )
@@ -160,9 +206,9 @@ watch(
 
 <template>
   <section class="mb-8" aria-labelledby="site-map-title">
-    <Text variant="h2" as="h3" class="mb-3">Ubicación</Text>
+    <Text v-if="!interactive" variant="h2" as="h3" class="mb-3">Ubicación</Text>
 
-    <template v-if="hasCoordinates">
+    <template v-if="interactive || hasCoordinates">
       <div
         ref="mapContainerRef"
         class="w-full rounded-md border border-border overflow-hidden"
@@ -172,7 +218,12 @@ watch(
       />
       <Text variant="muted-sm" class="mt-1.5">
         <template v-if="interactive">
-          Haz clic en el mapa para mover el marcador. También puedes arrastrarlo.
+          <template v-if="hasCoordinates">
+            Haz clic en el mapa para mover el marcador. También puedes arrastrarlo.
+          </template>
+          <template v-else>
+            Haz clic en el mapa para seleccionar una ubicación.
+          </template>
         </template>
         <template v-else>
           Ubicación aproximada dentro de la localidad mostrada.

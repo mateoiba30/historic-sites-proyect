@@ -169,18 +169,23 @@ const { data: tagsData } = useGetAllTagsQuery({ page: 1, perPage: 100 })
 const provinces = computed(() => provincesData.value?.data || [])
 const tags = computed(() => tagsData.value?.data || [])
 
-// MAPA COLAPSABLE
-const isMapExpanded = ref(false)
+// MAPA COLAPSABLE - expandido por defecto
+const isMapExpanded = ref(true)
 const DEFAULT_RADIUS = 10
 
+// Coordenadas por defecto para mostrar el mapa (La Plata)
+const DEFAULT_LAT = -34.9215
+const DEFAULT_LON = -57.9545
+
 // Sincronizar coordenadas del mapa con los filtros
+// Si no hay coordenadas seleccionadas, usar null para que el mapa no muestre marcador
 const selectedLat = computed({
-  get: () => filters.formValues.value.lat ?? -34.6037,
+  get: () => filters.formValues.value.lat ?? null,
   set: (value) => filters.updateField('lat', value)
 })
 
 const selectedLon = computed({
-  get: () => filters.formValues.value.lon ?? -58.3816,
+  get: () => filters.formValues.value.lon ?? null,
   set: (value) => filters.updateField('lon', value)
 })
 
@@ -191,6 +196,13 @@ const handleLocationChange = (location: { lat: number; lon: number }) => {
   if (filters.formValues.value.radius === null) {
     filters.updateField('radius', DEFAULT_RADIUS)
   }
+}
+
+// Función para limpiar la ubicación del mapa
+const clearMapLocation = () => {
+  filters.updateField('lat', null)
+  filters.updateField('lon', null)
+  filters.updateField('radius', null)
 }
 
 // Desmarcar favoritos automáticamente cuando el usuario cierra sesión
