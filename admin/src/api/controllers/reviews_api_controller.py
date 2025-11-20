@@ -4,7 +4,9 @@ from flask import abort, make_response
 from src.api.schemas.reviews_schemas import (
     CreateReviewSchema,
     ReviewsListResponseSchema,
-    ReviewRequestSchema, FullReviewSchema,
+    ReviewRequestSchema,
+    FullReviewSchema,
+    UserReviewsListResponseSchema,
 )
 from src.core.services.reviews_service import (
     get_review_by_id,
@@ -98,9 +100,7 @@ def get_all(args, site_id):
 
     # Obtener reseñas paginadas para el sitio
     pagination = get_reviews_filtered(
-        site_id=site_id,
-        **args,
-        status=ReviewStatus.APPROVED
+        site_id=site_id, **args, status=ReviewStatus.APPROVED
     )
 
     # Formatear respuesta
@@ -194,15 +194,14 @@ def delete_review_with_id(site_id, review_id):
 @jwt_protected(reviews_api_bp)
 @reviews_api_bp.arguments(ReviewRequestSchema, location="query")
 @reviews_api_bp.response(500, ErrorResponseSchema)
-@reviews_api_bp.response(200, ReviewsListResponseSchema)
+@reviews_api_bp.response(200, UserReviewsListResponseSchema)
 def get_my_reviews(args):
     """
     Obtiene una lista de reseñas creadas por el usuario autenticado.
     """
-    user_email = current_user.email
 
     # Obtener reseñas del usuario autenticado
-    reviews = get_reviews_filtered(user_email=user_email, **args)
+    reviews = get_reviews_filtered(**args, user_email=current_user.email)
 
     # Formatear respuesta
     return {
@@ -222,7 +221,7 @@ def get_my_reviews(args):
 @reviews_api_bp.response(200, FullReviewSchema)
 def get_user_review(site_id):
     """
-    Verificar si una reseña pertenece al usuario autenticado.
+    Devuelve la reseña del usuario para el sitio.
     """
 
     return get_user_review_for_site(site_id, current_user)

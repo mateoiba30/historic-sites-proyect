@@ -137,8 +137,7 @@ import {
 const configuration = new Configuration();
 const apiInstance = new ApiSitesApi(configuration);
 
-let name: string; // (optional) (default to undefined)
-let description: string; // (optional) (default to undefined)
+let nameOrDescription: string; // (optional) (default to undefined)
 let city: string; // (optional) (default to undefined)
 let province: number; // (optional) (default to undefined)
 let tags: Array<number>; // (optional) (default to undefined)
@@ -151,8 +150,7 @@ let page: number; // (optional) (default to 1)
 let perPage: number; // (optional) (default to 10)
 
 const { status, data } = await apiInstance.getAllSites(
-    name,
-    description,
+    nameOrDescription,
     city,
     province,
     tags,
@@ -170,8 +168,7 @@ const { status, data } = await apiInstance.getAllSites(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
-| **name** | [**string**] |  | (optional) defaults to undefined|
-| **description** | [**string**] |  | (optional) defaults to undefined|
+| **nameOrDescription** | [**string**] |  | (optional) defaults to undefined|
 | **city** | [**string**] |  | (optional) defaults to undefined|
 | **province** | [**number**] |  | (optional) defaults to undefined|
 | **tags** | **Array&lt;number&gt;** |  | (optional) defaults to undefined|

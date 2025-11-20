@@ -3,14 +3,15 @@ import { computed, ref } from 'vue'
 import { useGetCurrentUserQuery } from '@/api/auth'
 import { useGetFavoriteSitesQuery } from '@/api/sites'
 import { useGetMyReviewsQuery } from '@/api/reviews'
-import type { Site, Review } from '@/api/_generated'
+import type { FullReview, Site } from '@/api/_generated'
 import Avatar from '@/components/ui/avatar/Avatar.vue'
 import AvatarFallback from '@/components/ui/avatar/AvatarFallback.vue'
 import ContentSection from '@/components/ContentSection.vue'
-import UserReviewItem from '@/components/user/UserReviewItem.vue'
 import Text from '@/components/Text.vue'
 import { Button } from '@/components/ui/button'
-import { ChevronLeft, ChevronRight, ArrowUpDown } from 'lucide-vue-next'
+import { ArrowUpDown } from 'lucide-vue-next'
+import Pagination from '@/components/Pagination.vue'
+import ReviewCard from '@/components/reviews/ReviewCard.vue'
 
 const { data: user, isLoading } = useGetCurrentUserQuery()
 const favorites = useGetFavoriteSitesQuery({ perPage: 25, page: 1 })
@@ -65,9 +66,9 @@ const sortedReviews = computed(() => {
   const data = reviewsData.value?.data
   if (!data) return []
 
-  return [...data].sort((a: Review, b: Review) => {
-    const dateA = new Date(a.inserted_at).getTime()
-    const dateB = new Date(b.inserted_at).getTime()
+  return [...data].sort((a: FullReview, b: FullReview) => {
+    const dateA = new Date(a.created_at).getTime()
+    const dateB = new Date(b.created_at).getTime()
     return reviewsOrder.value === 'asc' ? dateA - dateB : dateB - dateA
   })
 })
@@ -204,43 +205,25 @@ const initials = computed(() => {
 
         <div v-else-if="reviewsData?.data && reviewsData.data.length > 0">
           <div class="space-y-4 mb-6">
-            <UserReviewItem v-for="review in paginatedReviews" :key="review.id" :review="review" />
+            <ReviewCard
+              v-for="review in paginatedReviews"
+              :key="review.id"
+              :review
+              variant="current-user"
+            />
           </div>
 
-          <!-- Controles de paginación -->
-          <div v-if="totalPages > 1" class="flex items-center justify-center gap-4">
-            <Button
-              variant="outline"
-              size="icon"
-              :disabled="!canGoPrevious"
-              @click="goToPreviousPage"
-              aria-label="Página anterior"
-            >
-              <ChevronLeft class="h-4 w-4" />
-            </Button>
-
-            <Text variant="muted-sm" class="min-w-[120px] text-center">
-              Página {{ currentPage }} de {{ totalPages }}
-            </Text>
-
-            <Button
-              variant="outline"
-              size="icon"
-              :disabled="!canGoNext"
-              @click="goToNextPage"
-              aria-label="Página siguiente"
-            >
-              <ChevronRight class="h-4 w-4" />
-            </Button>
-          </div>
+          <Pagination
+            :pagination="reviewsData.meta"
+            @prev="goToPreviousPage"
+            @next="goToNextPage"
+          />
         </div>
 
-        <div
-          v-else
-          class="border rounded-xl px-6 py-8 bg-card text-center"
-        >
+        <div v-else class="border rounded-xl px-6 py-8 bg-card text-center">
           <Text variant="muted">
-            ¡Aún no has escrito ninguna reseña! Comparte tu experiencia visitando sitios históricos. Tu opinión ayuda a otros exploradores a descubrir estos lugares increíbles.
+            ¡Aún no has escrito ninguna reseña! Comparte tu experiencia visitando sitios históricos.
+            Tu opinión ayuda a otros exploradores a descubrir estos lugares increíbles.
           </Text>
         </div>
       </div>

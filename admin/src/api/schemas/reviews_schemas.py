@@ -76,3 +76,11 @@ class ReviewsListResponseSchema(ma.Schema):
 
     class Meta:
         ordered = True
+
+
+class UserReviewsListResponseSchema(ma.Schema):
+    data = ma.fields.List(ma.fields.Nested(FullReviewSchema), required=True)
+    meta = ma.fields.Nested(PaginationMetaSchema, required=True)
+
+    class Meta:
+        ordered = True

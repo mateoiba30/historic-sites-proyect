@@ -41,6 +41,12 @@ export interface ErrorDetail {
 export interface ErrorResponse {
     'error': ErrorDetail;
 }
+export interface FeatureFlagStatus {
+    'name': string;
+    'is_active': boolean;
+    'maintenance_message': string | null;
+    'updated_at'?: string | null;
+}
 export interface FullProvince {
     'id'?: number;
     'name': string;
@@ -165,6 +171,10 @@ export interface Tag {
 }
 export interface TagsListResponse {
     'data': Array<FullTag>;
+    'meta': PaginationMeta;
+}
+export interface UserReviewsListResponse {
+    'data': Array<FullReview>;
     'meta': PaginationMeta;
 }
 
@@ -461,6 +471,100 @@ export class ApiAuthApi extends BaseAPI {
 
 
 /**
+ * ApiFeatureFlagsApi - axios parameter creator
+ */
+export const ApiFeatureFlagsApiAxiosParamCreator = function (configuration?: Configuration) {
+    return {
+        /**
+         * 
+         * @summary Devuelve el estado del flag portal_maintenance_mode para el portal público.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getPortalMaintenanceFlag: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/feature-flags/portal-maintenance`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+    }
+};
+
+/**
+ * ApiFeatureFlagsApi - functional programming interface
+ */
+export const ApiFeatureFlagsApiFp = function(configuration?: Configuration) {
+    const localVarAxiosParamCreator = ApiFeatureFlagsApiAxiosParamCreator(configuration)
+    return {
+        /**
+         * 
+         * @summary Devuelve el estado del flag portal_maintenance_mode para el portal público.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async getPortalMaintenanceFlag(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<FeatureFlagStatus>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getPortalMaintenanceFlag(options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ApiFeatureFlagsApi.getPortalMaintenanceFlag']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+    }
+};
+
+/**
+ * ApiFeatureFlagsApi - factory interface
+ */
+export const ApiFeatureFlagsApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
+    const localVarFp = ApiFeatureFlagsApiFp(configuration)
+    return {
+        /**
+         * 
+         * @summary Devuelve el estado del flag portal_maintenance_mode para el portal público.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getPortalMaintenanceFlag(options?: RawAxiosRequestConfig): AxiosPromise<FeatureFlagStatus> {
+            return localVarFp.getPortalMaintenanceFlag(options).then((request) => request(axios, basePath));
+        },
+    };
+};
+
+/**
+ * ApiFeatureFlagsApi - object-oriented interface
+ */
+export class ApiFeatureFlagsApi extends BaseAPI {
+    /**
+     * 
+     * @summary Devuelve el estado del flag portal_maintenance_mode para el portal público.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public getPortalMaintenanceFlag(options?: RawAxiosRequestConfig) {
+        return ApiFeatureFlagsApiFp(this.configuration).getPortalMaintenanceFlag(options).then((request) => request(this.axios, this.basePath));
+    }
+}
+
+
+
+/**
  * ApiProvincesApi - axios parameter creator
  */
 export const ApiProvincesApiAxiosParamCreator = function (configuration?: Configuration) {
@@ -662,7 +766,7 @@ export const ApiReviewsApiAxiosParamCreator = function (configuration?: Configur
         },
         /**
          * 
-         * @summary Obtiene una lista paginada de reseñas para un sitio histórico específico.
+         * @summary Obtiene una lista paginada de reseñas aprobadas para un sitio histórico específico.
          * @param {number} siteId 
          * @param {number} [page] 
          * @param {number} [perPage] 
@@ -716,7 +820,7 @@ export const ApiReviewsApiAxiosParamCreator = function (configuration?: Configur
         },
         /**
          * 
-         * @summary Verificar si una reseña pertenece al usuario autenticado.
+         * @summary Devuelve la reseña del usuario para el sitio.
          * @param {number} siteId 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -837,7 +941,7 @@ export const ApiReviewsApiFp = function(configuration?: Configuration) {
         },
         /**
          * 
-         * @summary Obtiene una lista paginada de reseñas para un sitio histórico específico.
+         * @summary Obtiene una lista paginada de reseñas aprobadas para un sitio histórico específico.
          * @param {number} siteId 
          * @param {number} [page] 
          * @param {number} [perPage] 
@@ -854,7 +958,7 @@ export const ApiReviewsApiFp = function(configuration?: Configuration) {
         },
         /**
          * 
-         * @summary Verificar si una reseña pertenece al usuario autenticado.
+         * @summary Devuelve la reseña del usuario para el sitio.
          * @param {number} siteId 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -875,7 +979,7 @@ export const ApiReviewsApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async getMyReviews(page?: number, perPage?: number, orderBy?: string, orderType?: GetMyReviewsOrderTypeEnum, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ReviewsListResponse>> {
+        async getMyReviews(page?: number, perPage?: number, orderBy?: string, orderType?: GetMyReviewsOrderTypeEnum, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<UserReviewsListResponse>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.getMyReviews(page, perPage, orderBy, orderType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['ApiReviewsApi.getMyReviews']?.[localVarOperationServerIndex]?.url;
@@ -912,7 +1016,7 @@ export const ApiReviewsApiFactory = function (configuration?: Configuration, bas
         },
         /**
          * 
-         * @summary Obtiene una lista paginada de reseñas para un sitio histórico específico.
+         * @summary Obtiene una lista paginada de reseñas aprobadas para un sitio histórico específico.
          * @param {ApiReviewsApiGetAllReviewsRequest} requestParameters Request parameters.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -922,7 +1026,7 @@ export const ApiReviewsApiFactory = function (configuration?: Configuration, bas
         },
         /**
          * 
-         * @summary Verificar si una reseña pertenece al usuario autenticado.
+         * @summary Devuelve la reseña del usuario para el sitio.
          * @param {ApiReviewsApiGetCurrentUserReviewForSiteRequest} requestParameters Request parameters.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -937,7 +1041,7 @@ export const ApiReviewsApiFactory = function (configuration?: Configuration, bas
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        getMyReviews(requestParameters: ApiReviewsApiGetMyReviewsRequest = {}, options?: RawAxiosRequestConfig): AxiosPromise<ReviewsListResponse> {
+        getMyReviews(requestParameters: ApiReviewsApiGetMyReviewsRequest = {}, options?: RawAxiosRequestConfig): AxiosPromise<UserReviewsListResponse> {
             return localVarFp.getMyReviews(requestParameters.page, requestParameters.perPage, requestParameters.orderBy, requestParameters.orderType, options).then((request) => request(axios, basePath));
         },
     };
@@ -1024,7 +1128,7 @@ export class ApiReviewsApi extends BaseAPI {
 
     /**
      * 
-     * @summary Obtiene una lista paginada de reseñas para un sitio histórico específico.
+     * @summary Obtiene una lista paginada de reseñas aprobadas para un sitio histórico específico.
      * @param {ApiReviewsApiGetAllReviewsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -1035,7 +1139,7 @@ export class ApiReviewsApi extends BaseAPI {
 
     /**
      * 
-     * @summary Verificar si una reseña pertenece al usuario autenticado.
+     * @summary Devuelve la reseña del usuario para el sitio.
      * @param {ApiReviewsApiGetCurrentUserReviewForSiteRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -1144,8 +1248,7 @@ export const ApiSitesApiAxiosParamCreator = function (configuration?: Configurat
         /**
          * 
          * @summary Obtener un listado de sitios históricos filtrado y paginado.
-         * @param {string} [name] 
-         * @param {string} [description] 
+         * @param {string} [nameOrDescription] 
          * @param {string} [city] 
          * @param {number | null} [province] 
          * @param {Array<number>} [tags] 
@@ -1159,7 +1262,7 @@ export const ApiSitesApiAxiosParamCreator = function (configuration?: Configurat
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        getAllSites: async (name?: string, description?: string, city?: string, province?: number | null, tags?: Array<number>, orderBy?: GetAllSitesOrderByEnum, lat?: number | null, lon?: number | null, radius?: number | null, favorite?: boolean, page?: number, perPage?: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        getAllSites: async (nameOrDescription?: string, city?: string, province?: number | null, tags?: Array<number>, orderBy?: GetAllSitesOrderByEnum, lat?: number | null, lon?: number | null, radius?: number | null, favorite?: boolean, page?: number, perPage?: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/sites/`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -1172,12 +1275,8 @@ export const ApiSitesApiAxiosParamCreator = function (configuration?: Configurat
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
-            if (name !== undefined) {
-                localVarQueryParameter['name'] = name;
-            }
-
-            if (description !== undefined) {
-                localVarQueryParameter['description'] = description;
+            if (nameOrDescription !== undefined) {
+                localVarQueryParameter['name_or_description'] = nameOrDescription;
             }
 
             if (city !== undefined) {
@@ -1388,8 +1487,7 @@ export const ApiSitesApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary Obtener un listado de sitios históricos filtrado y paginado.
-         * @param {string} [name] 
-         * @param {string} [description] 
+         * @param {string} [nameOrDescription] 
          * @param {string} [city] 
          * @param {number | null} [province] 
          * @param {Array<number>} [tags] 
@@ -1403,8 +1501,8 @@ export const ApiSitesApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async getAllSites(name?: string, description?: string, city?: string, province?: number | null, tags?: Array<number>, orderBy?: GetAllSitesOrderByEnum, lat?: number | null, lon?: number | null, radius?: number | null, favorite?: boolean, page?: number, perPage?: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<SitesListResponse>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.getAllSites(name, description, city, province, tags, orderBy, lat, lon, radius, favorite, page, perPage, options);
+        async getAllSites(nameOrDescription?: string, city?: string, province?: number | null, tags?: Array<number>, orderBy?: GetAllSitesOrderByEnum, lat?: number | null, lon?: number | null, radius?: number | null, favorite?: boolean, page?: number, perPage?: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<SitesListResponse>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getAllSites(nameOrDescription, city, province, tags, orderBy, lat, lon, radius, favorite, page, perPage, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['ApiSitesApi.getAllSites']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -1487,7 +1585,7 @@ export const ApiSitesApiFactory = function (configuration?: Configuration, baseP
          * @throws {RequiredError}
          */
         getAllSites(requestParameters: ApiSitesApiGetAllSitesRequest = {}, options?: RawAxiosRequestConfig): AxiosPromise<SitesListResponse> {
-            return localVarFp.getAllSites(requestParameters.name, requestParameters.description, requestParameters.city, requestParameters.province, requestParameters.tags, requestParameters.orderBy, requestParameters.lat, requestParameters.lon, requestParameters.radius, requestParameters.favorite, requestParameters.page, requestParameters.perPage, options).then((request) => request(axios, basePath));
+            return localVarFp.getAllSites(requestParameters.nameOrDescription, requestParameters.city, requestParameters.province, requestParameters.tags, requestParameters.orderBy, requestParameters.lat, requestParameters.lon, requestParameters.radius, requestParameters.favorite, requestParameters.page, requestParameters.perPage, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -1540,9 +1638,7 @@ export interface ApiSitesApiCheckIfSiteIsFavouriteRequest {
  * Request parameters for getAllSites operation in ApiSitesApi.
  */
 export interface ApiSitesApiGetAllSitesRequest {
-    readonly name?: string
-
-    readonly description?: string
+    readonly nameOrDescription?: string
 
     readonly city?: string
 
@@ -1624,7 +1720,7 @@ export class ApiSitesApi extends BaseAPI {
      * @throws {RequiredError}
      */
     public getAllSites(requestParameters: ApiSitesApiGetAllSitesRequest = {}, options?: RawAxiosRequestConfig) {
-        return ApiSitesApiFp(this.configuration).getAllSites(requestParameters.name, requestParameters.description, requestParameters.city, requestParameters.province, requestParameters.tags, requestParameters.orderBy, requestParameters.lat, requestParameters.lon, requestParameters.radius, requestParameters.favorite, requestParameters.page, requestParameters.perPage, options).then((request) => request(this.axios, this.basePath));
+        return ApiSitesApiFp(this.configuration).getAllSites(requestParameters.nameOrDescription, requestParameters.city, requestParameters.province, requestParameters.tags, requestParameters.orderBy, requestParameters.lat, requestParameters.lon, requestParameters.radius, requestParameters.favorite, requestParameters.page, requestParameters.perPage, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**

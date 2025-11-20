@@ -79,7 +79,11 @@ def _build_reviews_query(
     # Filtro por email de usuario
     if user_email and user_email.strip():
         search_term = f"%{user_email}%"
-        query = query.filter(Review.user.email.ilike(search_term))
+        query = (
+            query
+            .join(Review.user)  # <-- importante
+            .filter(User.email.ilike(search_term))
+        )
 
     # Ordenamiento
     if order_by and order_by.strip():

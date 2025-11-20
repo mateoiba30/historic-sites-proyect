@@ -1,10 +1,10 @@
 import { useQuery } from '@tanstack/vue-query'
 import { reviewsApi } from '@/api'
-import { useGetCurrentUserQuery } from '@/api/auth'
+import { getCurrentUserQueryKey, useGetCurrentUserQuery } from '@/api/auth'
 import { computed } from 'vue'
 
 export function getMyReviewsQueryKey() {
-  return ['my-reviews'] as const
+  return [getCurrentUserQueryKey(), 'reviews'] as const
 }
 
 export function useGetMyReviewsQuery() {
