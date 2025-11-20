@@ -9,7 +9,6 @@ Name | Type | Description | Notes
 **email** | **string** |  | [default to undefined]
 **first_name** | **string** |  | [default to undefined]
 **last_name** | **string** |  | [default to undefined]
-**role** | [**Role**](Role.md) |  | [optional] [readonly] [default to undefined]
 
 ## Example
 
@@ -21,7 +20,6 @@ const instance: CurrentUser = {
     email,
     first_name,
     last_name,
-    role,
 };
 ```
 

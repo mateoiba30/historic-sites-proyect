@@ -1,19 +1,21 @@
-# MessageResponse
+# UserReviewsListResponse
 
 
 ## Properties
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**message** | **string** |  | [default to undefined]
+**data** | [**Array&lt;FullReview&gt;**](FullReview.md) |  | [default to undefined]
+**meta** | [**PaginationMeta**](PaginationMeta.md) |  | [default to undefined]
 
 ## Example
 
 ```typescript
-import { MessageResponse } from './api';
+import { UserReviewsListResponse } from './api';
 
-const instance: MessageResponse = {
-    message,
+const instance: UserReviewsListResponse = {
+    data,
+    meta,
 };
 ```
 

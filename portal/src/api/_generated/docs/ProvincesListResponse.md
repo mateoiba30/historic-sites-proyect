@@ -6,7 +6,7 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **data** | [**Array&lt;FullProvince&gt;**](FullProvince.md) |  | [default to undefined]
-**meta** | [**PaginationMeta1**](PaginationMeta1.md) |  | [default to undefined]
+**meta** | [**PaginationMeta**](PaginationMeta.md) |  | [default to undefined]
 
 ## Example
 

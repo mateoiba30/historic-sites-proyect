@@ -9,7 +9,7 @@ if TYPE_CHECKING:
     from .roles import Role
     from .site_events import SiteEvent
     from .users_favourite_sites import UserFavouriteSite
-
+    from .reviews import Review
 
 class User(BaseModel):
     __tablename__ = "users"
@@ -40,6 +40,7 @@ class User(BaseModel):
     favourite_sites: Mapped[List["UserFavouriteSite"]] = relationship(
         "UserFavouriteSite", back_populates="user"
     )
+    reviews: Mapped[List["Review"]] = relationship(back_populates="user")
 
     @property
     def is_admin(self):

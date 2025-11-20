@@ -4,73 +4,14 @@ All URIs are relative to *http://localhost*
 
 |Method | HTTP request | Description|
 |------------- | ------------- | -------------|
-|[**checkIfReviewIsFromUser**](#checkifreviewisfromuser) | **GET** /api/sites/{site_id}/reviews/{review_id}/me | Verificar si una reseña pertenece al usuario autenticado.|
 |[**createReview**](#createreview) | **POST** /api/sites/{site_id}/reviews | Crear una nueva reseña para un sitio histórico.|
 |[**deleteReview**](#deletereview) | **DELETE** /api/sites/{site_id}/reviews/{review_id} | Eliminar una reseña por su ID y el ID del sitio.|
-|[**getAllReviews**](#getallreviews) | **GET** /api/sites/{site_id}/reviews | Obtiene una lista paginada de reseñas para un sitio histórico específico.|
+|[**getAllReviews**](#getallreviews) | **GET** /api/sites/{site_id}/reviews | Obtiene una lista paginada de reseñas aprobadas para un sitio histórico específico.|
+|[**getCurrentUserReviewForSite**](#getcurrentuserreviewforsite) | **GET** /api/sites/{site_id}/reviews/me | Devuelve la reseña del usuario para el sitio.|
 |[**getMyReviews**](#getmyreviews) | **GET** /api/sites/me/reviews | Obtiene una lista de reseñas creadas por el usuario autenticado.|
-|[**getReviewById**](#getreviewbyid) | **GET** /api/sites/{site_id}/reviews/{review_id} | Obtener una reseña por su ID y el ID del sitio.|
-
-# **checkIfReviewIsFromUser**
-> checkIfReviewIsFromUser()
-
-
-### Example
-
-```typescript
-import {
-    ApiReviewsApi,
-    Configuration
-} from './api';
-
-const configuration = new Configuration();
-const apiInstance = new ApiReviewsApi(configuration);
-
-let siteId: number; // (default to undefined)
-let reviewId: number; // (default to undefined)
-
-const { status, data } = await apiInstance.checkIfReviewIsFromUser(
-    siteId,
-    reviewId
-);
-```
-
-### Parameters
-
-|Name | Type | Description  | Notes|
-|------------- | ------------- | ------------- | -------------|
-| **siteId** | [**number**] |  | defaults to undefined|
-| **reviewId** | [**number**] |  | defaults to undefined|
-
-
-### Return type
-
-void (empty response body)
-
-### Authorization
-
-No authorization required
-
-### HTTP request headers
-
- - **Content-Type**: Not defined
- - **Accept**: application/json
-
-
-### HTTP response details
-| Status code | Description | Response headers |
-|-------------|-------------|------------------|
-|**200** | OK |  -  |
-|**404** | Not Found |  -  |
-|**403** | Prohibido. El usuario no tiene permisos suficientes. |  -  |
-|**422** | Token JWT malformado o inválido. |  -  |
-|**401** | No autorizado. Token JWT ausente, inválido o expirado. |  -  |
-|**0** | Default error response |  -  |
-
-[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **createReview**
-> Review createReview(reviewCreate)
+> FullReview createReview(createReview)
 
 
 ### Example
@@ -79,18 +20,18 @@ No authorization required
 import {
     ApiReviewsApi,
     Configuration,
-    ReviewCreate
+    CreateReview
 } from './api';
 
 const configuration = new Configuration();
 const apiInstance = new ApiReviewsApi(configuration);
 
 let siteId: number; // (default to undefined)
-let reviewCreate: ReviewCreate; //
+let createReview: CreateReview; //
 
 const { status, data } = await apiInstance.createReview(
     siteId,
-    reviewCreate
+    createReview
 );
 ```
 
@@ -98,13 +39,13 @@ const { status, data } = await apiInstance.createReview(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
-| **reviewCreate** | **ReviewCreate**|  | |
+| **createReview** | **CreateReview**|  | |
 | **siteId** | [**number**] |  | defaults to undefined|
 
 
 ### Return type
 
-**Review**
+**FullReview**
 
 ### Authorization
 
@@ -123,7 +64,7 @@ No authorization required
 |**201** | Created |  -  |
 |**500** | Internal Server Error |  -  |
 |**404** | Not Found |  -  |
-|**403** | Prohibido. El usuario no tiene permisos suficientes. |  -  |
+|**403** | Forbidden |  -  |
 |**401** | No autorizado. Token JWT ausente, inválido o expirado. |  -  |
 |**0** | Default error response |  -  |
 
@@ -244,19 +185,72 @@ No authorization required
 ### HTTP response details
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
-|**422** | Token JWT malformado o inválido. |  -  |
+|**422** | Unprocessable Content |  -  |
 |**200** | OK |  -  |
 |**500** | Internal Server Error |  -  |
 |**404** | Not Found |  -  |
 |**400** | Bad Request |  -  |
+|**0** | Default error response |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **getCurrentUserReviewForSite**
+> FullReview getCurrentUserReviewForSite()
+
+
+### Example
+
+```typescript
+import {
+    ApiReviewsApi,
+    Configuration
+} from './api';
+
+const configuration = new Configuration();
+const apiInstance = new ApiReviewsApi(configuration);
+
+let siteId: number; // (default to undefined)
+
+const { status, data } = await apiInstance.getCurrentUserReviewForSite(
+    siteId
+);
+```
+
+### Parameters
+
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **siteId** | [**number**] |  | defaults to undefined|
+
+
+### Return type
+
+**FullReview**
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+|**200** | OK |  -  |
+|**404** | Not Found |  -  |
 |**403** | Prohibido. El usuario no tiene permisos suficientes. |  -  |
+|**422** | Token JWT malformado o inválido. |  -  |
 |**401** | No autorizado. Token JWT ausente, inválido o expirado. |  -  |
 |**0** | Default error response |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **getMyReviews**
-> ReviewsListResponse getMyReviews()
+> UserReviewsListResponse getMyReviews()
 
 
 ### Example
@@ -295,7 +289,7 @@ const { status, data } = await apiInstance.getMyReviews(
 
 ### Return type
 
-**ReviewsListResponse**
+**UserReviewsListResponse**
 
 ### Authorization
 
@@ -314,65 +308,6 @@ No authorization required
 |**200** | OK |  -  |
 |**500** | Internal Server Error |  -  |
 |**403** | Prohibido. El usuario no tiene permisos suficientes. |  -  |
-|**401** | No autorizado. Token JWT ausente, inválido o expirado. |  -  |
-|**0** | Default error response |  -  |
-
-[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
-
-# **getReviewById**
-> Review getReviewById()
-
-
-### Example
-
-```typescript
-import {
-    ApiReviewsApi,
-    Configuration
-} from './api';
-
-const configuration = new Configuration();
-const apiInstance = new ApiReviewsApi(configuration);
-
-let siteId: number; // (default to undefined)
-let reviewId: string; // (default to undefined)
-
-const { status, data } = await apiInstance.getReviewById(
-    siteId,
-    reviewId
-);
-```
-
-### Parameters
-
-|Name | Type | Description  | Notes|
-|------------- | ------------- | ------------- | -------------|
-| **siteId** | [**number**] |  | defaults to undefined|
-| **reviewId** | [**string**] |  | defaults to undefined|
-
-
-### Return type
-
-**Review**
-
-### Authorization
-
-No authorization required
-
-### HTTP request headers
-
- - **Content-Type**: Not defined
- - **Accept**: application/json
-
-
-### HTTP response details
-| Status code | Description | Response headers |
-|-------------|-------------|------------------|
-|**200** | OK |  -  |
-|**500** | Internal Server Error |  -  |
-|**403** | Forbidden |  -  |
-|**404** | Not Found |  -  |
-|**422** | Token JWT malformado o inválido. |  -  |
 |**401** | No autorizado. Token JWT ausente, inválido o expirado. |  -  |
 |**0** | Default error response |  -  |
 

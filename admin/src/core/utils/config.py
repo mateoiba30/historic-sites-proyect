@@ -7,7 +7,7 @@ class Config:
     TESTING = False
 
     SECRET_KEY = getenv("SECRET_KEY")
-    PAGINATION_SIZE=int(getenv("PAGINATION_SIZE", 24))
+    PAGINATION_SIZE=int(getenv("PAGINATION_SIZE", "24"))
 
     # OAuth Google:
     GOOGLE_CLIENT_ID = getenv("GOOGLE_CLIENT_ID")

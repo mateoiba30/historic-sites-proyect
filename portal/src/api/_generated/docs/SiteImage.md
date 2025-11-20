@@ -5,12 +5,12 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**id** | **number** |  | [optional] [default to undefined]
-**image_url** | **any** |  | [optional] [default to undefined]
+**id** | **number** |  | [default to undefined]
 **title** | **string** |  | [default to undefined]
-**description** | **string** |  | [optional] [default to undefined]
-**is_cover** | **boolean** |  | [optional] [default to false]
-**order** | **number** |  | [optional] [default to 0]
+**description** | **string** |  | [default to undefined]
+**is_cover** | **boolean** |  | [default to undefined]
+**order** | **number** |  | [default to undefined]
+**image_url** | **string** |  | [readonly] [default to undefined]
 
 ## Example
 
@@ -19,11 +19,11 @@ import { SiteImage } from './api';
 
 const instance: SiteImage = {
     id,
-    image_url,
     title,
     description,
     is_cover,
     order,
+    image_url,
 };
 ```
 

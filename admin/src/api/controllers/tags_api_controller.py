@@ -1,10 +1,9 @@
 from flask_smorest import Blueprint
 from http import HTTPStatus
-from flask import abort
+
+from src.api.schemas.common_schemas import PaginationRequestSchema, ErrorResponseSchema
 from src.api.schemas.tags_schemas import (
     TagsListResponseSchema,
-    ErrorResponseSchema,
-    PaginationRequestSchema,
 )
 from src.core.services.tags_service import get_active_tags_name_asc_paginated
 from src.core.utils.logging_config import get_logger

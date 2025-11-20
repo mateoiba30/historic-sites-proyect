@@ -1,8 +1,13 @@
-from sqlalchemy import Column, Integer, String, Text, DateTime, ForeignKey, Enum
-from sqlalchemy.orm import relationship
-from sqlalchemy.sql import func
-from src.core.utils.db import db
+from datetime import datetime, UTC
 import enum
+from typing import TYPE_CHECKING
+from sqlalchemy.orm import relationship, Mapped, mapped_column
+
+from src.core.utils.db import db, BaseModel
+
+if TYPE_CHECKING:
+    from .sites import Site
+    from .users import User
 
 
 class ReviewStatus(enum.Enum):
@@ -11,24 +16,55 @@ class ReviewStatus(enum.Enum):
     REJECTED = "rejected"
 
 
-class Review(db.Model):
+class Review(BaseModel):
     __tablename__ = 'reviews'
 
-    id = Column(Integer, primary_key=True)
-    site_id = Column(Integer, ForeignKey('sites.id'), nullable=False)
-    user_email = Column(String(200), nullable=False)
-    rating = Column(Integer, nullable=False)  # 1-5 stars
-    content = Column(Text, nullable=False)
-    status = Column(Enum(ReviewStatus), default=ReviewStatus.PENDING, nullable=False)
-    rejection_reason = Column(Text, nullable=True)
-    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
-    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
+    id: Mapped[int] = mapped_column(db.BigInteger, primary_key=True, autoincrement=True)
 
-    # Relationships
-    site = relationship("Site", back_populates="reviews")
+    site_id: Mapped[int] = mapped_column(
+        db.BigInteger,
+        db.ForeignKey("sites.id", ondelete="CASCADE", onupdate="CASCADE"),
+        nullable=False,
+    )
 
-    def __repr__(self):
-        return f'<Review {self.id}: {self.user_email} - {self.rating} stars>'
+    user_id: Mapped[int] = mapped_column(
+        db.BigInteger,
+        db.ForeignKey("users.id", ondelete="CASCADE", onupdate="CASCADE"),
+        nullable=False,
+    )
+
+    rating: Mapped[int] = mapped_column(db.Integer, nullable=False)
+
+    content: Mapped[str] = mapped_column(db.Text, nullable=False)
+
+    status: Mapped[ReviewStatus] = mapped_column(
+        db.Enum(ReviewStatus, name="review_status"),
+        default=ReviewStatus.PENDING,
+        nullable=False
+    )
+
+    rejection_reason: Mapped[str | None] = mapped_column(db.String(200), nullable=True)
+
+    created_at: Mapped[datetime] = mapped_column(
+        db.DateTime(timezone=True), default=lambda: datetime.now(UTC), nullable=False
+    )
+
+    updated_at: Mapped[datetime] = mapped_column(
+        db.DateTime(timezone=True),
+        default=lambda: datetime.now(UTC),
+        onupdate=lambda: datetime.now(UTC),
+        nullable=False,
+    )
+
+    #
+    # Relaciones:
+
+    site: Mapped["Site"] = relationship("Site", back_populates="reviews")
+
+    user: Mapped["User"] = relationship("User", back_populates="reviews")
+
+    #
+    # Propiedades:
 
     @property
     def is_approved(self):
