@@ -6,6 +6,7 @@ import Text from './Text.vue'
 import { Input } from '@/components/ui/input/index'
 import { Button } from '@/components/ui/button/index'
 
+
 const router = useRouter()
 const searchTerm = ref('')
 
@@ -26,6 +27,7 @@ function scrollToHighlights() {
     highlights.scrollIntoView({ behavior: 'smooth' })
   }
 }
+
 </script>
 
 <template>

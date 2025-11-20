@@ -11,7 +11,7 @@ export function getAllProvincesQueryKey(
   return ['provinces', params] as const
 }
 
-export function useGetAllProveincesQuery(
+export function useGetAllProvincesQuery(
   params: MaybeRefOrGetter<ApiProvincesApiGetAllProvincesRequest> = { page: 1, perPage: 24 },
 ) {
   return useQuery({
