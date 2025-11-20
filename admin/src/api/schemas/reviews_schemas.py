@@ -1,18 +1,23 @@
 import marshmallow as ma
 from marshmallow import validate
+from marshmallow_sqlalchemy import SQLAlchemyAutoSchema, auto_field
+from numpy.lib.recfunctions import require_fields
 
+from src.api.schemas.user_schemas import CurrentUserSchema
+from src.core.models.reviews import Review
 from src.api.schemas.common_schemas import PaginationMetaSchema
 
-
-class ReviewCreateSchema(ma.Schema):
-    rating = ma.fields.Int(
-        required=True,
-        validate=validate.OneOf([1, 2, 3, 4, 5], error="Must be between 1 and 5"),
-    )
-    content = ma.fields.Str(required=False, allow_none=True, load_default="")
-
+class CreateReviewSchema(SQLAlchemyAutoSchema):
     class Meta:
-        ordered = True
+        model = Review
+        fields = (
+            "rating",
+            "content",
+        )
+
+    rating = auto_field(
+        validate=validate.Range(min=1, max=5, error="Debe ser un entero entre 1 y 5"),
+    )
 
 
 class ReviewRequestSchema(ma.Schema):
@@ -27,41 +32,54 @@ class ReviewRequestSchema(ma.Schema):
         ordered = True
 
 
-class ReviewSchema(ma.Schema):
-    id = ma.fields.Int(required=True)
-    site_id = ma.fields.Int(required=True)
-    rating = ma.fields.Int(
-        required=True,
-        validate=validate.OneOf(
-            [1, 2, 3, 4, 5], error="Rating must be between 1 and 5"
-        ),
-    )
-    comment = ma.fields.Str(required=False, allow_none=True)
-    inserted_at = ma.fields.DateTime(required=True)
-    updated_at = ma.fields.DateTime(required=True)
+class PartialReviewSchema(SQLAlchemyAutoSchema):
+    class Meta:
+        model = Review
+        load_instance = True
+        include_relationships = False
+        fields = (
+            "id",
+            "rating",
+            "content",
+            "created_at",
+            "user",
+        )
+
+    id = auto_field(dump_only=True, required=True)
+    status = auto_field(dump_only=True, required=True)
+    created_at = ma.fields.DateTime(dump_only=True, required=True)
+    user = ma.fields.Nested(CurrentUserSchema, dump_only=True, required=True)
+
+
+class FullReviewSchema(SQLAlchemyAutoSchema):
+    class Meta:
+        model = Review
+        load_instance = True
+        include_relationships = False
+        fields = (
+            "id",
+            "rating",
+            "content",
+            "status",
+            "rejection_reason",
+            "created_at",
+        )
+
+    id = auto_field(dump_only=True, required=True)
+    status = auto_field(dump_only=True, required=True)
+    created_at = ma.fields.DateTime(dump_only=True, required=True)
+
+
+class ReviewsListResponseSchema(ma.Schema):
+    data = ma.fields.List(ma.fields.Nested(PartialReviewSchema), required=True)
+    meta = ma.fields.Nested(PaginationMetaSchema, required=True)
 
     class Meta:
         ordered = True
 
-    @ma.pre_dump
-    def transform_data(self, data, **kwargs):
-        """Transforma los datos del modelo Review al formato esperado por el esquema"""
-        if hasattr(data, "status"):
-            review_dict = {
-                "id": data.id,
-                "site_id": data.site_id,
-                "rating": data.rating,
-                "comment": data.content,  # Mapear content a comment
-                "inserted_at": data.created_at,  # Mapear created_at a inserted_at
-                "updated_at": data.updated_at,
-            }
-            return review_dict
-        return data
 
-
-
-class ReviewsListResponseSchema(ma.Schema):
-    data = ma.fields.List(ma.fields.Nested(ReviewSchema), required=True)
+class UserReviewsListResponseSchema(ma.Schema):
+    data = ma.fields.List(ma.fields.Nested(FullReviewSchema), required=True)
     meta = ma.fields.Nested(PaginationMetaSchema, required=True)
 
     class Meta:

@@ -1,6 +1,7 @@
 import logging
 from datetime import datetime, timezone
 from typing import Optional
+from sqlalchemy.orm import joinedload
 from src.core.models.feature_flags import FeatureFlag
 from src.core.utils.db import db
 
@@ -12,12 +13,12 @@ def get_flag(name_flag: str) -> Optional[FeatureFlag]:
     Retorna el flag correspondiente al nombre pasado como parámetro
     Si el mismo existe
     """
-    return db.session.query(FeatureFlag).filter_by(name=name_flag).first()
+    return db.session.query(FeatureFlag).options(joinedload(FeatureFlag.updater)).filter_by(name=name_flag).first()
 
 
 def list_flags() -> list[FeatureFlag]:
-    # Retorna todos los feature flags existentes
-    return db.session.query(FeatureFlag).all()
+    # Retorna todos los feature flags existentes con la relación del usuario que los modificó
+    return db.session.query(FeatureFlag).options(joinedload(FeatureFlag.updater)).all()
 
 
 def toggle_flag(flag: FeatureFlag, user_id: int, maintenance_message: Optional[str] = None) -> FeatureFlag:
@@ -26,7 +27,27 @@ def toggle_flag(flag: FeatureFlag, user_id: int, maintenance_message: Optional[s
     Dependiendo del flag, incluye mensaje de mantenimiento o no
     """
     old_state = flag.is_active
-    flag.is_active = not flag.is_active  # Invertimos el estado del flag
+    new_state = not flag.is_active  # Estado al que vamos a cambiar
+
+    # Validar que maintenance_message sea obligatorio al activar portal_maintenance_mode
+    if flag.name == "portal_maintenance_mode" and not old_state and new_state:
+        if not maintenance_message or not maintenance_message.strip():
+            raise ValueError("El mensaje de mantenimiento es obligatorio al activar el modo de mantenimiento del portal.")
+        
+        # Validar longitud máxima del mensaje (255 caracteres)
+        if len(maintenance_message.strip()) > 255:
+            raise ValueError("El mensaje de mantenimiento no puede exceder 255 caracteres.")
+    
+    # Validar que maintenance_message sea obligatorio al activar admin_maintenance_mode
+    if flag.name == "admin_maintenance_mode" and not old_state and new_state:
+        if not maintenance_message or not maintenance_message.strip():
+            raise ValueError("El mensaje de mantenimiento es obligatorio al activar el modo de mantenimiento del sistema de administración.")
+        
+        # Validar longitud máxima del mensaje (255 caracteres)
+        if len(maintenance_message.strip()) > 255:
+            raise ValueError("El mensaje de mantenimiento no puede exceder 255 caracteres.")
+
+    flag.is_active = new_state  # Invertimos el estado del flag
 
     # Actualizamos el mensaje de mantenimiento solo si se recibe uno como parámetro, sino se usa el default
     if maintenance_message is not None:

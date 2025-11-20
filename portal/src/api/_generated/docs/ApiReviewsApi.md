@@ -6,12 +6,12 @@ All URIs are relative to *http://localhost*
 |------------- | ------------- | -------------|
 |[**createReview**](#createreview) | **POST** /api/sites/{site_id}/reviews | Crear una nueva reseña para un sitio histórico.|
 |[**deleteReview**](#deletereview) | **DELETE** /api/sites/{site_id}/reviews/{review_id} | Eliminar una reseña por su ID y el ID del sitio.|
-|[**getAllReviews**](#getallreviews) | **GET** /api/sites/{site_id}/reviews | Obtiene una lista paginada de reseñas para un sitio histórico específico.|
-|[**getCurrentUserReviewForSite**](#getcurrentuserreviewforsite) | **GET** /api/sites/{site_id}/reviews/me | Verificar si una reseña pertenece al usuario autenticado.|
+|[**getAllReviews**](#getallreviews) | **GET** /api/sites/{site_id}/reviews | Obtiene una lista paginada de reseñas aprobadas para un sitio histórico específico.|
+|[**getCurrentUserReviewForSite**](#getcurrentuserreviewforsite) | **GET** /api/sites/{site_id}/reviews/me | Devuelve la reseña del usuario para el sitio.|
 |[**getMyReviews**](#getmyreviews) | **GET** /api/sites/me/reviews | Obtiene una lista de reseñas creadas por el usuario autenticado.|
 
 # **createReview**
-> Review createReview(reviewCreate)
+> FullReview createReview(createReview)
 
 
 ### Example
@@ -20,18 +20,18 @@ All URIs are relative to *http://localhost*
 import {
     ApiReviewsApi,
     Configuration,
-    ReviewCreate
+    CreateReview
 } from './api';
 
 const configuration = new Configuration();
 const apiInstance = new ApiReviewsApi(configuration);
 
 let siteId: number; // (default to undefined)
-let reviewCreate: ReviewCreate; //
+let createReview: CreateReview; //
 
 const { status, data } = await apiInstance.createReview(
     siteId,
-    reviewCreate
+    createReview
 );
 ```
 
@@ -39,13 +39,13 @@ const { status, data } = await apiInstance.createReview(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
-| **reviewCreate** | **ReviewCreate**|  | |
+| **createReview** | **CreateReview**|  | |
 | **siteId** | [**number**] |  | defaults to undefined|
 
 
 ### Return type
 
-**Review**
+**FullReview**
 
 ### Authorization
 
@@ -64,7 +64,7 @@ No authorization required
 |**201** | Created |  -  |
 |**500** | Internal Server Error |  -  |
 |**404** | Not Found |  -  |
-|**403** | Prohibido. El usuario no tiene permisos suficientes. |  -  |
+|**403** | Forbidden |  -  |
 |**401** | No autorizado. Token JWT ausente, inválido o expirado. |  -  |
 |**0** | Default error response |  -  |
 
@@ -195,7 +195,7 @@ No authorization required
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **getCurrentUserReviewForSite**
-> Review getCurrentUserReviewForSite()
+> FullReview getCurrentUserReviewForSite()
 
 
 ### Example
@@ -225,7 +225,7 @@ const { status, data } = await apiInstance.getCurrentUserReviewForSite(
 
 ### Return type
 
-**Review**
+**FullReview**
 
 ### Authorization
 
@@ -250,7 +250,7 @@ No authorization required
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **getMyReviews**
-> ReviewsListResponse getMyReviews()
+> UserReviewsListResponse getMyReviews()
 
 
 ### Example
@@ -289,7 +289,7 @@ const { status, data } = await apiInstance.getMyReviews(
 
 ### Return type
 
-**ReviewsListResponse**
+**UserReviewsListResponse**
 
 ### Authorization
 

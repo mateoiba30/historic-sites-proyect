@@ -16,7 +16,7 @@ const props = defineProps<{
     :aria-label="`Ver sitio '${site.name}'`"
   >
     <Card
-      class="group w-full h-full overflow-hidden hover:border-primary transition-border duration-300 mb-1 py-0 gap-0"
+      class="group w-full h-full overflow-hidden hover:border-primary transition-border duration-300 py-0 gap-0"
     >
       <div class="relative w-full aspect-video bg-muted/50 overflow-hidden">
         <img
@@ -32,12 +32,12 @@ const props = defineProps<{
           {{ site.name }}
         </CardTitle>
 
-        <Text variant="muted-sm" class="block mb-2"> {{ site.city }}, {{ site.province }} </Text>
+        <Text variant="muted-sm" class="block mb-2.5 truncate"> {{ site.city }}, {{ site.province }} </Text>
 
         <div v-if="site.rating_amount > 0" class="flex items-center text-sm text-primary">
           <Star class="w-4 h-4 fill-primary me-1" />
           <Text variant="p" class="font-medium">
-            {{ site.rating_avg }}
+            {{ site.rating_avg.toFixed(1) }}
           </Text>
           <Text variant="muted-sm" class="ms-1">({{ site.rating_amount }})</Text>
         </div>

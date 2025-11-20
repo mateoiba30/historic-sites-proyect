@@ -10,11 +10,10 @@ from src.api.schemas.sites_schemas import (
     SiteFavouriteRequestSchema,
     SiteViewRequestSchema,
 )
-from src.api.schemas.common_schemas import ErrorResponseSchema, MessageResponseSchema
+from src.api.schemas.common_schemas import ErrorResponseSchema
 from src.core.services.sites.sites_service import (
     get_sites_filtered,
     get_site_by_id,
-    create_site,
     add_site_to_favourites,
     remove_site_from_favourites,
     get_user_favourite_sites,
@@ -22,7 +21,7 @@ from src.core.services.sites.sites_service import (
 )
 from src.core.services.sites.site_views_service import mark_viewed_site
 from src.api.decorators.jwt_decorators import jwt_protected
-from flask_jwt_extended import verify_jwt_in_request, get_jwt_identity
+from flask_jwt_extended import verify_jwt_in_request, get_jwt_identity, current_user
 from src.core.utils.logging_config import get_logger
 
 logger = get_logger(__name__)

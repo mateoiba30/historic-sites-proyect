@@ -5,7 +5,7 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**data** | [**Array&lt;Review&gt;**](Review.md) |  | [default to undefined]
+**data** | [**Array&lt;PartialReview&gt;**](PartialReview.md) |  | [default to undefined]
 **meta** | [**PaginationMeta**](PaginationMeta.md) |  | [default to undefined]
 
 ## Example
