@@ -36,7 +36,7 @@ const author = computed(() => {
 const formattedDate = computed(() => {
   return new Date(props.review.created_at).toLocaleDateString('es-AR', {
     year: 'numeric',
-    month: 'short',
+    month: '2-digit',
     day: 'numeric',
   })
 })

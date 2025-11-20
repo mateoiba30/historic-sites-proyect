@@ -2,7 +2,6 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import L from 'leaflet'
 import Text from '@/components/Text.vue'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 
 import markerIcon2xUrl from 'leaflet/dist/images/marker-icon-2x.png'
 import markerIconUrl from 'leaflet/dist/images/marker-icon.png'
@@ -58,13 +57,16 @@ const renderMarker = () => {
   }
 
   const tooltipText = props.shortDescription?.trim() || 'Ubicación del sitio histórico'
-  
+
   markerInstance.value
-    .bindTooltip(`<strong>${props.name}</strong><br/><span>${tooltipText}</span>`, {
-      direction: 'top',
-      opacity: 0.9,
-      sticky: true,
-    })
+    .bindTooltip(
+      `<p class="truncate" style="max-width: max(60ch, 150px); "><strong>${props.name}</strong><br/><span>${tooltipText}</span></p>`,
+      {
+        direction: 'top',
+        opacity: 0.9,
+        sticky: true,
+      },
+    )
     .openTooltip()
 
   // verificar si dejamos el popup
@@ -89,8 +91,7 @@ const initializeMap = () => {
     })
 
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution:
-        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
     }).addTo(mapInstance.value as L.Map)
   }
 
@@ -139,27 +140,23 @@ watch(
 
 <template>
   <section class="mb-8" aria-labelledby="site-map-title">
-    <Card>
-      <CardHeader>
-        <CardTitle id="site-map-title" class="text-xl text-foreground">Mapa del sitio</CardTitle>
-        <Text variant="muted" class="mt-1"
-          >Ubicación aproximada dentro de la localidad mostrada.</Text
-        >
-      </CardHeader>
-      <CardContent>
-        <div
-          v-if="hasCoordinates"
-          ref="mapContainerRef"
-          class="w-full rounded-md border border-border overflow-hidden"
-          style="height: 320px"
-          role="presentation"
-          aria-label="Mapa con la ubicación del sitio"
-        />
-        <div v-else class="text-center py-8">
-          <Text variant="muted">Aún no hay coordenadas disponibles para este sitio.</Text>
-        </div>
-      </CardContent>
-    </Card>
+    <Text variant="h2" as="h3" class="mb-3">Ubicación</Text>
+
+    <template v-if="hasCoordinates">
+      <div
+        ref="mapContainerRef"
+        class="w-full rounded-md border border-border overflow-hidden"
+        style="height: 400px"
+        role="presentation"
+        aria-label="Mapa con la ubicación del sitio"
+      />
+      <Text variant="muted-sm" class="mt-1.5">
+        Ubicación aproximada dentro de la localidad mostrada.</Text
+      >
+    </template>
+    <div v-else class="text-center py-8">
+      <Text variant="muted">Aún no hay coordenadas disponibles para este sitio.</Text>
+    </div>
   </section>
 </template>
 
@@ -169,4 +166,3 @@ watch(
   height: 100%;
 }
 </style>
-
