@@ -55,11 +55,7 @@ function openReviewForm() {
     </Button>
   </div>
 
-  <CreateReviewCard
-    v-if="showReviewForm && !data"
-    :site
-    @cancel="showReviewForm = false"
-  />
+  <CreateReviewCard v-if="showReviewForm && !data" :site @cancel="showReviewForm = false" />
 
   <template v-if="data">
     <Text variant="h3" as="h4" class="mb-3 mt-4">Tu reseña</Text>

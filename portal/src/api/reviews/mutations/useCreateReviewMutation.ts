@@ -2,6 +2,7 @@ import { reviewsApi } from '@/api'
 import type { ApiReviewsApiCreateReviewRequest } from '@/api/_generated'
 import { useMutation, useQueryClient } from '@tanstack/vue-query'
 import { getUserReviewQueryKey } from '../queries/useGetUserReviewQuery'
+import { toast } from 'vue-sonner'
 
 export function useCreateReviewMutation() {
   const queryClient = useQueryClient()
@@ -14,6 +15,13 @@ export function useCreateReviewMutation() {
 
     onSuccess(newReview, createReviewRequest) {
       queryClient.setQueryData(getUserReviewQueryKey(createReviewRequest.siteId), newReview)
+      toast.success('Reseña creada con éxito')
     },
+
+    onError(error) {
+      toast.error('Ocurrió un error al crear la reseña', {
+        description: error.message,
+      })
+    }
   })
 }
