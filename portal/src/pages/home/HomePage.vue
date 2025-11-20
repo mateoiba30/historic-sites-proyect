@@ -38,13 +38,13 @@ const favorites = useGetFavoriteSitesQuery({ perPage: 10, page: 1 })
     <ContentSection
       title="Más visitados"
       :sites="mostViewed"
-      :view-all-route="{ name: 'sites.index', query: { sort: 'visits' } }"
+      :view-all-route="{ name: 'sites.index', query: { orderBy: 'most_viewed' } }"
     />
 
     <ContentSection
       title="Mejor puntuados"
       :sites="betterRating"
-      :view-all-route="{ name: 'sites.index', query: { sort: 'rating' } }"
+      :view-all-route="{ name: 'sites.index', query: { orderBy: 'rating-5-1' } }"
     />
 
     <div id="favorites">
@@ -52,7 +52,7 @@ const favorites = useGetFavoriteSitesQuery({ perPage: 10, page: 1 })
         v-if="authStore.isAuthenticated"
         title="Favoritos"
         :sites="favorites"
-        :view-all-route="{ name: 'sites.index', query: { filter: 'favorites' } }"
+        :view-all-route="{ name: 'sites.index', query: { favorites: 'true'} }"
       />
       <section v-else-if="!authStore.isFetchingUser" class="mb-10">
         <Text variant="h3" class="mb-4 text-2xl font-semibold"> Tus favoritos </Text>
@@ -73,7 +73,7 @@ const favorites = useGetFavoriteSitesQuery({ perPage: 10, page: 1 })
     <ContentSection
       title="Recientemente agregados"
       :sites="recent"
-      :view-all-route="{ name: 'sites.index', query: { sort: 'recent' } }"
+      :view-all-route="{ name: 'sites.index', query: { orderBy: 'latest' } }"
     />
   </div>
 </template>
