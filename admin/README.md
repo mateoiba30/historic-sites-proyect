@@ -1,4 +1,4 @@
-# histori.ar.
+# histori.ar
 
 ## Diagrama de la base de datos
 
