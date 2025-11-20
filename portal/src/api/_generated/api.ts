@@ -23,12 +23,15 @@ import type { RequestArgs } from './base';
 // @ts-ignore
 import { BASE_PATH, COLLECTION_FORMATS, BaseAPI, RequiredError, operationServerMap } from './base';
 
+export interface CreateReview {
+    'rating': number;
+    'content': string;
+}
 export interface CurrentUser {
     'id'?: number;
     'email': string;
     'first_name': string;
     'last_name': string;
-    'role'?: Role;
 }
 export interface ErrorDetail {
     'code': string;
@@ -45,6 +48,23 @@ export interface FullProvince {
     'created_at'?: string;
     'updated_at'?: string;
 }
+export interface FullReview {
+    'id': number;
+    'rating': number;
+    'content': string;
+    'status': FullReviewStatusEnum;
+    'rejection_reason'?: string | null;
+    'created_at': string;
+}
+
+export const FullReviewStatusEnum = {
+    Pending: 'PENDING',
+    Approved: 'APPROVED',
+    Rejected: 'REJECTED'
+} as const;
+
+export type FullReviewStatusEnum = typeof FullReviewStatusEnum[keyof typeof FullReviewStatusEnum];
+
 export interface FullTag {
     'id'?: number;
     'name': string;
@@ -85,50 +105,20 @@ export interface PaginationMetadata {
     'previous_page'?: number;
     'next_page'?: number;
 }
+export interface PartialReview {
+    'id': number;
+    'rating': number;
+    'content': string;
+    'created_at': string;
+    'user': CurrentUser;
+}
 export interface ProvincesListResponse {
     'data': Array<FullProvince>;
     'meta': PaginationMeta;
 }
-export interface Review {
-    'id': number;
-    'site_id': number;
-    'rating': ReviewRatingEnum;
-    'comment'?: string | null;
-    'inserted_at': string;
-    'updated_at': string;
-}
-
-export const ReviewRatingEnum = {
-    NUMBER_1: 1,
-    NUMBER_2: 2,
-    NUMBER_3: 3,
-    NUMBER_4: 4,
-    NUMBER_5: 5
-} as const;
-
-export type ReviewRatingEnum = typeof ReviewRatingEnum[keyof typeof ReviewRatingEnum];
-
-export interface ReviewCreate {
-    'rating': ReviewCreateRatingEnum;
-    'content'?: string | null;
-}
-
-export const ReviewCreateRatingEnum = {
-    NUMBER_1: 1,
-    NUMBER_2: 2,
-    NUMBER_3: 3,
-    NUMBER_4: 4,
-    NUMBER_5: 5
-} as const;
-
-export type ReviewCreateRatingEnum = typeof ReviewCreateRatingEnum[keyof typeof ReviewCreateRatingEnum];
-
 export interface ReviewsListResponse {
-    'data': Array<Review>;
+    'data': Array<PartialReview>;
     'meta': PaginationMeta;
-}
-export interface Role {
-    'name': string;
 }
 export interface Site {
     'id': number;
@@ -596,15 +586,15 @@ export const ApiReviewsApiAxiosParamCreator = function (configuration?: Configur
          * 
          * @summary Crear una nueva reseña para un sitio histórico.
          * @param {number} siteId 
-         * @param {ReviewCreate} reviewCreate 
+         * @param {CreateReview} createReview 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        createReview: async (siteId: number, reviewCreate: ReviewCreate, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        createReview: async (siteId: number, createReview: CreateReview, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'siteId' is not null or undefined
             assertParamExists('createReview', 'siteId', siteId)
-            // verify required parameter 'reviewCreate' is not null or undefined
-            assertParamExists('createReview', 'reviewCreate', reviewCreate)
+            // verify required parameter 'createReview' is not null or undefined
+            assertParamExists('createReview', 'createReview', createReview)
             const localVarPath = `/api/sites/{site_id}/reviews`
                 .replace(`{${"site_id"}}`, encodeURIComponent(String(siteId)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
@@ -625,7 +615,7 @@ export const ApiReviewsApiAxiosParamCreator = function (configuration?: Configur
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
-            localVarRequestOptions.data = serializeDataIfNeeded(reviewCreate, localVarRequestOptions, configuration)
+            localVarRequestOptions.data = serializeDataIfNeeded(createReview, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -821,12 +811,12 @@ export const ApiReviewsApiFp = function(configuration?: Configuration) {
          * 
          * @summary Crear una nueva reseña para un sitio histórico.
          * @param {number} siteId 
-         * @param {ReviewCreate} reviewCreate 
+         * @param {CreateReview} createReview 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async createReview(siteId: number, reviewCreate: ReviewCreate, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Review>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.createReview(siteId, reviewCreate, options);
+        async createReview(siteId: number, createReview: CreateReview, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<FullReview>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.createReview(siteId, createReview, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['ApiReviewsApi.createReview']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -869,7 +859,7 @@ export const ApiReviewsApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async getCurrentUserReviewForSite(siteId: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Review>> {
+        async getCurrentUserReviewForSite(siteId: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<FullReview>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.getCurrentUserReviewForSite(siteId, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['ApiReviewsApi.getCurrentUserReviewForSite']?.[localVarOperationServerIndex]?.url;
@@ -907,8 +897,8 @@ export const ApiReviewsApiFactory = function (configuration?: Configuration, bas
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        createReview(requestParameters: ApiReviewsApiCreateReviewRequest, options?: RawAxiosRequestConfig): AxiosPromise<Review> {
-            return localVarFp.createReview(requestParameters.siteId, requestParameters.reviewCreate, options).then((request) => request(axios, basePath));
+        createReview(requestParameters: ApiReviewsApiCreateReviewRequest, options?: RawAxiosRequestConfig): AxiosPromise<FullReview> {
+            return localVarFp.createReview(requestParameters.siteId, requestParameters.createReview, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -937,7 +927,7 @@ export const ApiReviewsApiFactory = function (configuration?: Configuration, bas
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        getCurrentUserReviewForSite(requestParameters: ApiReviewsApiGetCurrentUserReviewForSiteRequest, options?: RawAxiosRequestConfig): AxiosPromise<Review> {
+        getCurrentUserReviewForSite(requestParameters: ApiReviewsApiGetCurrentUserReviewForSiteRequest, options?: RawAxiosRequestConfig): AxiosPromise<FullReview> {
             return localVarFp.getCurrentUserReviewForSite(requestParameters.siteId, options).then((request) => request(axios, basePath));
         },
         /**
@@ -959,7 +949,7 @@ export const ApiReviewsApiFactory = function (configuration?: Configuration, bas
 export interface ApiReviewsApiCreateReviewRequest {
     readonly siteId: number
 
-    readonly reviewCreate: ReviewCreate
+    readonly createReview: CreateReview
 }
 
 /**
@@ -1018,7 +1008,7 @@ export class ApiReviewsApi extends BaseAPI {
      * @throws {RequiredError}
      */
     public createReview(requestParameters: ApiReviewsApiCreateReviewRequest, options?: RawAxiosRequestConfig) {
-        return ApiReviewsApiFp(this.configuration).createReview(requestParameters.siteId, requestParameters.reviewCreate, options).then((request) => request(this.axios, this.basePath));
+        return ApiReviewsApiFp(this.configuration).createReview(requestParameters.siteId, requestParameters.createReview, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**

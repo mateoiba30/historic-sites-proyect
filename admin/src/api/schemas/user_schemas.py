@@ -22,9 +22,7 @@ class CurrentUserSchema(SQLAlchemyAutoSchema):
         model = User
         load_instance = True
         include_relationships = False
-        fields = ("id", "email", "first_name", "last_name", "role")
-
-    role = ma.fields.Nested(RoleSchema, dump_only=True)
+        fields = ("id", "email", "first_name", "last_name")
 
 
 class NextURLQuerySchema(ma.Schema):

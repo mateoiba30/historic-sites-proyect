@@ -4,23 +4,24 @@ from wtforms import (
     SelectField,
     DateField,
 )
-from wtforms.validators import Length, Optional, Email
+from wtforms.validators import Length, Optional
 from src.web.utils.form_filters import converter_builder
 
+from src.core.models.reviews import ReviewStatus
 from src.core.services.sites.sites_service import get_active_sites
 
 
 class FilterReviewsForm(FlaskForm):
     """Formulario de filtros para reseñas"""
-    
+
     # Estado (Pendiente/Aprobada/Rechazada)
     status = SelectField(
         "Estado",
         choices=[
             ("", "Todos los estados"),
-            ("pending", "Pendiente"),
-            ("approved", "Aprobada"),
-            ("rejected", "Rechazada"),
+            (ReviewStatus.PENDING.value, "Pendiente"),
+            (ReviewStatus.APPROVED.value, "Aprobada"),
+            (ReviewStatus.REJECTED.value, "Rechazada"),
         ],
         default="",
     )
@@ -50,16 +51,10 @@ class FilterReviewsForm(FlaskForm):
 
     # Fecha (rango desde/hasta)
     created_at_from = DateField(
-        "Fecha desde", 
-        validators=[Optional()], 
-        format="%Y-%m-%d"
+        "Fecha desde", validators=[Optional()], format="%Y-%m-%d"
     )
 
-    created_at_to = DateField(
-        "Fecha hasta", 
-        validators=[Optional()], 
-        format="%Y-%m-%d"
-    )
+    created_at_to = DateField("Fecha hasta", validators=[Optional()], format="%Y-%m-%d")
 
     # Usuario (email, texto)
     user_email = StringField(
@@ -97,4 +92,3 @@ class FilterReviewsForm(FlaskForm):
         self.site_id.choices = [(0, "Todos los sitios")] + [
             (site.id, site.name) for site in get_active_sites()
         ]
-        
