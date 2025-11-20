@@ -117,11 +117,40 @@
         Tienes cambios sin aplicar
       </Text>
     </div>
+
+    <!-- MAPA INTERACTIVO COLAPSABLE -->
+    <div class="w-full border border-border rounded-md overflow-hidden">
+      <!-- Barra colapsable -->
+      <button
+        @click="isMapExpanded = !isMapExpanded"
+        class="w-full px-4 py-3 flex items-center justify-between bg-muted/30 hover:bg-muted/50 transition-colors"
+      >
+        <Text variant="p" class="font-medium">Mapa de ubicación</Text>
+        <ChevronDown v-if="!isMapExpanded" class="w-5 h-5 text-muted-foreground" />
+        <ChevronUp v-else class="w-5 h-5 text-muted-foreground" />
+      </button>
+
+      <!-- Contenido del mapa -->
+      <div
+        v-if="isMapExpanded"
+        class="p-4"
+      >
+        <SiteMap
+          :lat="selectedLat"
+          :lon="selectedLon"
+          name="Ubicación"
+          short-description="Haz clic en el mapa para seleccionar una ubicación"
+          :interactive="true"
+          @location-change="handleLocationChange"
+        />
+      </div>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, watch } from 'vue'
+import { ref, computed, watch } from 'vue'
+import { ChevronDown, ChevronUp } from 'lucide-vue-next'
 import { useSitesFilters } from '@/composables/useSitesFilters'
 import { useGetAllProvincesQuery } from '@/api/provinces/queries'
 import { useGetAllTagsQuery } from '@/api/tags/queries'
@@ -129,6 +158,7 @@ import { useAuthStore } from '@/stores'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import Text from '@/components/Text.vue'
+import SiteMap from '@/components/sites/SiteMap.vue'
 
 const filters = useSitesFilters()
 const authStore = useAuthStore()
@@ -138,6 +168,17 @@ const { data: tagsData } = useGetAllTagsQuery({ page: 1, perPage: 100 })
 
 const provinces = computed(() => provincesData.value?.data || [])
 const tags = computed(() => tagsData.value?.data || [])
+
+// MAPA COLAPSABLE
+const isMapExpanded = ref(false)
+const selectedLat = ref(-34.6037)
+const selectedLon = ref(-58.3816)
+
+const handleLocationChange = (location: { lat: number; lon: number }) => {
+  selectedLat.value = location.lat
+  selectedLon.value = location.lon
+  console.log('Nueva ubicación seleccionada:', location)
+}
 
 // Desmarcar favoritos automáticamente cuando el usuario cierra sesión
 watch(
