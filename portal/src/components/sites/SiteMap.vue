@@ -12,9 +12,16 @@ interface Props {
   lon?: number | null
   name: string
   shortDescription?: string | null
+  interactive?: boolean
 }
 
-const props = defineProps<Props>()
+const props = withDefaults(defineProps<Props>(), {
+  interactive: false
+})
+
+const emit = defineEmits<{
+  'location-change': [{ lat: number; lon: number }]
+}>()
 
 const mapContainerRef = ref<HTMLElement | null>(null)
 const mapInstance = ref<L.Map | null>(null)
@@ -51,33 +58,36 @@ const renderMarker = () => {
     markerInstance.value = L.marker(coordinates, {
       title: props.name,
       riseOnHover: true,
+      draggable: props.interactive,
     }).addTo(mapInstance.value as L.Map)
+
+    // Si es interactivo, permitir mover el marcador
+    if (props.interactive) {
+      markerInstance.value.on('dragend', () => {
+        if (markerInstance.value) {
+          const position = markerInstance.value.getLatLng()
+          emit('location-change', { lat: position.lat, lon: position.lng })
+        }
+      })
+    }
   } else {
     markerInstance.value.setLatLng(coordinates)
   }
 
   const tooltipText = props.shortDescription?.trim() || 'Ubicación del sitio histórico'
 
-  markerInstance.value
-    .bindTooltip(
-      `<p class="truncate" style="max-width: max(60ch, 150px); "><strong>${props.name}</strong><br/><span>${tooltipText}</span></p>`,
-      {
-        direction: 'top',
-        opacity: 0.9,
-        sticky: true,
-      },
-    )
-    .openTooltip()
-
-  // verificar si dejamos el popup
-  /*
-  markerInstance.value
-    .bindPopup(`<strong>${props.name}</strong><br/><span>${tooltipText}</span>`, {
-      closeButton: false,
-      autoClose: false,
-    })
-    .openPopup()
-  */
+  if (!props.interactive) {
+    markerInstance.value
+      .bindTooltip(
+        `<p class="truncate" style="max-width: max(60ch, 150px); "><strong>${props.name}</strong><br/><span>${tooltipText}</span></p>`,
+        {
+          direction: 'top',
+          opacity: 0.9,
+          sticky: true,
+        },
+      )
+      .openTooltip()
+  }
 }
 
 const initializeMap = () => {
@@ -86,13 +96,23 @@ const initializeMap = () => {
   if (!mapInstance.value) {
     mapInstance.value = L.map(mapContainerRef.value, {
       zoomControl: true,
-      scrollWheelZoom: false,
+      scrollWheelZoom: props.interactive,
       attributionControl: true,
     })
 
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
     }).addTo(mapInstance.value as L.Map)
+
+    // Si es interactivo, permitir clicks en el mapa para mover el marcador
+    if (props.interactive) {
+      mapInstance.value.on('click', (e: L.LeafletMouseEvent) => {
+        if (markerInstance.value) {
+          markerInstance.value.setLatLng(e.latlng)
+          emit('location-change', { lat: e.latlng.lat, lon: e.latlng.lng })
+        }
+      })
+    }
   }
 
   const coordinates: L.LatLngTuple = [Number(props.lat), Number(props.lon)]
@@ -151,8 +171,13 @@ watch(
         aria-label="Mapa con la ubicación del sitio"
       />
       <Text variant="muted-sm" class="mt-1.5">
-        Ubicación aproximada dentro de la localidad mostrada.</Text
-      >
+        <template v-if="interactive">
+          Haz clic en el mapa para mover el marcador. También puedes arrastrarlo.
+        </template>
+        <template v-else>
+          Ubicación aproximada dentro de la localidad mostrada.
+        </template>
+      </Text>
     </template>
     <div v-else class="text-center py-8">
       <Text variant="muted">Aún no hay coordenadas disponibles para este sitio.</Text>
