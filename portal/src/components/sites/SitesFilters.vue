@@ -62,9 +62,24 @@
       </div>
 
       <!-- Favoritos -->
-      <div class="flex items-center gap-2 min-w-[150px]">
-        <input type="checkbox" v-model="filters.formValues.value.favorites" class="h-4 w-4" />
-        <label class="text-sm">Solo favoritos</label>
+      <div class="flex flex-col gap-1 min-w-[150px]">
+        <div class="flex items-center gap-2">
+          <input
+            type="checkbox"
+            v-model="filters.formValues.value.favorites"
+            :disabled="!authStore.isAuthenticated"
+            class="h-4 w-4 disabled:opacity-50 disabled:cursor-not-allowed"
+          />
+          <label
+            class="text-sm"
+            :class="{ 'opacity-50 cursor-not-allowed': !authStore.isAuthenticated }"
+          >
+            Solo favoritos
+          </label>
+        </div>
+        <span v-if="!authStore.isAuthenticated" class="text-xs text-gray-500 italic">
+          Inicia sesión para usar esta función
+        </span>
       </div>
 
       <!-- Orden -->
@@ -108,18 +123,31 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, watch } from 'vue'
 import { useSitesFilters } from '@/composables/useSitesFilters'
 import { useGetAllProvincesQuery } from '@/api/provinces/queries'
 import { useGetAllTagsQuery } from '@/api/tags/queries'
+import { useAuthStore } from '@/stores'
 
 const filters = useSitesFilters()
+const authStore = useAuthStore()
 
 const { data: provincesData } = useGetAllProvincesQuery()
 const { data: tagsData } = useGetAllTagsQuery({ page: 1, perPage: 100 })
 
 const provinces = computed(() => provincesData.value?.data || [])
 const tags = computed(() => tagsData.value?.data || [])
+
+// Desmarcar favoritos automáticamente cuando el usuario cierra sesión
+watch(
+  () => authStore.isAuthenticated,
+  (isAuthenticated) => {
+    if (!isAuthenticated && filters.formValues.value.favorites) {
+      filters.formValues.value.favorites = false
+      filters.applyFilters()
+    }
+  }
+)
 </script>
 
 
