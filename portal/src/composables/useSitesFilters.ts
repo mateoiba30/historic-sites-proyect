@@ -49,26 +49,20 @@ export function useSitesFilters() {
 
   // ------------- 👇 ACA ESTABA EL PROBLEMA REAL 👇 -------------
   const apiParams = computed<ApiSitesApiGetAllSitesRequest>(() => {
-    const f = appliedFilters.value
+  const f = appliedFilters.value
 
     return {
-      name_or_description: f.search?.trim() || undefined,
+      nameOrDescription: f.search?.trim() || undefined,   // <-- CORRECTO
       city: f.city?.trim() || undefined,
       province: f.province ?? undefined,
-
-      // backend usa tags: number[]
       tags: f.tags ? [f.tags] : undefined,
-
       favorite: f.favorites ? true : undefined,
-
-      // backend usa orderBy (camelCase)
       orderBy: f.orderBy || undefined,
-
-      // default page size (se sobreescribe en SitesIndexPage)
       page: 1,
       perPage: 24
     }
   })
+
   // -------------------------------------------------------------
 
   function applyFilters() {

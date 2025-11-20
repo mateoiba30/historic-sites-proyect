@@ -36,16 +36,13 @@ const perPage = 24
 
 // PARAMS PARA API: partimos de filters.apiParams y sobreescribimos page/per_page
 const queryParamsWithPagination = computed(() => {
-  const base = (filters.apiParams?.value ?? {}) as Record<string, any>
   return {
-    ...base,
+    ...filters.apiParams.value,   // ya trae name_or_description, orderBy, city, tags, etc.
     page: currentPage.value,
-    per_page: perPage,               // <-- backend espera snake_case
-    favorite: filters.appliedFilters.value.favorites ? true : undefined,
-    order_by: filters.appliedFilters.value.orderBy ?? undefined,
-    name_or_description: filters.appliedFilters.value.search ?? undefined,
+    per_page: perPage
   }
 })
+
 
 // QUERY: PASAMOS EL COMPUTED DIRECTAMENTE
 const sitesQuery = useGetAllSitesQuery(queryParamsWithPagination)
