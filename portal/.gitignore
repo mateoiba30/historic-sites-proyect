@@ -40,3 +40,4 @@ __screenshots__/
 
 # Generated
 #src/api/_generated/
+src/api/generated/
