@@ -1,7 +1,7 @@
 import type { MaybeRefOrGetter } from 'vue'
 import type { ApiSitesApiGetFavoriteSitesRequest } from '@/api/_generated'
 
-import { toValue } from 'vue'
+import { computed, toValue } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
 import { sitesApi } from '@/api'
 import { useGetCurrentUserQuery } from '@/api/auth'
@@ -21,6 +21,6 @@ export function useGetFavoriteSitesQuery(
       return sitesApi.getFavoriteSites(toValue(params))
     },
     select: (response) => response.data,
-    enabled: !!currentUser.value?.id,
+    enabled: computed(() => !!currentUser.value?.id),
   })
 }

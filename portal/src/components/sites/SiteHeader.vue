@@ -14,7 +14,7 @@ defineProps<{
     <Text variant="h1" as="h2">
       {{ site.name }}
     </Text>
-    <FavoriteBtn />
+    <FavoriteBtn :site />
   </div>
   <div class="flex items-center gap-2 flex-wrap-reverse">
     <StatusBadge :status="site.conservation_status" />

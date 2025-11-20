@@ -185,7 +185,7 @@ No authorization required
 ### HTTP response details
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
-|**422** | Unprocessable Entity |  -  |
+|**422** | Unprocessable Content |  -  |
 |**200** | OK |  -  |
 |**500** | Internal Server Error |  -  |
 |**404** | Not Found |  -  |

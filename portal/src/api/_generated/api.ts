@@ -23,12 +23,15 @@ import type { RequestArgs } from './base';
 // @ts-ignore
 import { BASE_PATH, COLLECTION_FORMATS, BaseAPI, RequiredError, operationServerMap } from './base';
 
+export interface CheckIfSiteIsFavorite {
+    'is_favorite': boolean;
+}
 export interface CreateReview {
     'rating': number;
     'content': string;
 }
 export interface CurrentUser {
-    'id'?: number;
+    'id': number;
     'email': string;
     'first_name': string;
     'last_name': string;
@@ -1196,7 +1199,7 @@ export const ApiSitesApiAxiosParamCreator = function (configuration?: Configurat
                 baseOptions = configuration.baseOptions;
             }
 
-            const localVarRequestOptions = { method: 'PUT', ...baseOptions, ...options};
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
@@ -1218,9 +1221,9 @@ export const ApiSitesApiAxiosParamCreator = function (configuration?: Configurat
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        checkIfSiteIsFavourite: async (siteId: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        checkIfSiteIsFavorite: async (siteId: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'siteId' is not null or undefined
-            assertParamExists('checkIfSiteIsFavourite', 'siteId', siteId)
+            assertParamExists('checkIfSiteIsFavorite', 'siteId', siteId)
             const localVarPath = `/api/sites/favorites/{site_id}/me`
                 .replace(`{${"site_id"}}`, encodeURIComponent(String(siteId)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
@@ -1478,10 +1481,10 @@ export const ApiSitesApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async checkIfSiteIsFavourite(siteId: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.checkIfSiteIsFavourite(siteId, options);
+        async checkIfSiteIsFavorite(siteId: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CheckIfSiteIsFavorite>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.checkIfSiteIsFavorite(siteId, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
-            const localVarOperationServerBasePath = operationServerMap['ApiSitesApi.checkIfSiteIsFavourite']?.[localVarOperationServerIndex]?.url;
+            const localVarOperationServerBasePath = operationServerMap['ApiSitesApi.checkIfSiteIsFavorite']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
@@ -1570,12 +1573,12 @@ export const ApiSitesApiFactory = function (configuration?: Configuration, baseP
         /**
          * 
          * @summary Verificar si un sitio histórico es favorito del usuario autenticado.
-         * @param {ApiSitesApiCheckIfSiteIsFavouriteRequest} requestParameters Request parameters.
+         * @param {ApiSitesApiCheckIfSiteIsFavoriteRequest} requestParameters Request parameters.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        checkIfSiteIsFavourite(requestParameters: ApiSitesApiCheckIfSiteIsFavouriteRequest, options?: RawAxiosRequestConfig): AxiosPromise<void> {
-            return localVarFp.checkIfSiteIsFavourite(requestParameters.siteId, options).then((request) => request(axios, basePath));
+        checkIfSiteIsFavorite(requestParameters: ApiSitesApiCheckIfSiteIsFavoriteRequest, options?: RawAxiosRequestConfig): AxiosPromise<CheckIfSiteIsFavorite> {
+            return localVarFp.checkIfSiteIsFavorite(requestParameters.siteId, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -1628,9 +1631,9 @@ export interface ApiSitesApiAddSiteToFavoritesRequest {
 }
 
 /**
- * Request parameters for checkIfSiteIsFavourite operation in ApiSitesApi.
+ * Request parameters for checkIfSiteIsFavorite operation in ApiSitesApi.
  */
-export interface ApiSitesApiCheckIfSiteIsFavouriteRequest {
+export interface ApiSitesApiCheckIfSiteIsFavoriteRequest {
     readonly siteId: number
 }
 
@@ -1704,12 +1707,12 @@ export class ApiSitesApi extends BaseAPI {
     /**
      * 
      * @summary Verificar si un sitio histórico es favorito del usuario autenticado.
-     * @param {ApiSitesApiCheckIfSiteIsFavouriteRequest} requestParameters Request parameters.
+     * @param {ApiSitesApiCheckIfSiteIsFavoriteRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public checkIfSiteIsFavourite(requestParameters: ApiSitesApiCheckIfSiteIsFavouriteRequest, options?: RawAxiosRequestConfig) {
-        return ApiSitesApiFp(this.configuration).checkIfSiteIsFavourite(requestParameters.siteId, options).then((request) => request(this.axios, this.basePath));
+    public checkIfSiteIsFavorite(requestParameters: ApiSitesApiCheckIfSiteIsFavoriteRequest, options?: RawAxiosRequestConfig) {
+        return ApiSitesApiFp(this.configuration).checkIfSiteIsFavorite(requestParameters.siteId, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**

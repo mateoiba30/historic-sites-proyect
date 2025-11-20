@@ -4,8 +4,8 @@ All URIs are relative to *http://localhost*
 
 |Method | HTTP request | Description|
 |------------- | ------------- | -------------|
-|[**addSiteToFavorites**](#addsitetofavorites) | **PUT** /api/sites/favorites/{site_id} | Marcar un sitio histórico como favorito.|
-|[**checkIfSiteIsFavourite**](#checkifsiteisfavourite) | **GET** /api/sites/favorites/{site_id}/me | Verificar si un sitio histórico es favorito del usuario autenticado.|
+|[**addSiteToFavorites**](#addsitetofavorites) | **POST** /api/sites/favorites/{site_id} | Marcar un sitio histórico como favorito.|
+|[**checkIfSiteIsFavorite**](#checkifsiteisfavorite) | **GET** /api/sites/favorites/{site_id}/me | Verificar si un sitio histórico es favorito del usuario autenticado.|
 |[**getAllSites**](#getallsites) | **GET** /api/sites/ | Obtener un listado de sitios históricos filtrado y paginado.|
 |[**getFavoriteSites**](#getfavoritesites) | **GET** /api/sites/favorites | Obtener los sitios favoritos de un usuario.|
 |[**getSiteById**](#getsitebyid) | **GET** /api/sites/{site_id} | Obtener un sitio histórico por su ID.|
@@ -67,8 +67,8 @@ No authorization required
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
-# **checkIfSiteIsFavourite**
-> checkIfSiteIsFavourite()
+# **checkIfSiteIsFavorite**
+> CheckIfSiteIsFavorite checkIfSiteIsFavorite()
 
 
 ### Example
@@ -84,7 +84,7 @@ const apiInstance = new ApiSitesApi(configuration);
 
 let siteId: number; // (default to undefined)
 
-const { status, data } = await apiInstance.checkIfSiteIsFavourite(
+const { status, data } = await apiInstance.checkIfSiteIsFavorite(
     siteId
 );
 ```
@@ -98,7 +98,7 @@ const { status, data } = await apiInstance.checkIfSiteIsFavourite(
 
 ### Return type
 
-void (empty response body)
+**CheckIfSiteIsFavorite**
 
 ### Authorization
 
@@ -198,7 +198,7 @@ No authorization required
 ### HTTP response details
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
-|**422** | Unprocessable Entity |  -  |
+|**422** | Unprocessable Content |  -  |
 |**200** | OK |  -  |
 |**500** | Internal Server Error |  -  |
 |**400** | Bad Request |  -  |
@@ -314,7 +314,7 @@ No authorization required
 ### HTTP response details
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
-|**422** | Unprocessable Entity |  -  |
+|**422** | Unprocessable Content |  -  |
 |**200** | OK |  -  |
 |**500** | Internal Server Error |  -  |
 |**404** | Not Found |  -  |

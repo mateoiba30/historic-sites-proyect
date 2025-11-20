@@ -5,7 +5,7 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**id** | **number** |  | [optional] [default to undefined]
+**id** | **number** |  | [readonly] [default to undefined]
 **email** | **string** |  | [default to undefined]
 **first_name** | **string** |  | [default to undefined]
 **last_name** | **string** |  | [default to undefined]

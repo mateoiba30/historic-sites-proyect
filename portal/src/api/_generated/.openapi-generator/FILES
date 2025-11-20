@@ -10,6 +10,7 @@ docs/ApiProvincesApi.md
 docs/ApiReviewsApi.md
 docs/ApiSitesApi.md
 docs/ApiTagsApi.md
+docs/CheckIfSiteIsFavorite.md
 docs/CreateReview.md
 docs/CurrentUser.md
 docs/Error.md

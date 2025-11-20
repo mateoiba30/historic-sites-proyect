@@ -143,3 +143,7 @@ class SiteViewRequestSchema(ma.Schema):
             min=1, max=255, error="Fingerprint must be between 1 and 255 characters"
         ),
     )
+
+class CheckIfSiteIsFavoriteSchema(ma.Schema):
+    """Esquema para la petición que indica si un sitio es favorito o no"""
+    is_favorite = ma.fields.Bool(required=True, dump_only=True)
