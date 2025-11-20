@@ -13,7 +13,7 @@ export function useGetSiteById(siteId: MaybeRefOrGetter<number>) {
   const { isLoading: fpIsLoading, fingerprint } = useFingerprint()
 
   return useQuery({
-    queryKey: getSiteByIdQueryKey(siteId),
+    queryKey: [...getSiteByIdQueryKey(siteId), fingerprint],
     queryFn: () => {
       return sitesApi.getSiteById({
         siteId: toValue(siteId),

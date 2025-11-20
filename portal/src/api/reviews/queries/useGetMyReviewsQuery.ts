@@ -4,7 +4,7 @@ import { getCurrentUserQueryKey, useGetCurrentUserQuery } from '@/api/auth'
 import { computed } from 'vue'
 
 export function getMyReviewsQueryKey() {
-  return [getCurrentUserQueryKey(), 'reviews'] as const
+  return [...getCurrentUserQueryKey(), 'reviews'] as const
 }
 
 export function useGetMyReviewsQuery() {

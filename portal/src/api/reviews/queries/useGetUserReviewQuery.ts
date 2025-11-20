@@ -1,10 +1,11 @@
 import { reviewsApi } from '@/api'
+import { getCurrentUserQueryKey } from '@/api/auth'
 import { getSiteByIdQueryKey } from '@/api/sites'
 import { useQuery } from '@tanstack/vue-query'
 import { toValue, type MaybeRefOrGetter } from 'vue'
 
 export function getUserReviewQueryKey(siteId: MaybeRefOrGetter<number>) {
-  return [...getSiteByIdQueryKey(siteId), 'my-review']
+  return [...getCurrentUserQueryKey(), ...getSiteByIdQueryKey(siteId), 'myReview']
 }
 
 export function useGetUserReviewQuery(siteId: MaybeRefOrGetter<number>) {
