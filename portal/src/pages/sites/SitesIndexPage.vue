@@ -20,7 +20,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { useSitesFilters } from '@/composables/useSitesFilters'
 import { useGetAllSitesQuery } from '@/api/sites/queries'
 
@@ -34,45 +34,42 @@ const filters = useSitesFilters()
 const currentPage = ref(1)
 const perPage = 24
 
-// PARAMS PARA API
-const queryParamsWithPagination = computed(() => ({
-  ...(filters.apiParams?.value ?? {}),
-  page: currentPage.value,
-  perPage
-}))
+// PARAMS PARA API: partimos de filters.apiParams y sobreescribimos page/per_page
+const queryParamsWithPagination = computed(() => {
+  const base = (filters.apiParams?.value ?? {}) as Record<string, any>
+  return {
+    ...base,
+    page: currentPage.value,
+    per_page: perPage,               // <-- backend espera snake_case
+    favorite: filters.appliedFilters.value.favorites ? true : undefined,
+    order_by: filters.appliedFilters.value.orderBy ?? undefined,
+    name_or_description: filters.appliedFilters.value.search ?? undefined,
+  }
+})
 
 // QUERY: PASAMOS EL COMPUTED DIRECTAMENTE
 const sitesQuery = useGetAllSitesQuery(queryParamsWithPagination)
 
-// TOTAL ITEMS
-const totalItems = computed(() => {
-  const r = sitesQuery.data as any
-  if (!r) return 0
-  if (r.meta?.total !== undefined) return Number(r.meta.total)
-  if (r.total !== undefined) return Number(r.total)
-  if (Array.isArray(r.data)) return r.data.length
-  return 0
-})
+watch(
+  () => filters.appliedFilters.value,
+  () => {
+    currentPage.value = 1
+  },
+  { deep: true }
+)
 
-// PER PAGE (de backend o fallback)
-const perPageValue = computed(() => {
-  const r = sitesQuery.data as any
-  return r?.meta?.perPage ?? r?.perPage ?? perPage
-})
+const totalItems = computed(() => (sitesQuery.data as any)?.value?.meta?.total ?? 0)
+const perPageValue = computed(() => (sitesQuery.data as any)?.value?.meta?.per_page ?? perPage)
+const totalPages = computed(() =>
+  perPageValue.value > 0 ? Math.max(1, Math.ceil(totalItems.value / perPageValue.value)) : 1
+)
 
-// TOTAL PAGES
-const totalPages = computed(() => {
-  const tp = perPageValue.value
-  return tp > 0 ? Math.max(1, Math.ceil(totalItems.value / tp)) : 1
-})
-
-// NAVEGAR ENTRE PÁGINAS
 function goToPage(page: number) {
   const p = Math.max(1, Math.min(page, totalPages.value))
   if (p === currentPage.value) return
   currentPage.value = p
-  try { sitesQuery.refetch?.() } catch {}
   window.scrollTo({ top: 0, behavior: 'smooth' })
 }
+
 </script>
 

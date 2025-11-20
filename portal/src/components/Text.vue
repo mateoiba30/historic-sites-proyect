@@ -29,10 +29,10 @@ const props = withDefaults(
 )
 
 const variants: Record<TextVariants, HTMLAttributes['class']> = {
-  h1: 'text-4xl font-semibold tracking-tight',
-  h2: 'text-3xl font-semibold tracking-tight',
-  h3: 'text-2xl font-semibold tracking-tight',
-  h4: 'text-xl  font-semibold tracking-tight',
+  h1: 'text-3xl font-semibold tracking-tight',
+  h2: 'text-2xl font-semibold tracking-tight',
+  h3: 'text-xl  font-semibold tracking-tight',
+  h4: 'text-lg  font-semibold tracking-tight',
   p: '',
   sm: 'text-sm leading-none',
   muted: 'text-muted-foreground',

@@ -6,9 +6,9 @@ export interface SitesFiltersForm {
   search: string
   city: string
   province: number | null
-  tags: number | null    // <-- single tag id o null
+  tags: number | null
   favorites: boolean
-  orderBy: string        // <- ahora es string para que coincida con backend
+  orderBy: string
 }
 
 const defaultFilters: SitesFiltersForm = {
@@ -17,10 +17,10 @@ const defaultFilters: SitesFiltersForm = {
   province: null,
   tags: null,
   favorites: false,
-  orderBy: 'latest'      // <- string que entiende backend
+  orderBy: 'latest'
 }
 
-// Schema para query params
+// Schema URL
 const filtersSchema = {
   search: queryParsers.string(),
   city: queryParsers.string(),
@@ -36,30 +36,40 @@ export function useSitesFilters() {
     replaceHistory: false
   })
 
-  const formValues = ref<SitesFiltersForm>({ ...queryParams.state.value } as SitesFiltersForm)
+  const formValues = ref<SitesFiltersForm>({ ...queryParams.state.value })
   const appliedFilters = computed(() => queryParams.state.value as SitesFiltersForm)
 
-  const hasUnappliedChanges = computed(() => {
-    return JSON.stringify(formValues.value) !== JSON.stringify(appliedFilters.value)
-  })
+  const hasUnappliedChanges = computed(
+    () => JSON.stringify(formValues.value) !== JSON.stringify(appliedFilters.value)
+  )
 
-  const hasActiveFilters = computed(() => {
-    return JSON.stringify(appliedFilters.value) !== JSON.stringify(defaultFilters)
-  })
+  const hasActiveFilters = computed(
+    () => JSON.stringify(appliedFilters.value) !== JSON.stringify(defaultFilters)
+  )
 
+  // ------------- 👇 ACA ESTABA EL PROBLEMA REAL 👇 -------------
   const apiParams = computed<ApiSitesApiGetAllSitesRequest>(() => {
-    const filters = appliedFilters.value
+    const f = appliedFilters.value
+
     return {
-      search: filters.search || undefined,
-      city: filters.city || undefined,
-      province: filters.province ?? undefined,
-      tags: filters.tags !== null && filters.tags !== undefined ? [filters.tags] : undefined,
-      favorites: filters.favorites ? true : undefined,
-      orderBy: filters.orderBy,
+      name_or_description: f.search?.trim() || undefined,
+      city: f.city?.trim() || undefined,
+      province: f.province ?? undefined,
+
+      // backend usa tags: number[]
+      tags: f.tags ? [f.tags] : undefined,
+
+      favorite: f.favorites ? true : undefined,
+
+      // backend usa orderBy (camelCase)
+      orderBy: f.orderBy || undefined,
+
+      // default page size (se sobreescribe en SitesIndexPage)
       page: 1,
       perPage: 24
-    } as ApiSitesApiGetAllSitesRequest
+    }
   })
+  // -------------------------------------------------------------
 
   function applyFilters() {
     queryParams.set(formValues.value)
@@ -94,4 +104,5 @@ export function useSitesFilters() {
     updateField
   }
 }
+
 

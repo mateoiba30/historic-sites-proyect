@@ -35,24 +35,8 @@ export interface ErrorDetail {
     'message': string;
     'details'?: { [key: string]: any; } | null;
 }
-export interface ErrorDetail1 {
-    'code': string;
-    'message': string;
-    'details'?: { [key: string]: any; } | null;
-}
-export interface ErrorDetail2 {
-    'code': string;
-    'message': string;
-    'details'?: { [key: string]: any; } | null;
-}
 export interface ErrorResponse {
     'error': ErrorDetail;
-}
-export interface ErrorResponse1 {
-    'error': ErrorDetail1;
-}
-export interface ErrorResponse2 {
-    'error': ErrorDetail2;
 }
 export interface FullProvince {
     'id'?: number;
@@ -92,16 +76,6 @@ export interface PaginationMeta {
     'per_page': number;
     'total': number;
 }
-export interface PaginationMeta1 {
-    'page': number;
-    'per_page': number;
-    'total': number;
-}
-export interface PaginationMeta2 {
-    'page': number;
-    'per_page': number;
-    'total': number;
-}
 export interface PaginationMetadata {
     'total'?: number;
     'total_pages'?: number;
@@ -113,7 +87,7 @@ export interface PaginationMetadata {
 }
 export interface ProvincesListResponse {
     'data': Array<FullProvince>;
-    'meta': PaginationMeta1;
+    'meta': PaginationMeta;
 }
 export interface Review {
     'id': number;
@@ -151,33 +125,28 @@ export type ReviewCreateRatingEnum = typeof ReviewCreateRatingEnum[keyof typeof 
 
 export interface ReviewsListResponse {
     'data': Array<Review>;
-    'meta': ReviewsPaginationMeta;
-}
-export interface ReviewsPaginationMeta {
-    'page': number;
-    'per_page': number;
-    'total': number;
+    'meta': PaginationMeta;
 }
 export interface Role {
     'name': string;
 }
 export interface Site {
-    'id'?: number;
+    'id': number;
     'name': string;
     'short_description': string;
     'full_description': string;
     'city': string;
-    'province'?: any;
-    'lat'?: any;
-    'lon'?: any;
-    'tags'?: Array<Tag>;
+    'province': string;
+    'lat': number;
+    'lon': number;
+    'tags': Array<Tag>;
     'conservation_status': SiteConservationStatusEnum;
-    'images'?: Array<SiteImage>;
-    'created_at'?: string;
-    'updated_at'?: string;
-    'rating_avg'?: any;
-    'rating_amount'?: any;
-    'cover_image_url'?: any;
+    'images': Array<SiteImage>;
+    'created_at': string;
+    'updated_at': string;
+    'rating_avg': number;
+    'rating_amount': number;
+    'cover_image_url': string;
 }
 
 export const SiteConservationStatusEnum = {
@@ -189,47 +158,24 @@ export const SiteConservationStatusEnum = {
 export type SiteConservationStatusEnum = typeof SiteConservationStatusEnum[keyof typeof SiteConservationStatusEnum];
 
 export interface SiteImage {
-    'id'?: number;
-    'image_url'?: any;
-    'title': string;
-    'description'?: string | null;
-    'is_cover'?: boolean;
-    'order'?: number;
+    'id': number;
+    'title': string | null;
+    'description': string | null;
+    'is_cover': boolean;
+    'order': number;
+    'image_url': string;
 }
-export interface SiteInsertArgs {
-    'name': string;
-    'short_description': string;
-    'full_description': string;
-    'conservation_status': SiteInsertArgsConservationStatusEnum;
-    'inauguration_date': number;
-    'category_id': number;
-    'is_visible': boolean;
-    'tags_ids': Array<number>;
-    'lat': number;
-    'lng': number;
-    'province_id': number;
-    'city': string;
-    'images'?: Array<SiteImage>;
-}
-
-export const SiteInsertArgsConservationStatusEnum = {
-    Good: 'Good',
-    Regular: 'Regular',
-    Poor: 'Poor'
-} as const;
-
-export type SiteInsertArgsConservationStatusEnum = typeof SiteInsertArgsConservationStatusEnum[keyof typeof SiteInsertArgsConservationStatusEnum];
-
 export interface SitesListResponse {
     'data': Array<Site>;
     'meta': PaginationMeta;
 }
 export interface Tag {
     'name': string;
+    'slug': string;
 }
 export interface TagsListResponse {
     'data': Array<FullTag>;
-    'meta': PaginationMeta2;
+    'meta': PaginationMeta;
 }
 
 /**
@@ -730,10 +676,12 @@ export const ApiReviewsApiAxiosParamCreator = function (configuration?: Configur
          * @param {number} siteId 
          * @param {number} [page] 
          * @param {number} [perPage] 
+         * @param {string} [orderBy] 
+         * @param {GetAllReviewsOrderTypeEnum} [orderType] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        getAllReviews: async (siteId: number, page?: number, perPage?: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        getAllReviews: async (siteId: number, page?: number, perPage?: number, orderBy?: string, orderType?: GetAllReviewsOrderTypeEnum, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'siteId' is not null or undefined
             assertParamExists('getAllReviews', 'siteId', siteId)
             const localVarPath = `/api/sites/{site_id}/reviews`
@@ -757,6 +705,14 @@ export const ApiReviewsApiAxiosParamCreator = function (configuration?: Configur
                 localVarQueryParameter['per_page'] = perPage;
             }
 
+            if (orderBy !== undefined) {
+                localVarQueryParameter['order_by'] = orderBy;
+            }
+
+            if (orderType !== undefined) {
+                localVarQueryParameter['order_type'] = orderType;
+            }
+
 
     
             setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -770,20 +726,16 @@ export const ApiReviewsApiAxiosParamCreator = function (configuration?: Configur
         },
         /**
          * 
-         * @summary Obtener una reseña por su ID y el ID del sitio.
+         * @summary Verificar si una reseña pertenece al usuario autenticado.
          * @param {number} siteId 
-         * @param {string} reviewId 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        getReviewById: async (siteId: number, reviewId: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        getCurrentUserReviewForSite: async (siteId: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'siteId' is not null or undefined
-            assertParamExists('getReviewById', 'siteId', siteId)
-            // verify required parameter 'reviewId' is not null or undefined
-            assertParamExists('getReviewById', 'reviewId', reviewId)
-            const localVarPath = `/api/sites/{site_id}/reviews/{review_id}`
-                .replace(`{${"site_id"}}`, encodeURIComponent(String(siteId)))
-                .replace(`{${"review_id"}}`, encodeURIComponent(String(reviewId)));
+            assertParamExists('getCurrentUserReviewForSite', 'siteId', siteId)
+            const localVarPath = `/api/sites/{site_id}/reviews/me`
+                .replace(`{${"site_id"}}`, encodeURIComponent(String(siteId)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -794,6 +746,56 @@ export const ApiReviewsApiAxiosParamCreator = function (configuration?: Configur
             const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary Obtiene una lista de reseñas creadas por el usuario autenticado.
+         * @param {number} [page] 
+         * @param {number} [perPage] 
+         * @param {string} [orderBy] 
+         * @param {GetMyReviewsOrderTypeEnum} [orderType] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getMyReviews: async (page?: number, perPage?: number, orderBy?: string, orderType?: GetMyReviewsOrderTypeEnum, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/sites/me/reviews`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            if (page !== undefined) {
+                localVarQueryParameter['page'] = page;
+            }
+
+            if (perPage !== undefined) {
+                localVarQueryParameter['per_page'] = perPage;
+            }
+
+            if (orderBy !== undefined) {
+                localVarQueryParameter['order_by'] = orderBy;
+            }
+
+            if (orderType !== undefined) {
+                localVarQueryParameter['order_type'] = orderType;
+            }
 
 
     
@@ -849,27 +851,44 @@ export const ApiReviewsApiFp = function(configuration?: Configuration) {
          * @param {number} siteId 
          * @param {number} [page] 
          * @param {number} [perPage] 
+         * @param {string} [orderBy] 
+         * @param {GetAllReviewsOrderTypeEnum} [orderType] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async getAllReviews(siteId: number, page?: number, perPage?: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ReviewsListResponse>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.getAllReviews(siteId, page, perPage, options);
+        async getAllReviews(siteId: number, page?: number, perPage?: number, orderBy?: string, orderType?: GetAllReviewsOrderTypeEnum, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ReviewsListResponse>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getAllReviews(siteId, page, perPage, orderBy, orderType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['ApiReviewsApi.getAllReviews']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
-         * @summary Obtener una reseña por su ID y el ID del sitio.
+         * @summary Verificar si una reseña pertenece al usuario autenticado.
          * @param {number} siteId 
-         * @param {string} reviewId 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async getReviewById(siteId: number, reviewId: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Review>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.getReviewById(siteId, reviewId, options);
+        async getCurrentUserReviewForSite(siteId: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Review>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getCurrentUserReviewForSite(siteId, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
-            const localVarOperationServerBasePath = operationServerMap['ApiReviewsApi.getReviewById']?.[localVarOperationServerIndex]?.url;
+            const localVarOperationServerBasePath = operationServerMap['ApiReviewsApi.getCurrentUserReviewForSite']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @summary Obtiene una lista de reseñas creadas por el usuario autenticado.
+         * @param {number} [page] 
+         * @param {number} [perPage] 
+         * @param {string} [orderBy] 
+         * @param {GetMyReviewsOrderTypeEnum} [orderType] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async getMyReviews(page?: number, perPage?: number, orderBy?: string, orderType?: GetMyReviewsOrderTypeEnum, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ReviewsListResponse>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getMyReviews(page, perPage, orderBy, orderType, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ApiReviewsApi.getMyReviews']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
     }
@@ -909,17 +928,27 @@ export const ApiReviewsApiFactory = function (configuration?: Configuration, bas
          * @throws {RequiredError}
          */
         getAllReviews(requestParameters: ApiReviewsApiGetAllReviewsRequest, options?: RawAxiosRequestConfig): AxiosPromise<ReviewsListResponse> {
-            return localVarFp.getAllReviews(requestParameters.siteId, requestParameters.page, requestParameters.perPage, options).then((request) => request(axios, basePath));
+            return localVarFp.getAllReviews(requestParameters.siteId, requestParameters.page, requestParameters.perPage, requestParameters.orderBy, requestParameters.orderType, options).then((request) => request(axios, basePath));
         },
         /**
          * 
-         * @summary Obtener una reseña por su ID y el ID del sitio.
-         * @param {ApiReviewsApiGetReviewByIdRequest} requestParameters Request parameters.
+         * @summary Verificar si una reseña pertenece al usuario autenticado.
+         * @param {ApiReviewsApiGetCurrentUserReviewForSiteRequest} requestParameters Request parameters.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        getReviewById(requestParameters: ApiReviewsApiGetReviewByIdRequest, options?: RawAxiosRequestConfig): AxiosPromise<Review> {
-            return localVarFp.getReviewById(requestParameters.siteId, requestParameters.reviewId, options).then((request) => request(axios, basePath));
+        getCurrentUserReviewForSite(requestParameters: ApiReviewsApiGetCurrentUserReviewForSiteRequest, options?: RawAxiosRequestConfig): AxiosPromise<Review> {
+            return localVarFp.getCurrentUserReviewForSite(requestParameters.siteId, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary Obtiene una lista de reseñas creadas por el usuario autenticado.
+         * @param {ApiReviewsApiGetMyReviewsRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getMyReviews(requestParameters: ApiReviewsApiGetMyReviewsRequest = {}, options?: RawAxiosRequestConfig): AxiosPromise<ReviewsListResponse> {
+            return localVarFp.getMyReviews(requestParameters.page, requestParameters.perPage, requestParameters.orderBy, requestParameters.orderType, options).then((request) => request(axios, basePath));
         },
     };
 };
@@ -951,15 +980,30 @@ export interface ApiReviewsApiGetAllReviewsRequest {
     readonly page?: number
 
     readonly perPage?: number
+
+    readonly orderBy?: string
+
+    readonly orderType?: GetAllReviewsOrderTypeEnum
 }
 
 /**
- * Request parameters for getReviewById operation in ApiReviewsApi.
+ * Request parameters for getCurrentUserReviewForSite operation in ApiReviewsApi.
  */
-export interface ApiReviewsApiGetReviewByIdRequest {
+export interface ApiReviewsApiGetCurrentUserReviewForSiteRequest {
     readonly siteId: number
+}
 
-    readonly reviewId: string
+/**
+ * Request parameters for getMyReviews operation in ApiReviewsApi.
+ */
+export interface ApiReviewsApiGetMyReviewsRequest {
+    readonly page?: number
+
+    readonly perPage?: number
+
+    readonly orderBy?: string
+
+    readonly orderType?: GetMyReviewsOrderTypeEnum
 }
 
 /**
@@ -996,21 +1040,42 @@ export class ApiReviewsApi extends BaseAPI {
      * @throws {RequiredError}
      */
     public getAllReviews(requestParameters: ApiReviewsApiGetAllReviewsRequest, options?: RawAxiosRequestConfig) {
-        return ApiReviewsApiFp(this.configuration).getAllReviews(requestParameters.siteId, requestParameters.page, requestParameters.perPage, options).then((request) => request(this.axios, this.basePath));
+        return ApiReviewsApiFp(this.configuration).getAllReviews(requestParameters.siteId, requestParameters.page, requestParameters.perPage, requestParameters.orderBy, requestParameters.orderType, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
      * 
-     * @summary Obtener una reseña por su ID y el ID del sitio.
-     * @param {ApiReviewsApiGetReviewByIdRequest} requestParameters Request parameters.
+     * @summary Verificar si una reseña pertenece al usuario autenticado.
+     * @param {ApiReviewsApiGetCurrentUserReviewForSiteRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public getReviewById(requestParameters: ApiReviewsApiGetReviewByIdRequest, options?: RawAxiosRequestConfig) {
-        return ApiReviewsApiFp(this.configuration).getReviewById(requestParameters.siteId, requestParameters.reviewId, options).then((request) => request(this.axios, this.basePath));
+    public getCurrentUserReviewForSite(requestParameters: ApiReviewsApiGetCurrentUserReviewForSiteRequest, options?: RawAxiosRequestConfig) {
+        return ApiReviewsApiFp(this.configuration).getCurrentUserReviewForSite(requestParameters.siteId, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary Obtiene una lista de reseñas creadas por el usuario autenticado.
+     * @param {ApiReviewsApiGetMyReviewsRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public getMyReviews(requestParameters: ApiReviewsApiGetMyReviewsRequest = {}, options?: RawAxiosRequestConfig) {
+        return ApiReviewsApiFp(this.configuration).getMyReviews(requestParameters.page, requestParameters.perPage, requestParameters.orderBy, requestParameters.orderType, options).then((request) => request(this.axios, this.basePath));
     }
 }
 
+export const GetAllReviewsOrderTypeEnum = {
+    Asc: 'asc',
+    Desc: 'desc'
+} as const;
+export type GetAllReviewsOrderTypeEnum = typeof GetAllReviewsOrderTypeEnum[keyof typeof GetAllReviewsOrderTypeEnum];
+export const GetMyReviewsOrderTypeEnum = {
+    Asc: 'asc',
+    Desc: 'desc'
+} as const;
+export type GetMyReviewsOrderTypeEnum = typeof GetMyReviewsOrderTypeEnum[keyof typeof GetMyReviewsOrderTypeEnum];
 
 
 /**
@@ -1054,15 +1119,16 @@ export const ApiSitesApiAxiosParamCreator = function (configuration?: Configurat
         },
         /**
          * 
-         * @summary Crear un nuevo sitio histórico.
-         * @param {SiteInsertArgs} siteInsertArgs 
+         * @summary Verificar si un sitio histórico es favorito del usuario autenticado.
+         * @param {number} siteId 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        createSite: async (siteInsertArgs: SiteInsertArgs, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            // verify required parameter 'siteInsertArgs' is not null or undefined
-            assertParamExists('createSite', 'siteInsertArgs', siteInsertArgs)
-            const localVarPath = `/api/sites/`;
+        checkIfSiteIsFavourite: async (siteId: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'siteId' is not null or undefined
+            assertParamExists('checkIfSiteIsFavourite', 'siteId', siteId)
+            const localVarPath = `/api/sites/favorites/{site_id}/me`
+                .replace(`{${"site_id"}}`, encodeURIComponent(String(siteId)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -1070,18 +1136,15 @@ export const ApiSitesApiAxiosParamCreator = function (configuration?: Configurat
                 baseOptions = configuration.baseOptions;
             }
 
-            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
 
     
-            localVarHeaderParameter['Content-Type'] = 'application/json';
-
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
-            localVarRequestOptions.data = serializeDataIfNeeded(siteInsertArgs, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -1100,12 +1163,13 @@ export const ApiSitesApiAxiosParamCreator = function (configuration?: Configurat
          * @param {number | null} [lat] 
          * @param {number | null} [lon] 
          * @param {number | null} [radius] 
+         * @param {boolean} [favorite] 
          * @param {number} [page] 
          * @param {number} [perPage] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        getAllSites: async (name?: string, description?: string, city?: string, province?: number | null, tags?: Array<number>, orderBy?: GetAllSitesOrderByEnum, lat?: number | null, lon?: number | null, radius?: number | null, page?: number, perPage?: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        getAllSites: async (name?: string, description?: string, city?: string, province?: number | null, tags?: Array<number>, orderBy?: GetAllSitesOrderByEnum, lat?: number | null, lon?: number | null, radius?: number | null, favorite?: boolean, page?: number, perPage?: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/sites/`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -1152,6 +1216,10 @@ export const ApiSitesApiAxiosParamCreator = function (configuration?: Configurat
 
             if (radius !== undefined) {
                 localVarQueryParameter['radius'] = radius;
+            }
+
+            if (favorite !== undefined) {
+                localVarQueryParameter['favorite'] = favorite;
             }
 
             if (page !== undefined) {
@@ -1316,15 +1384,15 @@ export const ApiSitesApiFp = function(configuration?: Configuration) {
         },
         /**
          * 
-         * @summary Crear un nuevo sitio histórico.
-         * @param {SiteInsertArgs} siteInsertArgs 
+         * @summary Verificar si un sitio histórico es favorito del usuario autenticado.
+         * @param {number} siteId 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async createSite(siteInsertArgs: SiteInsertArgs, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Site>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.createSite(siteInsertArgs, options);
+        async checkIfSiteIsFavourite(siteId: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.checkIfSiteIsFavourite(siteId, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
-            const localVarOperationServerBasePath = operationServerMap['ApiSitesApi.createSite']?.[localVarOperationServerIndex]?.url;
+            const localVarOperationServerBasePath = operationServerMap['ApiSitesApi.checkIfSiteIsFavourite']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
@@ -1339,13 +1407,14 @@ export const ApiSitesApiFp = function(configuration?: Configuration) {
          * @param {number | null} [lat] 
          * @param {number | null} [lon] 
          * @param {number | null} [radius] 
+         * @param {boolean} [favorite] 
          * @param {number} [page] 
          * @param {number} [perPage] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async getAllSites(name?: string, description?: string, city?: string, province?: number | null, tags?: Array<number>, orderBy?: GetAllSitesOrderByEnum, lat?: number | null, lon?: number | null, radius?: number | null, page?: number, perPage?: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<SitesListResponse>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.getAllSites(name, description, city, province, tags, orderBy, lat, lon, radius, page, perPage, options);
+        async getAllSites(name?: string, description?: string, city?: string, province?: number | null, tags?: Array<number>, orderBy?: GetAllSitesOrderByEnum, lat?: number | null, lon?: number | null, radius?: number | null, favorite?: boolean, page?: number, perPage?: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<SitesListResponse>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getAllSites(name, description, city, province, tags, orderBy, lat, lon, radius, favorite, page, perPage, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['ApiSitesApi.getAllSites']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -1412,13 +1481,13 @@ export const ApiSitesApiFactory = function (configuration?: Configuration, baseP
         },
         /**
          * 
-         * @summary Crear un nuevo sitio histórico.
-         * @param {ApiSitesApiCreateSiteRequest} requestParameters Request parameters.
+         * @summary Verificar si un sitio histórico es favorito del usuario autenticado.
+         * @param {ApiSitesApiCheckIfSiteIsFavouriteRequest} requestParameters Request parameters.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        createSite(requestParameters: ApiSitesApiCreateSiteRequest, options?: RawAxiosRequestConfig): AxiosPromise<Site> {
-            return localVarFp.createSite(requestParameters.siteInsertArgs, options).then((request) => request(axios, basePath));
+        checkIfSiteIsFavourite(requestParameters: ApiSitesApiCheckIfSiteIsFavouriteRequest, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.checkIfSiteIsFavourite(requestParameters.siteId, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -1428,7 +1497,7 @@ export const ApiSitesApiFactory = function (configuration?: Configuration, baseP
          * @throws {RequiredError}
          */
         getAllSites(requestParameters: ApiSitesApiGetAllSitesRequest = {}, options?: RawAxiosRequestConfig): AxiosPromise<SitesListResponse> {
-            return localVarFp.getAllSites(requestParameters.name, requestParameters.description, requestParameters.city, requestParameters.province, requestParameters.tags, requestParameters.orderBy, requestParameters.lat, requestParameters.lon, requestParameters.radius, requestParameters.page, requestParameters.perPage, options).then((request) => request(axios, basePath));
+            return localVarFp.getAllSites(requestParameters.name, requestParameters.description, requestParameters.city, requestParameters.province, requestParameters.tags, requestParameters.orderBy, requestParameters.lat, requestParameters.lon, requestParameters.radius, requestParameters.favorite, requestParameters.page, requestParameters.perPage, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -1471,10 +1540,10 @@ export interface ApiSitesApiAddSiteToFavoritesRequest {
 }
 
 /**
- * Request parameters for createSite operation in ApiSitesApi.
+ * Request parameters for checkIfSiteIsFavourite operation in ApiSitesApi.
  */
-export interface ApiSitesApiCreateSiteRequest {
-    readonly siteInsertArgs: SiteInsertArgs
+export interface ApiSitesApiCheckIfSiteIsFavouriteRequest {
+    readonly siteId: number
 }
 
 /**
@@ -1498,6 +1567,8 @@ export interface ApiSitesApiGetAllSitesRequest {
     readonly lon?: number | null
 
     readonly radius?: number | null
+
+    readonly favorite?: boolean
 
     readonly page?: number
 
@@ -1546,13 +1617,13 @@ export class ApiSitesApi extends BaseAPI {
 
     /**
      * 
-     * @summary Crear un nuevo sitio histórico.
-     * @param {ApiSitesApiCreateSiteRequest} requestParameters Request parameters.
+     * @summary Verificar si un sitio histórico es favorito del usuario autenticado.
+     * @param {ApiSitesApiCheckIfSiteIsFavouriteRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public createSite(requestParameters: ApiSitesApiCreateSiteRequest, options?: RawAxiosRequestConfig) {
-        return ApiSitesApiFp(this.configuration).createSite(requestParameters.siteInsertArgs, options).then((request) => request(this.axios, this.basePath));
+    public checkIfSiteIsFavourite(requestParameters: ApiSitesApiCheckIfSiteIsFavouriteRequest, options?: RawAxiosRequestConfig) {
+        return ApiSitesApiFp(this.configuration).checkIfSiteIsFavourite(requestParameters.siteId, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -1563,7 +1634,7 @@ export class ApiSitesApi extends BaseAPI {
      * @throws {RequiredError}
      */
     public getAllSites(requestParameters: ApiSitesApiGetAllSitesRequest = {}, options?: RawAxiosRequestConfig) {
-        return ApiSitesApiFp(this.configuration).getAllSites(requestParameters.name, requestParameters.description, requestParameters.city, requestParameters.province, requestParameters.tags, requestParameters.orderBy, requestParameters.lat, requestParameters.lon, requestParameters.radius, requestParameters.page, requestParameters.perPage, options).then((request) => request(this.axios, this.basePath));
+        return ApiSitesApiFp(this.configuration).getAllSites(requestParameters.name, requestParameters.description, requestParameters.city, requestParameters.province, requestParameters.tags, requestParameters.orderBy, requestParameters.lat, requestParameters.lon, requestParameters.radius, requestParameters.favorite, requestParameters.page, requestParameters.perPage, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -1605,7 +1676,9 @@ export const GetAllSitesOrderByEnum = {
     Rating15: 'rating-1-5',
     Latest: 'latest',
     Oldest: 'oldest',
-    MostViewed: 'most_viewed'
+    MostViewed: 'most_viewed',
+    NameAsc: 'name_asc',
+    NameDesc: 'name_desc'
 } as const;
 export type GetAllSitesOrderByEnum = typeof GetAllSitesOrderByEnum[keyof typeof GetAllSitesOrderByEnum];
 

@@ -1,6 +1,8 @@
 import marshmallow as ma
 from marshmallow import validate
 
+from src.api.schemas.common_schemas import PaginationMetaSchema
+
 
 class ReviewCreateSchema(ma.Schema):
     rating = ma.fields.Int(
@@ -16,6 +18,10 @@ class ReviewCreateSchema(ma.Schema):
 class ReviewRequestSchema(ma.Schema):
     page = ma.fields.Int(load_default=1, validate=validate.Range(min=1))
     per_page = ma.fields.Int(load_default=10, validate=validate.Range(min=1, max=100))
+    order_by = ma.fields.Str(load_default="created_at")
+    order_type = ma.fields.Str(
+        load_default="desc", validate=validate.OneOf(["asc", "desc"])
+    )
 
     class Meta:
         ordered = True
@@ -53,18 +59,10 @@ class ReviewSchema(ma.Schema):
         return data
 
 
-class ReviewsPaginationMetaSchema(ma.Schema):
-    page = ma.fields.Int(required=True)
-    per_page = ma.fields.Int(required=True)
-    total = ma.fields.Int(required=True)
-
-    class Meta:
-        ordered = True
-
 
 class ReviewsListResponseSchema(ma.Schema):
     data = ma.fields.List(ma.fields.Nested(ReviewSchema), required=True)
-    meta = ma.fields.Nested(ReviewsPaginationMetaSchema, required=True)
+    meta = ma.fields.Nested(PaginationMetaSchema, required=True)
 
     class Meta:
         ordered = True

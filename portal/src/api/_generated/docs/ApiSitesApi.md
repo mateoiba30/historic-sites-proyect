@@ -5,7 +5,7 @@ All URIs are relative to *http://localhost*
 |Method | HTTP request | Description|
 |------------- | ------------- | -------------|
 |[**addSiteToFavorites**](#addsitetofavorites) | **PUT** /api/sites/favorites/{site_id} | Marcar un sitio histórico como favorito.|
-|[**createSite**](#createsite) | **POST** /api/sites/ | Crear un nuevo sitio histórico.|
+|[**checkIfSiteIsFavourite**](#checkifsiteisfavourite) | **GET** /api/sites/favorites/{site_id}/me | Verificar si un sitio histórico es favorito del usuario autenticado.|
 |[**getAllSites**](#getallsites) | **GET** /api/sites/ | Obtener un listado de sitios históricos filtrado y paginado.|
 |[**getFavoriteSites**](#getfavoritesites) | **GET** /api/sites/favorites | Obtener los sitios favoritos de un usuario.|
 |[**getSiteById**](#getsitebyid) | **GET** /api/sites/{site_id} | Obtener un sitio histórico por su ID.|
@@ -67,8 +67,8 @@ No authorization required
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
-# **createSite**
-> Site createSite(siteInsertArgs)
+# **checkIfSiteIsFavourite**
+> checkIfSiteIsFavourite()
 
 
 ### Example
@@ -76,17 +76,16 @@ No authorization required
 ```typescript
 import {
     ApiSitesApi,
-    Configuration,
-    SiteInsertArgs
+    Configuration
 } from './api';
 
 const configuration = new Configuration();
 const apiInstance = new ApiSitesApi(configuration);
 
-let siteInsertArgs: SiteInsertArgs; //
+let siteId: number; // (default to undefined)
 
-const { status, data } = await apiInstance.createSite(
-    siteInsertArgs
+const { status, data } = await apiInstance.checkIfSiteIsFavourite(
+    siteId
 );
 ```
 
@@ -94,12 +93,12 @@ const { status, data } = await apiInstance.createSite(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
-| **siteInsertArgs** | **SiteInsertArgs**|  | |
+| **siteId** | [**number**] |  | defaults to undefined|
 
 
 ### Return type
 
-**Site**
+void (empty response body)
 
 ### Authorization
 
@@ -107,18 +106,17 @@ No authorization required
 
 ### HTTP request headers
 
- - **Content-Type**: application/json
+ - **Content-Type**: Not defined
  - **Accept**: application/json
 
 
 ### HTTP response details
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
-|**422** | Token JWT malformado o inválido. |  -  |
-|**201** | Created |  -  |
-|**500** | Internal Server Error |  -  |
-|**400** | Bad Request |  -  |
+|**200** | OK |  -  |
+|**404** | Not Found |  -  |
 |**403** | Prohibido. El usuario no tiene permisos suficientes. |  -  |
+|**422** | Token JWT malformado o inválido. |  -  |
 |**401** | No autorizado. Token JWT ausente, inválido o expirado. |  -  |
 |**0** | Default error response |  -  |
 
@@ -144,10 +142,11 @@ let description: string; // (optional) (default to undefined)
 let city: string; // (optional) (default to undefined)
 let province: number; // (optional) (default to undefined)
 let tags: Array<number>; // (optional) (default to undefined)
-let orderBy: 'rating-5-1' | 'rating-1-5' | 'latest' | 'oldest' | 'most_viewed'; // (optional) (default to undefined)
+let orderBy: 'rating-5-1' | 'rating-1-5' | 'latest' | 'oldest' | 'most_viewed' | 'name_asc' | 'name_desc'; // (optional) (default to undefined)
 let lat: number; // (optional) (default to undefined)
 let lon: number; // (optional) (default to undefined)
 let radius: number; // (optional) (default to undefined)
+let favorite: boolean; // (optional) (default to false)
 let page: number; // (optional) (default to 1)
 let perPage: number; // (optional) (default to 10)
 
@@ -161,6 +160,7 @@ const { status, data } = await apiInstance.getAllSites(
     lat,
     lon,
     radius,
+    favorite,
     page,
     perPage
 );
@@ -175,10 +175,11 @@ const { status, data } = await apiInstance.getAllSites(
 | **city** | [**string**] |  | (optional) defaults to undefined|
 | **province** | [**number**] |  | (optional) defaults to undefined|
 | **tags** | **Array&lt;number&gt;** |  | (optional) defaults to undefined|
-| **orderBy** | [**&#39;rating-5-1&#39; | &#39;rating-1-5&#39; | &#39;latest&#39; | &#39;oldest&#39; | &#39;most_viewed&#39;**]**Array<&#39;rating-5-1&#39; &#124; &#39;rating-1-5&#39; &#124; &#39;latest&#39; &#124; &#39;oldest&#39; &#124; &#39;most_viewed&#39;>** |  | (optional) defaults to undefined|
+| **orderBy** | [**&#39;rating-5-1&#39; | &#39;rating-1-5&#39; | &#39;latest&#39; | &#39;oldest&#39; | &#39;most_viewed&#39; | &#39;name_asc&#39; | &#39;name_desc&#39;**]**Array<&#39;rating-5-1&#39; &#124; &#39;rating-1-5&#39; &#124; &#39;latest&#39; &#124; &#39;oldest&#39; &#124; &#39;most_viewed&#39; &#124; &#39;name_asc&#39; &#124; &#39;name_desc&#39;>** |  | (optional) defaults to undefined|
 | **lat** | [**number**] |  | (optional) defaults to undefined|
 | **lon** | [**number**] |  | (optional) defaults to undefined|
 | **radius** | [**number**] |  | (optional) defaults to undefined|
+| **favorite** | [**boolean**] |  | (optional) defaults to false|
 | **page** | [**number**] |  | (optional) defaults to 1|
 | **perPage** | [**number**] |  | (optional) defaults to 10|
 

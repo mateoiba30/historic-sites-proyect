@@ -76,8 +76,11 @@
         >
           <option value="latest">Más recientes</option>
           <option value="oldest">Más antiguos</option>
+          <option value="most_viewed">Más vistos</option>
           <option value="rating-5-1">Mejor valorados</option>
           <option value="rating-1-5">Peor valorados</option>
+          <option value="name_asc">Nombre A-Z</option>      
+          <option value="name_desc">Nombre Z-A</option> 
         </select>
       </div>
 

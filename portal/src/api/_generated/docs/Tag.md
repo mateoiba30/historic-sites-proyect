@@ -6,6 +6,7 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **name** | **string** |  | [default to undefined]
+**slug** | **string** |  | [default to undefined]
 
 ## Example
 
@@ -14,6 +15,7 @@ import { Tag } from './api';
 
 const instance: Tag = {
     name,
+    slug,
 };
 ```
 

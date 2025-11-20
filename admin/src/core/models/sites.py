@@ -93,21 +93,32 @@ class Site(BaseModel):
         return to_shape(self.location).x
 
     @property
-    def cover_image(self) -> "SiteImage | None":
+    def cover_image(self) -> "SiteImage":
         """Retorna la imagen de portada del sitio."""
-        return next((img for img in self.images if img.is_cover), None)
+        return next((img for img in self.images if img.is_cover))
+
+    @property
+    def cover_image_url(self) -> str:
+        """Retorna la URL de la portada"""
+        return self.cover_image.presigned_image_url
 
     @property
     def rating_amount(self) -> int:
         """Retorna la cantidad de reseñas aprobadas del sitio"""
         from .reviews import ReviewStatus
-        return sum(1 for review in self.reviews if review.status == ReviewStatus.APPROVED)
+
+        return sum(
+            1 for review in self.reviews if review.status == ReviewStatus.APPROVED
+        )
 
     @property
-    def rating_avg(self) -> float | None:
+    def rating_avg(self) -> float:
         """Retorna el promedio de rating de las reseñas aprobadas del sitio"""
         from .reviews import ReviewStatus
-        approved_reviews = [review for review in self.reviews if review.status == ReviewStatus.APPROVED]
+
+        approved_reviews = [
+            review for review in self.reviews if review.status == ReviewStatus.APPROVED
+        ]
         if not approved_reviews:
-            return None
+            return 0
         return sum(review.rating for review in approved_reviews) / len(approved_reviews)

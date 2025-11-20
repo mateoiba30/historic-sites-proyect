@@ -7,12 +7,10 @@ from src.api.schemas.sites_schemas import (
     SitesRequestSchema,
     SiteSchema,
     SitesListResponseSchema,
-    SiteInsertArgsSchema,
     SiteFavouriteRequestSchema,
-    ErrorResponseSchema,
     SiteViewRequestSchema,
-    MessageResponseSchema,
 )
+from src.api.schemas.common_schemas import ErrorResponseSchema, MessageResponseSchema
 from src.core.services.sites.sites_service import (
     get_sites_filtered,
     get_site_by_id,
@@ -20,11 +18,11 @@ from src.core.services.sites.sites_service import (
     add_site_to_favourites,
     remove_site_from_favourites,
     get_user_favourite_sites,
+    is_user_favourite_site,
 )
 from src.core.services.sites.site_views_service import mark_viewed_site
 from src.api.decorators.jwt_decorators import jwt_protected
-from flask_jwt_extended import current_user
-from src.core.models.sites import ConservationStatus
+from flask_jwt_extended import verify_jwt_in_request, get_jwt_identity
 from src.core.utils.logging_config import get_logger
 
 logger = get_logger(__name__)
@@ -91,8 +89,40 @@ def get_all(args):
     Obtener un listado de sitios históricos filtrado y paginado.
     """
     # Los args ya vienen con los tipos correctos gracias al esquema
-
-    sites = get_sites_filtered(**args, only_visible_sites=True)
+    
+    # Verificar si el usuario está autenticado (opcional - no lanza error si no hay token)
+    # get_jwt_identity() devuelve el user_id del token si existe, None si no hay token
+    from flask import request
+    logger.info(f"Cookies recibidas: {list(request.cookies.keys())}")
+    
+    # Verificar el valor de la cookie access_token_cookie
+    access_token_cookie = request.cookies.get("access_token_cookie")
+    if access_token_cookie:
+        logger.info(f"Valor de access_token_cookie (primeros 50 chars): {access_token_cookie[:50]}...")
+        logger.info(f"Formato del token (tiene puntos?): {'.' in access_token_cookie}")
+        logger.info(f"Número de segmentos: {len(access_token_cookie.split('.'))}")
+    
+    try:
+        verify_jwt_in_request(optional=True)
+        jwt_identity = get_jwt_identity()
+        is_authenticated = jwt_identity is not None
+        # get_jwt_identity() devuelve el ID como string, lo convertimos a int
+        user_id = int(jwt_identity) if jwt_identity else None
+        logger.info(f"JWT Identity: {jwt_identity}, Authenticated: {is_authenticated}, User ID: {user_id}")
+    except Exception as e:
+        # Si hay algún error al verificar el token o convertir el ID, asumimos que no está autenticado
+        logger.info(f"Error verificando JWT: {str(e)}")
+        is_authenticated = False
+        user_id = None
+    # Extraer favorite de args y pasarlo junto con is_authenticated
+    favorite = args.pop("favorite", False)
+    
+    sites = get_sites_filtered(
+        **args, 
+        only_visible_sites=True,
+        favorite=favorite,
+        user_id=user_id if is_authenticated else None
+    )
     return {
         "data": sites.items,
         "meta": {
@@ -101,25 +131,6 @@ def get_all(args):
             "total": sites.total,
         },
     }
-
-
-@sites_api_bp.post("/")
-@jwt_protected(sites_api_bp)
-@sites_api_bp.doc(operationId="createSite")
-@sites_api_bp.arguments(SiteInsertArgsSchema, location="json")
-@sites_api_bp.response(HTTPStatus.BAD_REQUEST, ErrorResponseSchema)
-@sites_api_bp.response(HTTPStatus.INTERNAL_SERVER_ERROR, ErrorResponseSchema)
-@sites_api_bp.response(HTTPStatus.CREATED, SiteSchema)
-def create(data):
-    """
-    Crear un nuevo sitio histórico.
-    """
-    data["conservation_status"] = ConservationStatus(data["conservation_status"])
-
-    site = create_site(**data, user_id=1, api_call=True)
-    if not site:
-        abort(500, description="An unexpected error occurred")
-    return site
 
 
 @sites_api_bp.put("/favorites/<int:site_id>")
@@ -184,3 +195,23 @@ def get_favorites(args):
             "total": sites.total,
         },
     }
+
+
+@sites_api_bp.get("/favorites/<int:site_id>/me")
+@sites_api_bp.doc(operationId="checkIfSiteIsFavourite")
+@jwt_protected(sites_api_bp)
+@sites_api_bp.response(HTTPStatus.NOT_FOUND, ErrorResponseSchema)
+@sites_api_bp.response(HTTPStatus.OK)
+def check_if_favourite(site_id):
+    """
+    Verificar si un sitio histórico es favorito del usuario autenticado.
+    """
+    site = get_site_by_id(site_id)
+    if not site:
+        abort(404, description="Site not found")
+
+    is_favourite = is_user_favourite_site(current_user.id, site_id)
+    if is_favourite is None:
+        abort(500, description="An unexpected error occurred")
+
+    return {"status": is_favourite}, HTTPStatus.OK

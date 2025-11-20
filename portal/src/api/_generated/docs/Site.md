@@ -5,22 +5,22 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**id** | **number** |  | [optional] [default to undefined]
+**id** | **number** |  | [readonly] [default to undefined]
 **name** | **string** |  | [default to undefined]
 **short_description** | **string** |  | [default to undefined]
 **full_description** | **string** |  | [default to undefined]
 **city** | **string** |  | [default to undefined]
-**province** | **any** |  | [optional] [readonly] [default to undefined]
-**lat** | **any** |  | [optional] [readonly] [default to undefined]
-**lon** | **any** |  | [optional] [readonly] [default to undefined]
-**tags** | [**Array&lt;Tag&gt;**](Tag.md) |  | [optional] [readonly] [default to undefined]
+**province** | **string** |  | [readonly] [default to undefined]
+**lat** | **number** |  | [readonly] [default to undefined]
+**lon** | **number** |  | [readonly] [default to undefined]
+**tags** | [**Array&lt;Tag&gt;**](Tag.md) |  | [readonly] [default to undefined]
 **conservation_status** | **string** |  | [default to undefined]
-**images** | [**Array&lt;SiteImage&gt;**](SiteImage.md) |  | [optional] [readonly] [default to undefined]
-**created_at** | **string** |  | [optional] [default to undefined]
-**updated_at** | **string** |  | [optional] [default to undefined]
-**rating_avg** | **any** |  | [optional] [readonly] [default to undefined]
-**rating_amount** | **any** |  | [optional] [readonly] [default to undefined]
-**cover_image_url** | **any** |  | [optional] [readonly] [default to undefined]
+**images** | [**Array&lt;SiteImage&gt;**](SiteImage.md) |  | [readonly] [default to undefined]
+**created_at** | **string** |  | [readonly] [default to undefined]
+**updated_at** | **string** |  | [readonly] [default to undefined]
+**rating_avg** | **number** |  | [readonly] [default to undefined]
+**rating_amount** | **number** |  | [readonly] [default to undefined]
+**cover_image_url** | **string** |  | [readonly] [default to undefined]
 
 ## Example
 
