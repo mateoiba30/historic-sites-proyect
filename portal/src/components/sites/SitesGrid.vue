@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import SiteCard from '@/components/SiteCard.vue'
+import Pagination from '@/components/Pagination.vue'
 import type { UseQueryReturnType } from '@tanstack/vue-query'
 import type { SitesListResponse } from '@/api/_generated'
 
@@ -30,7 +31,7 @@ const { data, isLoading, isError } = props.sites
 
     <!-- GRID -->
     <div v-else-if="data?.data && data.data.length > 0" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-      <SiteCard v-for="site in data.data" :key="site.id" :site="site" />
+      <SiteCard v-for="site in data.data" :key="site.id" :site="site" variant="detailed" />
     </div>
 
     <!-- NO RESULTS -->
@@ -39,20 +40,8 @@ const { data, isLoading, isError } = props.sites
     </div>
 
     <!-- PAGINACIÓN -->
-    <div v-if="props.totalPages > 1" class="flex justify-center items-center gap-4 mt-8">
-      <button class="px-4 py-2 bg-gray-200 rounded disabled:opacity-50"
-              @click="props.onPrevPage"
-              :disabled="props.page === 1">
-        ◀ Anterior
-      </button>
-
-      <span class="text-gray-700">Página {{ props.page }} de {{ props.totalPages }}</span>
-
-      <button class="px-4 py-2 bg-gray-200 rounded disabled:opacity-50"
-              @click="props.onNextPage"
-              :disabled="props.page === props.totalPages">
-        Siguiente ▶
-      </button>
+    <div v-if="data?.meta" class="mt-8 mb-12">
+      <Pagination :pagination="data.meta" @prev="props.onPrevPage" @next="props.onNextPage" />
     </div>
 
   </div>

@@ -1,13 +1,34 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import { Star } from 'lucide-vue-next'
 import Text from './Text.vue'
 import { Card, CardContent, CardTitle } from '@/components/ui/card/index'
 import type { Site } from '@/api/_generated'
 
-const props = defineProps<{
-  site: Site
-}>()
+const props = withDefaults(
+  defineProps<{
+    site: Site
+    variant?: 'compact' | 'detailed'
+  }>(),
+  {
+    variant: 'compact'
+  }
+)
+
+const conservationStatusLabels: Record<string, string> = {
+  GOOD: 'Bueno',
+  REGULAR: 'Regular',
+  POOR: 'Malo'
+}
+
+const conservationStatusColors: Record<string, string> = {
+  GOOD: 'bg-green-600 text-white',
+  REGULAR: 'bg-yellow-500 text-gray-900',
+  POOR: 'bg-red-600 text-white'
+}
+
+const displayedTags = computed(() => props.site.tags.slice(0, 5))
 </script>
 
 <template>
@@ -33,6 +54,27 @@ const props = defineProps<{
         </CardTitle>
 
         <Text variant="muted-sm" class="block mb-2.5 truncate"> {{ site.city }}, {{ site.province }} </Text>
+
+        <!-- Estado de conservación (solo en variant detailed) -->
+        <div v-if="variant === 'detailed'" class="mb-2">
+          <span
+            :class="conservationStatusColors[site.conservation_status]"
+            class="inline-block px-2 py-0.5 rounded text-xs font-medium"
+          >
+            {{ conservationStatusLabels[site.conservation_status] }}
+          </span>
+        </div>
+
+        <!-- Tags (solo en variant detailed, máximo 5) -->
+        <div v-if="variant === 'detailed' && displayedTags.length > 0" class="flex flex-wrap gap-1 mb-2.5">
+          <span
+            v-for="tag in displayedTags"
+            :key="tag.slug"
+            class="inline-block px-2 py-0.5 bg-secondary text-secondary-foreground rounded text-xs"
+          >
+            {{ tag.name }}
+          </span>
+        </div>
 
         <div v-if="site.rating_amount > 0" class="flex items-center text-sm text-primary">
           <Star class="w-4 h-4 fill-primary me-1" />
