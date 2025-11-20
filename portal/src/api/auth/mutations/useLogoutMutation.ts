@@ -1,6 +1,6 @@
 import { authApi } from '@/api'
 import { useMutation, useQueryClient } from '@tanstack/vue-query'
-import { getCurrentUserQueryKey } from '../queries/useGetCurrentUserQuery'
+import { getCurrentUserQueryKey, getUserQueryKey } from '../queries/useGetCurrentUserQuery'
 
 export function useLogoutMutation() {
   const queryClient = useQueryClient()
@@ -11,8 +11,10 @@ export function useLogoutMutation() {
     },
 
     onSuccess() {
+      queryClient.setQueryData(getUserQueryKey(), null)
+
       queryClient.removeQueries({
-        queryKey: getCurrentUserQueryKey()
+        queryKey: getCurrentUserQueryKey(),
       })
     },
   })

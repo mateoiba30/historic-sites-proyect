@@ -2,13 +2,26 @@ import type { AxiosError } from "axios"
 import { authApi } from "@/api"
 import { useQuery } from "@tanstack/vue-query"
 
-export function getCurrentUserQueryKey() {
-  return ['currentUser'] as const
+// `getCurrentUserQueryKey` se usa para invalidar y eliminar la caché de todas
+// las queries que dependen del usuario actual. El problema es que al hacer eso
+// se borra tambien la caché que mantiene la referencia al usuario actual,
+// rompiendo con el manejo del estado del usuario.
+//
+// Por eso, la solución es tener una queryKey independiente para el estado del
+// usuario (`getUserQueryKey`) y otra para las queries que dependen del usuario
+// actual (`getCurrentUserQueryKey`).
+
+export function getUserQueryKey() {
+  return ['user'] as const
 }
 
-export function useGetCurrentUserQuery() {
+export function getCurrentUserQueryKey() {
+  return ['user', 'current'] as const
+}
+
+export function useGetUserQuery() {
   return useQuery({
-    queryKey: getCurrentUserQueryKey(),
+    queryKey: getUserQueryKey(),
     queryFn: async () => {
       try {
         return (await authApi.getCurrentUser()).data
@@ -18,6 +31,6 @@ export function useGetCurrentUserQuery() {
         throw err
       }
     },
-    staleTime: Infinity,
+    staleTime: 1000 * 60 * 5, // 5 minutos
   })
 }

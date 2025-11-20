@@ -22,6 +22,9 @@ const router = createRouter({
       path: '/usuario',
       name: 'user',
       component: () => import('@/pages/user/UserPage.vue'),
+      meta: {
+        requiresAuth: true,
+      },
     },
   ],
 })

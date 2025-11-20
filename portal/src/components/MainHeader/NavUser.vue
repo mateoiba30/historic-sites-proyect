@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { useGetCurrentUserQuery, useLogoutMutation } from '@/api/auth'
 import Avatar from '../ui/avatar/Avatar.vue'
 import AvatarFallback from '../ui/avatar/AvatarFallback.vue'
 import {
@@ -18,20 +17,18 @@ import {
 import { ChevronDown, LogOut, User, Sun, Moon, Monitor } from 'lucide-vue-next'
 import Text from '../Text.vue'
 import { useColorMode } from '@vueuse/core'
-import { useRouter } from 'vue-router'
+import { RouterLink } from 'vue-router'
+import { useAuthStore } from '@/stores'
+import { computed } from 'vue'
 
-const { data } = useGetCurrentUserQuery()
-const { mutateAsync } = useLogoutMutation()
-const router = useRouter()
+const authStore = useAuthStore()
 
 const mode = useColorMode()
 
-const full_name = `${data.value?.first_name} ${data.value?.last_name}`
-const initials = `${data.value?.first_name.charAt(0)}${data.value?.last_name.charAt(0)}`
-
-const navigateToProfile = () => {
-  router.push({ name: 'user' })
-}
+const full_name = computed(() => `${authStore.currentUser?.first_name} ${authStore.currentUser?.last_name}`)
+const initials = computed(
+  () => `${authStore.currentUser?.first_name.charAt(0)}${authStore.currentUser?.last_name.charAt(0)}`,
+)
 </script>
 
 <template>
@@ -55,13 +52,13 @@ const navigateToProfile = () => {
           </Avatar>
           <div class="grid flex-1 text-left text-sm leading-tight">
             <span class="truncate font-semibold">{{ full_name }}</span>
-            <span class="truncate text-xs">{{ data?.email }}</span>
+            <span class="truncate text-xs">{{ authStore.currentUser?.email }}</span>
           </div>
         </div>
       </DropdownMenuLabel>
       <DropdownMenuSeparator />
       <DropdownMenuGroup>
-        <DropdownMenuItem @click="navigateToProfile">
+        <DropdownMenuItem :as="RouterLink" :to="{ name: 'user' }">
           <User />
           Ver perfil
         </DropdownMenuItem>
@@ -85,23 +82,10 @@ const navigateToProfile = () => {
         </DropdownMenuSub>
       </DropdownMenuGroup>
       <DropdownMenuSeparator />
-      <DropdownMenuItem variant="destructive" @click="mutateAsync">
+      <DropdownMenuItem variant="destructive" @click="authStore.logout">
         <LogOut />
         Cerrar sesión
       </DropdownMenuItem>
     </DropdownMenuContent>
   </DropdownMenu>
 </template>
-
-<!--
-<template>
-  <Button variant="ghost" class="py-4">
-    {{ data?.first_name }} {{ data?.last_name }}
-    <Avatar class="h-8 w-8 rounded-lg">
-      <AvatarFallback class="rounded-lg">
-        {{ data?.first_name.charAt(0) }}{{ data?.last_name.charAt(0) }}
-      </AvatarFallback>
-    </Avatar>
-    <ChevronDown />
-  </Button>
-</template> -->

@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { useGetCurrentUserQuery } from '@/api/auth'
 import { useGetFavoriteSitesQuery } from '@/api/sites'
 import { useGetMyReviewsQuery } from '@/api/reviews'
 import type { FullReview, Site } from '@/api/_generated'
@@ -12,8 +11,10 @@ import { Button } from '@/components/ui/button'
 import { ArrowUpDown } from 'lucide-vue-next'
 import Pagination from '@/components/Pagination.vue'
 import ReviewCard from '@/components/reviews/ReviewCard.vue'
+import { useAuthStore } from '@/stores'
+import SimpleLoader from '@/components/SimpleLoader.vue'
 
-const { data: user, isLoading } = useGetCurrentUserQuery()
+const authStore = useAuthStore()
 const favorites = useGetFavoriteSitesQuery({ perPage: 25, page: 1 })
 const { data: reviewsData, isLoading: isLoadingReviews } = useGetMyReviewsQuery()
 
@@ -102,23 +103,23 @@ const goToNextPage = () => {
 }
 
 const fullName = computed(() => {
-  if (!user.value) return ''
-  return `${user.value.first_name} ${user.value.last_name}`
+  if (!authStore.currentUser) return ''
+  return `${authStore.currentUser.first_name} ${authStore.currentUser.last_name}`
 })
 
 const initials = computed(() => {
-  if (!user.value) return ''
-  return `${user.value.first_name.charAt(0)}${user.value.last_name.charAt(0)}`
+  if (!authStore.currentUser) return ''
+  return `${authStore.currentUser.first_name.charAt(0)}${authStore.currentUser.last_name.charAt(0)}`
 })
 </script>
 
 <template>
   <div class="container mx-auto p-8">
-    <div v-if="isLoading" class="text-center">
-      <p>Cargando...</p>
+    <div v-if="authStore.isFetchingUser" class="text-center">
+      <SimpleLoader />
     </div>
 
-    <div v-else-if="user">
+    <div v-else-if="authStore.isAuthenticated && authStore.currentUser">
       <Text variant="h2" class="mb-6">Mi Perfil</Text>
 
       <!-- Información del perfil -->
@@ -140,22 +141,22 @@ const initials = computed(() => {
           <div class="space-y-4">
             <div>
               <h3 class="text-sm font-medium text-muted-foreground">Email</h3>
-              <p class="text-base">{{ user.email }}</p>
+              <p class="text-base">{{ authStore.currentUser.email }}</p>
             </div>
 
             <div>
               <h3 class="text-sm font-medium text-muted-foreground">Nombre</h3>
-              <p class="text-base">{{ user.first_name }}</p>
+              <p class="text-base">{{ authStore.currentUser.first_name }}</p>
             </div>
 
             <div>
               <h3 class="text-sm font-medium text-muted-foreground">Apellido</h3>
-              <p class="text-base">{{ user.last_name }}</p>
+              <p class="text-base">{{ authStore.currentUser.last_name }}</p>
             </div>
 
             <div>
               <h3 class="text-sm font-medium text-muted-foreground">ID de Usuario</h3>
-              <p class="text-base">#{{ user.id }}</p>
+              <p class="text-base">#{{ authStore.currentUser.id }}</p>
             </div>
           </div>
         </div>

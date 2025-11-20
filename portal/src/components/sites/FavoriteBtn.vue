@@ -5,14 +5,14 @@ import { Button } from '@/components/ui/button'
 import { Heart } from 'lucide-vue-next'
 import { Spinner } from '../ui/spinner'
 import { computed } from 'vue'
-import { useGetCurrentUserQuery } from '@/api/auth'
 import { useGoogleAuthWithRedirect } from '@/composables/useGoogleAuthWithRedirect'
+import { useAuthStore } from '@/stores'
 
 const props = defineProps<{
   site: Site
 }>()
 
-const { data: currentUser } = useGetCurrentUserQuery()
+const authStore = useAuthStore()
 const { data, isLoading, isEnabled } = useCheckIfSiteIsFavoriteQuery(() => props.site.id)
 const addStiteToFavoritesMutation = useAddSiteToFavoritesMutation()
 const removeSiteFromFavoritesMutation = useRemoveSiteFromFavoritesMutation()
@@ -23,7 +23,8 @@ const { loginWithRedirectToCurrentPath } = useGoogleAuthWithRedirect()
 const isFavorite = computed(() => isEnabled.value && !isLoading.value && data.value === true)
 
 function handleClick() {
-  if (!currentUser.value?.id) return void loginWithRedirectToCurrentPath()
+  if (authStore.isFetchingUser) return
+  if (!authStore.isAuthenticated) return void loginWithRedirectToCurrentPath()
 
   if (isFavorite.value) {
     void removeSiteFromFavoritesMutation.mutateAsync(props.site.id)

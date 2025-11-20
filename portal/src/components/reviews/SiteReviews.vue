@@ -2,7 +2,6 @@
 import { ref } from 'vue'
 import { MessageSquare } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'
-import { useGetCurrentUserQuery } from '@/api/auth'
 import type { Site } from '@/api/_generated'
 import Text from '../Text.vue'
 import RatingStars from '../reviews/RatingStars.vue'
@@ -10,12 +9,13 @@ import { useGoogleAuthWithRedirect } from '@/composables/useGoogleAuthWithRedire
 import SiteReviewsList from './SiteReviewsList.vue'
 import { useGetUserReviewQuery } from '@/api/reviews/queries/useGetUserReviewQuery'
 import ReviewCard from './ReviewCard.vue'
+import { useAuthStore } from '@/stores'
 
 const props = defineProps<{
   site: Site
 }>()
 
-const { data: currentUser } = useGetCurrentUserQuery()
+const authStore = useAuthStore()
 
 const { isLoading, data } = useGetUserReviewQuery(props.site.id)
 
@@ -24,7 +24,7 @@ const { loginWithRedirectToCurrentPath } = useGoogleAuthWithRedirect()
 const showReviewForm = ref(false)
 
 function openReviewForm() {
-  if (!currentUser.value) return void loginWithRedirectToCurrentPath()
+  if (!authStore.currentUser) return void loginWithRedirectToCurrentPath()
   showReviewForm.value = true
 }
 </script>

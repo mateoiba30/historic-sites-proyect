@@ -4,11 +4,13 @@ import Text from '../Text.vue'
 import { RouterLink } from 'vue-router'
 
 import NavigationLinks from './NavigationLinks.vue'
-import { useGetCurrentUserQuery } from '@/api/auth'
 import { Button } from '../ui/button'
 import NavUser from './NavUser.vue'
 import { useGoogleAuthWithRedirect } from '@/composables/useGoogleAuthWithRedirect'
-const { data } = useGetCurrentUserQuery()
+import { useAuthStore } from '@/stores'
+
+
+const authStore = useAuthStore()
 
 const { loginWithRedirectToCurrentPath } = useGoogleAuthWithRedirect()
 </script>
@@ -18,7 +20,7 @@ const { loginWithRedirectToCurrentPath } = useGoogleAuthWithRedirect()
     <Text :as="RouterLink" :to="{ name: 'home' }" variant="h4">histori.ar</Text>
     <NavigationLinks />
 
-    <template v-if="!data">
+    <template v-if="!authStore.isAuthenticated">
       <ColorMode />
       <Button variant="secondary" @click="loginWithRedirectToCurrentPath">Iniciar sesión</Button>
     </template>

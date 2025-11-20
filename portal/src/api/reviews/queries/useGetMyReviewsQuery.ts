@@ -1,15 +1,14 @@
 import { useQuery } from '@tanstack/vue-query'
 import { reviewsApi } from '@/api'
-import { getCurrentUserQueryKey, useGetCurrentUserQuery } from '@/api/auth'
-import { computed } from 'vue'
+import { getCurrentUserQueryKey } from '@/api/auth'
+import { useAuthStore } from '@/stores'
 
 export function getMyReviewsQueryKey() {
   return [...getCurrentUserQueryKey(), 'reviews'] as const
 }
 
 export function useGetMyReviewsQuery() {
-  const { data: currentUser } = useGetCurrentUserQuery()
-  const isAuthenticated = computed(() => !!currentUser.value)
+  const authStore = useAuthStore()
 
   return useQuery({
     queryKey: getMyReviewsQueryKey(),
@@ -17,6 +16,6 @@ export function useGetMyReviewsQuery() {
       const response = await reviewsApi.getMyReviews()
       return response.data
     },
-    enabled: isAuthenticated,
+    enabled: () => authStore.isAuthenticated,
   })
 }

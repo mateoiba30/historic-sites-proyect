@@ -1,19 +1,22 @@
 import type { MaybeRefOrGetter } from 'vue'
 import type { ApiSitesApiGetFavoriteSitesRequest } from '@/api/_generated'
 
-import { computed, toValue } from 'vue'
+import { toValue } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
 import { sitesApi } from '@/api'
-import { getCurrentUserQueryKey, useGetCurrentUserQuery } from '@/api/auth'
+import { getCurrentUserQueryKey } from '@/api/auth'
+import { useAuthStore } from '@/stores'
 
-export function getFavoriteSitesQueryKey(params: MaybeRefOrGetter<ApiSitesApiGetFavoriteSitesRequest>) {
+export function getFavoriteSitesQueryKey(
+  params: MaybeRefOrGetter<ApiSitesApiGetFavoriteSitesRequest>,
+) {
   return [...getCurrentUserQueryKey(), 'sites', 'favorites', params] as const
 }
 
 export function useGetFavoriteSitesQuery(
   params: MaybeRefOrGetter<ApiSitesApiGetFavoriteSitesRequest>,
 ) {
-  const { data: currentUser } = useGetCurrentUserQuery()
+  const authStore = useAuthStore()
 
   return useQuery({
     queryKey: getFavoriteSitesQueryKey(params),
@@ -21,6 +24,6 @@ export function useGetFavoriteSitesQuery(
       return sitesApi.getFavoriteSites(toValue(params))
     },
     select: (response) => response.data,
-    enabled: computed(() => !!currentUser.value?.id),
+    enabled: () => authStore.isAuthenticated,
   })
 }

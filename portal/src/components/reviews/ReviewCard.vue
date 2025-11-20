@@ -4,9 +4,9 @@ import { FullReviewStatusEnum, type FullReview, type PartialReview } from '@/api
 import { Card, CardContent } from '@/components/ui/card'
 import Text from '../Text.vue'
 import RatingStars from './RatingStars.vue'
-import { useGetCurrentUserQuery } from '@/api/auth'
 import SimpleLoader from '../SimpleLoader.vue'
 import ReviewStatusBadge from './ReviewStatusBadge.vue'
+import { useAuthStore } from '@/stores'
 
 interface UserReviewCard {
   variant: 'current-user'
@@ -24,11 +24,12 @@ const props = withDefaults(defineProps<Props>(), {
   variant: 'partial',
 })
 
-const { data: currentUser, isLoading } = useGetCurrentUserQuery()
+
+const authStore = useAuthStore()
 
 const author = computed(() => {
   if (props.variant === 'current-user') {
-    return currentUser.value
+    return authStore.currentUser
   }
   return props.review.user
 })
@@ -43,7 +44,7 @@ const formattedDate = computed(() => {
 
 const isMe = computed(() => {
   if (props.variant === 'current-user') return true
-  return currentUser.value?.id && author.value?.id === currentUser.value.id
+  return authStore.currentUser?.id && author.value?.id === authStore.currentUser.id
 })
 
 function isFullReview(review: Props['review'], variant: string): review is FullReview {
@@ -57,7 +58,7 @@ function isFullReview(review: Props['review'], variant: string): review is FullR
       <div class="mb-3">
         <div class="flex flex-wrap items-center justify-between gap-1 -mb-1">
           <Text class="font-semibold">
-            <SimpleLoader v-if="isLoading" />
+            <SimpleLoader v-if="authStore.isFetchingUser" />
 
             <template v-else-if="author">
               {{ author.first_name }} {{ author.last_name }}
