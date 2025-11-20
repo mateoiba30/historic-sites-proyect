@@ -3,6 +3,7 @@ import SiteGallery from '@/components/SiteGallery.vue'
 import SiteHeader from '@/components/sites/SiteHeader.vue'
 import SiteDescription from '@/components/sites/SiteDescription.vue'
 import SiteTags from '@/components/sites/SiteTags.vue'
+import SiteMap from '@/components/sites/SiteMap.vue'
 import SiteReviews from '@/components/reviews/SiteReviews.vue'
 import Text from '@/components/Text.vue'
 import { useGetSiteById } from '@/api/sites/queries/useGetSiteByIdQuery'
@@ -40,6 +41,13 @@ const { data, isLoading, error, isError } = useGetSiteById(siteId.value)
         />
 
         <SiteTags :tags="data.tags" />
+
+        <SiteMap
+          :lat="data.lat" 
+          :lon="data.lon" 
+          :name="data.name"
+          :short-description="data.short_description"
+        />
 
         <SiteReviews :site="data" />
       </template>

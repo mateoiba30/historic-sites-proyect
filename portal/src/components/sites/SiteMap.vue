@@ -52,12 +52,13 @@ const renderMarker = () => {
     markerInstance.value = L.marker(coordinates, {
       title: props.name,
       riseOnHover: true,
-    }).addTo(mapInstance.value)
+    }).addTo(mapInstance.value as L.Map)
   } else {
     markerInstance.value.setLatLng(coordinates)
   }
 
   const tooltipText = props.shortDescription?.trim() || 'Ubicación del sitio histórico'
+  
   markerInstance.value
     .bindTooltip(`<strong>${props.name}</strong><br/><span>${tooltipText}</span>`, {
       direction: 'top',
@@ -66,12 +67,15 @@ const renderMarker = () => {
     })
     .openTooltip()
 
+  // verificar si dejamos el popup
+  /*
   markerInstance.value
     .bindPopup(`<strong>${props.name}</strong><br/><span>${tooltipText}</span>`, {
       closeButton: false,
       autoClose: false,
     })
     .openPopup()
+  */
 }
 
 const initializeMap = () => {
@@ -87,7 +91,7 @@ const initializeMap = () => {
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution:
         '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-    }).addTo(mapInstance.value)
+    }).addTo(mapInstance.value as L.Map)
   }
 
   const coordinates: L.LatLngTuple = [Number(props.lat), Number(props.lon)]
