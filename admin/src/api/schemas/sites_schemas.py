@@ -13,14 +13,7 @@ class SiteImageSchema(SQLAlchemyAutoSchema):
         model = SiteImage
         load_instance = True
         include_relationships = False
-        fields = (
-            "id",
-            "title",
-            "description",
-            "is_cover",
-            "order",
-            "image_url"
-        )
+        fields = ("id", "title", "description", "is_cover", "order", "image_url")
 
     id = auto_field(required=True)
     title = auto_field(required=True)
@@ -87,19 +80,22 @@ class SiteSchema(SQLAlchemyAutoSchema):
 
 
 class SitesRequestSchema(ma.Schema):
-    name = ma.fields.Str(required=False)
-    description = ma.fields.Str(required=False)
+    name_or_description = ma.fields.Str(required=False)
     city = ma.fields.Str(required=False)
-    province = ma.fields.Int(
-        required=False, allow_none=True
-    )  # Convertido a Int para coincidir con el servicio
-    tags = ma.fields.List(
-        ma.fields.Int(), required=False
-    )  # Convertido a List[Int] para coincidir con el servicio
+    province = ma.fields.Int(required=False, allow_none=True)
+    tags = ma.fields.List(ma.fields.Int(), required=False)
     order_by = ma.fields.Str(
         required=False,
         validate=validate.OneOf(
-            ["rating-5-1", "rating-1-5", "latest", "oldest", "most_viewed", "name_asc", "name_desc"],
+            [
+                "rating-5-1",
+                "rating-1-5",
+                "latest",
+                "oldest",
+                "most_viewed",
+                "name_asc",
+                "name_desc",
+            ],
             error="Must be one of: rating-5-1, rating-1-5, latest, oldest, most_viewed, name_asc, name_desc",
         ),
     )
