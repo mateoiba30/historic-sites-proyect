@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { ref } from 'vue'
 import { MessageSquare } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'
 import { useGetCurrentUserQuery } from '@/api/auth'
@@ -50,7 +50,7 @@ function openReviewForm() {
   </div>
 
   <template v-if="data">
-    <Text variant="h3" as="h4" class="mb-3 mt-4">Tú reseña</Text>
+    <Text variant="h3" as="h4" class="mb-3 mt-4">Tu reseña</Text>
     <ReviewCard :review="data" variant="current-user" />
   </template>
 

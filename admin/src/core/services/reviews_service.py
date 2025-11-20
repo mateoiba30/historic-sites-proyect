@@ -79,10 +79,8 @@ def _build_reviews_query(
     # Filtro por email de usuario
     if user_email and user_email.strip():
         search_term = f"%{user_email}%"
-        query = (
-            query
-            .join(Review.user)  # <-- importante
-            .filter(User.email.ilike(search_term))
+        query = query.join(Review.user).filter(
+            User.email.ilike(search_term)
         )
 
     # Ordenamiento
@@ -269,13 +267,4 @@ def delete_review(review_id: int) -> bool:
 
 def get_user_review_for_site(site_id: int, user: User):
     """Devuelve la review de un usuario para un sitio o null en caso que no exista"""
-    return (
-        db.session()
-        .query(Review)
-        .filter_by(
-            site_id=site_id,
-            user=user,
-        )
-        .first()
-        or None
-    )
+    return db.session().query(Review).filter_by(site_id=site_id, user=user).first()

@@ -224,4 +224,9 @@ def get_user_review(site_id):
     Devuelve la reseña del usuario para el sitio.
     """
 
-    return get_user_review_for_site(site_id, current_user)
+    review = get_user_review_for_site(site_id, current_user)
+
+    if not review:
+        abort(404, message="No tienes una reseña creada para este sitio.")
+
+    return review
