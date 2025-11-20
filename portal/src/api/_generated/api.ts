@@ -171,6 +171,7 @@ export interface SitesListResponse {
 export interface Tag {
     'name': string;
     'slug': string;
+    'id'?: number;
 }
 export interface TagsListResponse {
     'data': Array<FullTag>;

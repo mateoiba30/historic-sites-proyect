@@ -9,10 +9,10 @@ defineProps<{
 
 const router = useRouter()
 
-const navigateToTag = (tag: string) => {
+const navigateToTag = (tagId: number) => {
   router.push({
     name: 'sites.index',
-    query: { tag },
+    query: { tags: tagId.toString() },
   })
 }
 </script>
@@ -24,7 +24,7 @@ const navigateToTag = (tag: string) => {
       <button
         v-for="tag in tags"
         :key="tag.name"
-        @click="navigateToTag(tag.name)"
+        @click="navigateToTag(tag.id)"
         class="inline-flex px-1.5 py-0.5 rounded-sm text-xs bg-primary/10 text-primary hover:bg-primary/20 transition-colors border border-primary/20 cursor-pointer"
         :aria-label="`Filtrar por tag ${tag.name}`"
       >

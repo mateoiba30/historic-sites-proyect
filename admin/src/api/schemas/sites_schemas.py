@@ -30,7 +30,7 @@ class TagSchema(SQLAlchemyAutoSchema):
         model = Tag
         load_instance = True
         include_relationships = False
-        fields = ("name", "slug")
+        fields = ("name", "slug", "id")
 
 
 class SiteSchema(SQLAlchemyAutoSchema):
@@ -144,6 +144,8 @@ class SiteViewRequestSchema(ma.Schema):
         ),
     )
 
+
 class CheckIfSiteIsFavoriteSchema(ma.Schema):
     """Esquema para la petición que indica si un sitio es favorito o no"""
+
     is_favorite = ma.fields.Bool(required=True, dump_only=True)
