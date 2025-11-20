@@ -1,26 +1,24 @@
 <template>
-  <div class="flex flex-col gap-4 mb-6 sites-filters">
+  <div class="flex flex-col gap-6 mb-8 sites-filters">
 
     <!-- Buscador -->
     <div class="flex items-end gap-3 w-full">
       <div class="flex-1 min-w-[200px]">
-        <label class="block mb-1 text-sm">Buscar</label>
-        <input
+        <Text variant="muted-sm" class="block mb-2">Buscar</Text>
+        <Input
           v-model="filters.formValues.value.search"
           @keyup.enter="filters.applyFilters()"
           placeholder="Nombre, descripción..."
-          class="border border-gray-300 rounded px-2 py-1 w-full text-gray-500 bg-transparent"
         />
       </div>
 
-      <div class="flex items-end">
-        <button
-          @click="filters.applyFilters()"
-          class="h-8 px-3 border border-primary/50 rounded bg-white text-gray-900 hover:bg-gray-50 transition"
-        >
-          Buscar
-        </button>
-      </div>
+      <Button
+        @click="filters.applyFilters()"
+        variant="default"
+        size="default"
+      >
+        Buscar
+      </Button>
     </div>
 
     <!-- Selectores -->
@@ -28,10 +26,10 @@
 
       <!-- Provincia -->
       <div class="min-w-[180px] flex-1">
-        <label class="block mb-1 text-sm">Provincia</label>
+        <Text variant="muted-sm" class="block mb-2">Provincia</Text>
         <select
           v-model="filters.formValues.value.province"
-          class="border border-gray-300 rounded px-3 py-2 w-full text-gray-500 bg-transparent"
+          class="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs transition-[color,box-shadow] outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-50"
         >
           <option :value="null">Todas</option>
           <option v-for="prov in provinces" :key="prov.id" :value="prov.id">{{ prov.name }}</option>
@@ -40,21 +38,20 @@
 
       <!-- Ciudad -->
       <div class="min-w-[180px] flex-1">
-        <label class="block mb-1 text-sm">Ciudad</label>
-        <input
+        <Text variant="muted-sm" class="block mb-2">Ciudad</Text>
+        <Input
           v-model="filters.formValues.value.city"
           @keyup.enter="filters.applyFilters()"
           placeholder="Ej: CABA, Córdoba..."
-          class="border border-gray-300 rounded px-3 py-2 w-full text-gray-500 bg-transparent"
         />
       </div>
 
       <!-- Tags -->
       <div class="min-w-[180px] flex-1">
-        <label class="block mb-1 text-sm">Tags</label>
+        <Text variant="muted-sm" class="block mb-2">Tags</Text>
         <select
           v-model="filters.formValues.value.tags"
-          class="border border-gray-300 rounded px-3 py-2 w-full text-gray-500 bg-transparent"
+          class="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs transition-[color,box-shadow] outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-50"
         >
           <option :value="null">Todos</option>
           <option v-for="tag in tags" :key="tag.id" :value="tag.id">{{ tag.name }}</option>
@@ -63,61 +60,62 @@
 
       <!-- Favoritos -->
       <div class="flex flex-col gap-1 min-w-[150px]">
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2 h-9">
           <input
             type="checkbox"
             v-model="filters.formValues.value.favorites"
             :disabled="!authStore.isAuthenticated"
-            class="h-4 w-4 disabled:opacity-50 disabled:cursor-not-allowed"
+            class="h-4 w-4 rounded border-input disabled:opacity-50 disabled:cursor-not-allowed"
           />
-          <label
-            class="text-sm"
+          <Text
+            variant="muted-sm"
             :class="{ 'opacity-50 cursor-not-allowed': !authStore.isAuthenticated }"
           >
             Solo favoritos
-          </label>
+          </Text>
         </div>
-        <span v-if="!authStore.isAuthenticated" class="text-xs text-gray-500 italic">
+        <Text v-if="!authStore.isAuthenticated" variant="muted-sm" class="text-xs italic">
           Inicia sesión para usar esta función
-        </span>
+        </Text>
       </div>
 
       <!-- Orden -->
       <div class="min-w-[180px] flex-1">
-        <label class="block mb-1 text-sm">Ordenar por</label>
+        <Text variant="muted-sm" class="block mb-2">Ordenar por</Text>
         <select
           v-model="filters.formValues.value.orderBy"
-          class="border border-gray-300 rounded px-3 py-2 w-full text-gray-500 bg-transparent"
+          class="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs transition-[color,box-shadow] outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-50"
         >
           <option value="latest">Más recientes</option>
           <option value="oldest">Más antiguos</option>
           <option value="most_viewed">Más vistos</option>
           <option value="rating-5-1">Mejor valorados</option>
           <option value="rating-1-5">Peor valorados</option>
-          <option value="name_asc">Nombre A-Z</option>      
-          <option value="name_desc">Nombre Z-A</option> 
+          <option value="name_asc">Nombre A-Z</option>
+          <option value="name_desc">Nombre Z-A</option>
         </select>
       </div>
 
       <!-- Limpiar -->
-      <div class="flex items-end">
-        <button
-          type="button"
-          @click="() => { filters.resetFilters(); filters.applyFilters(); }"
-          :disabled="!filters.hasActiveFilters.value"
-          class="h-8 px-3 border border-primary/50 rounded bg-white text-gray-900 disabled:opacity-50"
-        >
-          Limpiar
-        </button>
-      </div>
+      <Button
+        type="button"
+        variant="outline"
+        size="default"
+        @click="() => { filters.resetFilters(); filters.applyFilters(); }"
+        :disabled="!filters.hasActiveFilters.value"
+      >
+        Limpiar
+      </Button>
     </div>
 
     <!-- Aviso -->
     <div
       v-if="filters.hasUnappliedChanges.value"
-      class="px-3 py-2 mt-1 rounded bg-yellow-50 text-yellow-700 text-sm border border-yellow-200"
+      class="px-4 py-3 rounded-md bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800"
     >
-      Tienes cambios sin aplicar
+      <Text variant="muted-sm" class="text-yellow-800 dark:text-yellow-200">
+        Tienes cambios sin aplicar
+      </Text>
     </div>
   </div>
 </template>
@@ -128,6 +126,9 @@ import { useSitesFilters } from '@/composables/useSitesFilters'
 import { useGetAllProvincesQuery } from '@/api/provinces/queries'
 import { useGetAllTagsQuery } from '@/api/tags/queries'
 import { useAuthStore } from '@/stores'
+import { Input } from '@/components/ui/input'
+import { Button } from '@/components/ui/button'
+import Text from '@/components/Text.vue'
 
 const filters = useSitesFilters()
 const authStore = useAuthStore()
