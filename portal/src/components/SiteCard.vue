@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { RouterLink } from 'vue-router'
+import { RouterLink, useRoute } from 'vue-router'
 import { Star } from 'lucide-vue-next'
 import Text from './Text.vue'
 import { Card, CardContent, CardTitle } from '@/components/ui/card/index'
 import type { Site } from '@/api/_generated'
+
+const route = useRoute()
 
 const props = withDefaults(
   defineProps<{
@@ -33,7 +35,11 @@ const displayedTags = computed(() => props.site.tags.slice(0, 5))
 
 <template>
   <RouterLink
-    :to="{ name: 'sites.show', params: { siteId: String(props.site.id) } }"
+    :to="{
+      name: 'sites.show',
+      params: { siteId: String(props.site.id) },
+      query: route.query
+    }"
     :aria-label="`Ver sitio '${site.name}'`"
   >
     <Card
