@@ -9,6 +9,7 @@ from src.api.schemas.sites_schemas import (
     SitesListResponseSchema,
     SiteFavouriteRequestSchema,
     SiteViewRequestSchema,
+    CheckIfSiteIsFavoriteSchema,
 )
 from src.api.schemas.common_schemas import ErrorResponseSchema
 from src.core.services.sites.sites_service import (
@@ -132,7 +133,7 @@ def get_all(args):
     }
 
 
-@sites_api_bp.put("/favorites/<int:site_id>")
+@sites_api_bp.post("/favorites/<int:site_id>")
 @jwt_protected(sites_api_bp)
 @sites_api_bp.doc(operationId="addSiteToFavorites")
 @sites_api_bp.response(HTTPStatus.NOT_FOUND, ErrorResponseSchema)
@@ -197,10 +198,10 @@ def get_favorites(args):
 
 
 @sites_api_bp.get("/favorites/<int:site_id>/me")
-@sites_api_bp.doc(operationId="checkIfSiteIsFavourite")
+@sites_api_bp.doc(operationId="checkIfSiteIsFavorite")
 @jwt_protected(sites_api_bp)
 @sites_api_bp.response(HTTPStatus.NOT_FOUND, ErrorResponseSchema)
-@sites_api_bp.response(HTTPStatus.OK)
+@sites_api_bp.response(HTTPStatus.OK, CheckIfSiteIsFavoriteSchema)
 def check_if_favourite(site_id):
     """
     Verificar si un sitio histórico es favorito del usuario autenticado.
@@ -213,4 +214,4 @@ def check_if_favourite(site_id):
     if is_favourite is None:
         abort(500, description="An unexpected error occurred")
 
-    return {"status": is_favourite}, HTTPStatus.OK
+    return {"is_favorite": is_favourite}, HTTPStatus.OK
