@@ -1,6 +1,6 @@
 import { ref, computed } from 'vue'
 import { useQueryParams, queryParsers } from '@/composables/useQueryParams'
-import type { ApiSitesApiGetAllSitesRequest } from '@/api/_generated'
+import type { ApiSitesApiGetAllSitesRequest, GetAllSitesOrderByEnum } from '@/api/_generated'
 
 export interface SitesFiltersForm {
   search: string
@@ -66,7 +66,7 @@ export function useSitesFilters() {
       province: f.province ?? undefined,
       tags: f.tags ? [f.tags] : undefined,
       favorite: f.favorites ? true : undefined,
-      orderBy: f.orderBy || undefined,
+      orderBy: (f.orderBy as GetAllSitesOrderByEnum) || undefined,
       lat: f.lat ?? undefined,
       lon: f.lon ?? undefined,
       radius: f.radius ?? undefined,

@@ -69,7 +69,7 @@
           />
           <Text
             variant="muted-sm"
-            :class="{ 'opacity-50 cursor-not-allowed': !authStore.isAuthenticated }"
+            :class="authStore.isAuthenticated ? '' : 'opacity-50 cursor-not-allowed'"
           >
             Solo favoritos
           </Text>
