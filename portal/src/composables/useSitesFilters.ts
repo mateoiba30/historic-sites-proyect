@@ -9,6 +9,9 @@ export interface SitesFiltersForm {
   tags: number | null
   favorites: boolean
   orderBy: string
+  lat: number | null
+  lon: number | null
+  radius: number | null
 }
 
 const defaultFilters: SitesFiltersForm = {
@@ -17,7 +20,10 @@ const defaultFilters: SitesFiltersForm = {
   province: null,
   tags: null,
   favorites: false,
-  orderBy: 'latest'
+  orderBy: 'latest',
+  lat: null,
+  lon: null,
+  radius: null
 }
 
 // Schema URL
@@ -27,7 +33,10 @@ const filtersSchema = {
   province: queryParsers.number(),
   tags: queryParsers.number(),
   favorites: queryParsers.boolean(),
-  orderBy: queryParsers.string()
+  orderBy: queryParsers.string(),
+  lat: queryParsers.float(),
+  lon: queryParsers.float(),
+  radius: queryParsers.float()
 }
 
 export function useSitesFilters() {
@@ -58,6 +67,9 @@ export function useSitesFilters() {
       tags: f.tags ? [f.tags] : undefined,
       favorite: f.favorites ? true : undefined,
       orderBy: f.orderBy || undefined,
+      lat: f.lat ?? undefined,
+      lon: f.lon ?? undefined,
+      radius: f.radius ?? undefined,
       page: 1,
       perPage: 24
     }

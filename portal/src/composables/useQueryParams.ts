@@ -177,6 +177,19 @@ export const queryParsers = {
   }),
 
   /**
+   * Parser para números flotantes
+   */
+  float: (defaultValue: number | null = null): QueryParamParser<number | null> => ({
+    toQuery: (value) => value !== null ? value.toString() : undefined,
+    fromQuery: (value) => {
+      const str = Array.isArray(value) ? value[0] : value
+      if (!str) return defaultValue
+      const num = parseFloat(str)
+      return isNaN(num) ? defaultValue : num
+    }
+  }),
+
+  /**
    * Parser para booleanos
    */
   boolean: (defaultValue = false): QueryParamParser<boolean> => ({

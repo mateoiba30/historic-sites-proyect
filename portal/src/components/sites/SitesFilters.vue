@@ -171,13 +171,26 @@ const tags = computed(() => tagsData.value?.data || [])
 
 // MAPA COLAPSABLE
 const isMapExpanded = ref(false)
-const selectedLat = ref(-34.6037)
-const selectedLon = ref(-58.3816)
+const DEFAULT_RADIUS = 10
+
+// Sincronizar coordenadas del mapa con los filtros
+const selectedLat = computed({
+  get: () => filters.formValues.value.lat ?? -34.6037,
+  set: (value) => filters.updateField('lat', value)
+})
+
+const selectedLon = computed({
+  get: () => filters.formValues.value.lon ?? -58.3816,
+  set: (value) => filters.updateField('lon', value)
+})
 
 const handleLocationChange = (location: { lat: number; lon: number }) => {
-  selectedLat.value = location.lat
-  selectedLon.value = location.lon
-  console.log('Nueva ubicación seleccionada:', location)
+  filters.updateField('lat', location.lat)
+  filters.updateField('lon', location.lon)
+  // Aplicar radio por defecto de 10 si no está establecido
+  if (filters.formValues.value.radius === null) {
+    filters.updateField('radius', DEFAULT_RADIUS)
+  }
 }
 
 // Desmarcar favoritos automáticamente cuando el usuario cierra sesión
