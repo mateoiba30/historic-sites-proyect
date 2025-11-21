@@ -11,6 +11,7 @@ Name | Type | Description | Notes
 **status** | **string** |  | [readonly] [default to undefined]
 **rejection_reason** | **string** |  | [optional] [default to undefined]
 **created_at** | **string** |  | [readonly] [default to undefined]
+**site_id** | **number** |  | [readonly] [default to undefined]
 
 ## Example
 
@@ -24,6 +25,7 @@ const instance: FullReview = {
     status,
     rejection_reason,
     created_at,
+    site_id,
 };
 ```
 

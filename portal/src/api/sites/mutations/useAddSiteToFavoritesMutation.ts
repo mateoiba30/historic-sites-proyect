@@ -1,6 +1,7 @@
 import { sitesApi } from '@/api'
 import { useMutation, useQueryClient } from '@tanstack/vue-query'
 import { getCheckIfSiteIsFavoriteQueryKey } from '../queries'
+import { toast } from 'vue-sonner'
 
 export function useAddSiteToFavoritesMutation() {
   const queryClient = useQueryClient()
@@ -12,6 +13,12 @@ export function useAddSiteToFavoritesMutation() {
 
     onSuccess(_, siteId) {
       queryClient.setQueryData(getCheckIfSiteIsFavoriteQueryKey(siteId), true)
+    },
+
+    onError(error) {
+      toast.error('Ocurrió un error al agregar a favoritos', {
+        description: error.message,
+      })
     },
   })
 }

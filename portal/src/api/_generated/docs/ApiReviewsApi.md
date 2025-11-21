@@ -9,6 +9,7 @@ All URIs are relative to *http://localhost*
 |[**getAllReviews**](#getallreviews) | **GET** /api/sites/{site_id}/reviews | Obtiene una lista paginada de reseñas aprobadas para un sitio histórico específico.|
 |[**getCurrentUserReviewForSite**](#getcurrentuserreviewforsite) | **GET** /api/sites/{site_id}/reviews/me | Devuelve la reseña del usuario para el sitio.|
 |[**getMyReviews**](#getmyreviews) | **GET** /api/sites/me/reviews | Obtiene una lista de reseñas creadas por el usuario autenticado.|
+|[**updateReview**](#updatereview) | **PUT** /api/sites/{site_id}/reviews/{review_id} | Actualizar una reseña por su ID y el ID del sitio. Permite actualizar el comentario (content) y las estrellas (rating).|
 
 # **createReview**
 > FullReview createReview(createReview)
@@ -308,6 +309,70 @@ No authorization required
 |**200** | OK |  -  |
 |**500** | Internal Server Error |  -  |
 |**403** | Prohibido. El usuario no tiene permisos suficientes. |  -  |
+|**401** | No autorizado. Token JWT ausente, inválido o expirado. |  -  |
+|**0** | Default error response |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **updateReview**
+> FullReview updateReview(updateReview)
+
+
+### Example
+
+```typescript
+import {
+    ApiReviewsApi,
+    Configuration,
+    UpdateReview
+} from './api';
+
+const configuration = new Configuration();
+const apiInstance = new ApiReviewsApi(configuration);
+
+let siteId: number; // (default to undefined)
+let reviewId: string; // (default to undefined)
+let updateReview: UpdateReview; //
+
+const { status, data } = await apiInstance.updateReview(
+    siteId,
+    reviewId,
+    updateReview
+);
+```
+
+### Parameters
+
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **updateReview** | **UpdateReview**|  | |
+| **siteId** | [**number**] |  | defaults to undefined|
+| **reviewId** | [**string**] |  | defaults to undefined|
+
+
+### Return type
+
+**FullReview**
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+|**422** | Token JWT malformado o inválido. |  -  |
+|**200** | OK |  -  |
+|**500** | Internal Server Error |  -  |
+|**404** | Not Found |  -  |
+|**403** | Forbidden |  -  |
+|**400** | Bad Request |  -  |
 |**401** | No autorizado. Token JWT ausente, inválido o expirado. |  -  |
 |**0** | Default error response |  -  |
 

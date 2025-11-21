@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { FullReviewStatusEnum, type FullReview, type PartialReview } from '@/api/_generated'
 import { Card, CardContent } from '@/components/ui/card'
 import Text from '../Text.vue'
@@ -7,6 +7,22 @@ import RatingStars from './RatingStars.vue'
 import SimpleLoader from '../SimpleLoader.vue'
 import ReviewStatusBadge from './ReviewStatusBadge.vue'
 import { useAuthStore } from '@/stores'
+import { Button } from '@/components/ui/button'
+import { Trash2, Pencil } from 'lucide-vue-next'
+import { useDeleteReviewMutation, useUpdateReviewMutation } from '@/api/reviews'
+import { toast } from 'vue-sonner'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import { Textarea } from '@/components/ui/textarea'
+import { Label } from '@/components/ui/label'
+import RatingStarsInput from './RatingStarsInput.vue'
+import { Spinner } from '../ui/spinner'
 
 interface UserReviewCard {
   variant: 'current-user'
@@ -50,6 +66,80 @@ const isMe = computed(() => {
 function isFullReview(review: Props['review'], variant: string): review is FullReview {
   return variant === 'current-user'
 }
+
+const deleteReviewMutation = useDeleteReviewMutation()
+const updateReviewMutation = useUpdateReviewMutation()
+
+const showEditDialog = ref(false)
+const editRating = ref(0)
+const editContent = ref('')
+const ratingError = ref('')
+const contentError = ref('')
+
+const handleEditClick = () => {
+  if (props.variant === 'current-user' && isFullReview(props.review, props.variant)) {
+    editRating.value = props.review.rating
+    editContent.value = props.review.content
+    ratingError.value = ''
+    contentError.value = ''
+    showEditDialog.value = true
+  }
+}
+
+const handleSaveEdit = () => {
+  if (props.variant !== 'current-user' || !isFullReview(props.review, props.variant)) return
+
+  // Validaciones
+  ratingError.value = ''
+  contentError.value = ''
+
+  if (editRating.value < 1 || editRating.value > 5) {
+    ratingError.value = 'La calificación es obligatoria'
+  }
+
+  const trimmedContent = editContent.value.trim()
+  if (trimmedContent.length < 20) {
+    contentError.value = 'La reseña debe tener al menos 20 caracteres'
+  } else if (trimmedContent.length > 1000) {
+    contentError.value = 'La reseña no puede tener más de 1000 caracteres'
+  }
+
+  if (ratingError.value || contentError.value) return
+
+  // Actualizar la reseña
+  updateReviewMutation.mutate({
+    siteId: props.review.site_id,
+    reviewId: String(props.review.id),
+    updateReview: {
+      rating: editRating.value,
+      content: trimmedContent,
+    },
+  })
+
+  showEditDialog.value = false
+}
+
+const handleDeleteClick = () => {
+  if (props.variant === 'current-user' && isFullReview(props.review, props.variant)) {
+    toast('¿Estás seguro de eliminar esta reseña?', {
+      description: 'Esta acción no se puede deshacer.',
+      action: {
+        label: 'Eliminar',
+        onClick: () => {
+          deleteReviewMutation.mutate({
+            siteId: props.review.site_id,
+            reviewId: String(props.review.id),
+          })
+        },
+      },
+      cancel: {
+        label: 'Cancelar',
+        onClick: () => {},
+      },
+      duration: Infinity,
+    })
+  }
+}
 </script>
 
 <template>
@@ -67,7 +157,29 @@ function isFullReview(review: Props['review'], variant: string): review is FullR
 
             <template v-else> Usuario desconocido </template>
           </Text>
-          <Text variant="muted-sm">{{ formattedDate }}</Text>
+          <div class="flex items-center gap-2">
+            <Text variant="muted-sm">{{ formattedDate }}</Text>
+            <div v-if="props.variant === 'current-user'" class="flex items-center gap-1">
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                class="h-6 w-6 text-muted-foreground hover:text-primary"
+                @click="handleEditClick"
+                :disabled="updateReviewMutation.isPending.value || deleteReviewMutation.isPending.value"
+              >
+                <Pencil class="h-4 w-4" />
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                class="h-6 w-6 text-muted-foreground hover:text-destructive"
+                @click="handleDeleteClick"
+                :disabled="updateReviewMutation.isPending.value || deleteReviewMutation.isPending.value"
+              >
+                <Trash2 class="h-4 w-4" />
+              </Button>
+            </div>
+          </div>
         </div>
         <div class="flex flex-wrap items-center justify-between gap-1">
           <RatingStars :rating="review.rating" :size="4" />
@@ -93,5 +205,60 @@ function isFullReview(review: Props['review'], variant: string): review is FullR
 
       <Text>{{ review.content }}</Text>
     </CardContent>
+
+    <Dialog v-model:open="showEditDialog">
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Editar reseña</DialogTitle>
+          <DialogDescription>
+            Actualiza tu calificación y comentario sobre este sitio histórico.
+          </DialogDescription>
+        </DialogHeader>
+
+        <div class="space-y-4 py-4">
+          <div class="space-y-2">
+            <Label for="edit-rating">Calificación</Label>
+            <div class="flex items-center gap-2">
+              <RatingStarsInput
+                v-model="editRating"
+                :size="6"
+                :disabled="updateReviewMutation.isPending.value"
+              />
+            </div>
+            <Text variant="destructive-sm">{{ ratingError }}</Text>
+          </div>
+
+          <div class="space-y-2">
+            <Label for="edit-content">Reseña</Label>
+            <Textarea
+              v-model="editContent"
+              rows="5"
+              placeholder="Cuentanos qué te pareció este sitio"
+              id="edit-content"
+              :disabled="updateReviewMutation.isPending.value"
+            />
+            <Text variant="destructive-sm">{{ contentError }}</Text>
+            <Text variant="muted-sm">{{ editContent.trim().length }}/1000</Text>
+          </div>
+        </div>
+
+        <DialogFooter>
+          <Button
+            variant="outline"
+            @click="showEditDialog = false"
+            :disabled="updateReviewMutation.isPending.value"
+          >
+            Cancelar
+          </Button>
+          <Button
+            @click="handleSaveEdit"
+            :disabled="updateReviewMutation.isPending.value"
+          >
+            <Spinner v-if="updateReviewMutation.isPending.value" />
+            Guardar cambios
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </Card>
 </template>

@@ -14,10 +14,10 @@ export function useGetUserReviewQuery(siteId: MaybeRefOrGetter<number>) {
 
   return useQuery({
     queryKey: getUserReviewQueryKey(siteId),
-    queryFn: () => {
-      return reviewsApi.getCurrentUserReviewForSite({ siteId: toValue(siteId) })
+    queryFn: async () => {
+      const resp = await reviewsApi.getCurrentUserReviewForSite({ siteId: toValue(siteId) })
+      return resp.data
     },
-    select: (response) => response.data,
-    enabled: () => authStore.isAuthenticated
+    enabled: () => authStore.isAuthenticated,
   })
 }

@@ -64,6 +64,7 @@ export interface FullReview {
     'status': FullReviewStatusEnum;
     'rejection_reason'?: string | null;
     'created_at': string;
+    'site_id': number;
 }
 
 export const FullReviewStatusEnum = {
@@ -176,6 +177,10 @@ export interface Tag {
 export interface TagsListResponse {
     'data': Array<FullTag>;
     'meta': PaginationMeta;
+}
+export interface UpdateReview {
+    'rating': number;
+    'content': string;
 }
 export interface UserReviewsListResponse {
     'data': Array<FullReview>;
@@ -906,6 +911,50 @@ export const ApiReviewsApiAxiosParamCreator = function (configuration?: Configur
                 options: localVarRequestOptions,
             };
         },
+        /**
+         * 
+         * @summary Actualizar una reseña por su ID y el ID del sitio. Permite actualizar el comentario (content) y las estrellas (rating).
+         * @param {number} siteId 
+         * @param {string} reviewId 
+         * @param {UpdateReview} updateReview 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        updateReview: async (siteId: number, reviewId: string, updateReview: UpdateReview, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'siteId' is not null or undefined
+            assertParamExists('updateReview', 'siteId', siteId)
+            // verify required parameter 'reviewId' is not null or undefined
+            assertParamExists('updateReview', 'reviewId', reviewId)
+            // verify required parameter 'updateReview' is not null or undefined
+            assertParamExists('updateReview', 'updateReview', updateReview)
+            const localVarPath = `/api/sites/{site_id}/reviews/{review_id}`
+                .replace(`{${"site_id"}}`, encodeURIComponent(String(siteId)))
+                .replace(`{${"review_id"}}`, encodeURIComponent(String(reviewId)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'PUT', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(updateReview, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
     }
 };
 
@@ -989,6 +1038,21 @@ export const ApiReviewsApiFp = function(configuration?: Configuration) {
             const localVarOperationServerBasePath = operationServerMap['ApiReviewsApi.getMyReviews']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
+        /**
+         * 
+         * @summary Actualizar una reseña por su ID y el ID del sitio. Permite actualizar el comentario (content) y las estrellas (rating).
+         * @param {number} siteId 
+         * @param {string} reviewId 
+         * @param {UpdateReview} updateReview 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async updateReview(siteId: number, reviewId: string, updateReview: UpdateReview, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<FullReview>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.updateReview(siteId, reviewId, updateReview, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ApiReviewsApi.updateReview']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
     }
 };
 
@@ -1048,6 +1112,16 @@ export const ApiReviewsApiFactory = function (configuration?: Configuration, bas
         getMyReviews(requestParameters: ApiReviewsApiGetMyReviewsRequest = {}, options?: RawAxiosRequestConfig): AxiosPromise<UserReviewsListResponse> {
             return localVarFp.getMyReviews(requestParameters.page, requestParameters.perPage, requestParameters.orderBy, requestParameters.orderType, options).then((request) => request(axios, basePath));
         },
+        /**
+         * 
+         * @summary Actualizar una reseña por su ID y el ID del sitio. Permite actualizar el comentario (content) y las estrellas (rating).
+         * @param {ApiReviewsApiUpdateReviewRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        updateReview(requestParameters: ApiReviewsApiUpdateReviewRequest, options?: RawAxiosRequestConfig): AxiosPromise<FullReview> {
+            return localVarFp.updateReview(requestParameters.siteId, requestParameters.reviewId, requestParameters.updateReview, options).then((request) => request(axios, basePath));
+        },
     };
 };
 
@@ -1102,6 +1176,17 @@ export interface ApiReviewsApiGetMyReviewsRequest {
     readonly orderBy?: string
 
     readonly orderType?: GetMyReviewsOrderTypeEnum
+}
+
+/**
+ * Request parameters for updateReview operation in ApiReviewsApi.
+ */
+export interface ApiReviewsApiUpdateReviewRequest {
+    readonly siteId: number
+
+    readonly reviewId: string
+
+    readonly updateReview: UpdateReview
 }
 
 /**
@@ -1161,6 +1246,17 @@ export class ApiReviewsApi extends BaseAPI {
      */
     public getMyReviews(requestParameters: ApiReviewsApiGetMyReviewsRequest = {}, options?: RawAxiosRequestConfig) {
         return ApiReviewsApiFp(this.configuration).getMyReviews(requestParameters.page, requestParameters.perPage, requestParameters.orderBy, requestParameters.orderType, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary Actualizar una reseña por su ID y el ID del sitio. Permite actualizar el comentario (content) y las estrellas (rating).
+     * @param {ApiReviewsApiUpdateReviewRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public updateReview(requestParameters: ApiReviewsApiUpdateReviewRequest, options?: RawAxiosRequestConfig) {
+        return ApiReviewsApiFp(this.configuration).updateReview(requestParameters.siteId, requestParameters.reviewId, requestParameters.updateReview, options).then((request) => request(this.axios, this.basePath));
     }
 }
 

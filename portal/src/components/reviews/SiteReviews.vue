@@ -10,6 +10,7 @@ import SiteReviewsList from './SiteReviewsList.vue'
 import { useGetUserReviewQuery } from '@/api/reviews/queries/useGetUserReviewQuery'
 import ReviewCard from './ReviewCard.vue'
 import { useAuthStore } from '@/stores'
+import CreateReviewCard from './CreateReviewCard.vue'
 
 const props = defineProps<{
   site: Site
@@ -43,11 +44,18 @@ function openReviewForm() {
       </div>
     </div>
 
-    <Button v-if="!data" @click="openReviewForm" class="w-full sm:w-auto" :disabled="isLoading">
+    <Button
+      v-if="!data"
+      @click="openReviewForm"
+      class="w-full sm:w-auto"
+      :disabled="isLoading || showReviewForm"
+    >
       <MessageSquare />
       Escribir reseña
     </Button>
   </div>
+
+  <CreateReviewCard v-if="showReviewForm && !data" :site @cancel="showReviewForm = false" />
 
   <template v-if="data">
     <Text variant="h3" as="h4" class="mb-3 mt-4">Tu reseña</Text>

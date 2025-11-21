@@ -1,6 +1,7 @@
 import { sitesApi } from '@/api'
 import { useMutation, useQueryClient } from '@tanstack/vue-query'
 import { getCheckIfSiteIsFavoriteQueryKey } from '../queries'
+import { toast } from 'vue-sonner'
 
 export function useRemoveSiteFromFavoritesMutation() {
   const queryClient = useQueryClient()
@@ -12,6 +13,12 @@ export function useRemoveSiteFromFavoritesMutation() {
 
     onSuccess(_, siteId) {
       queryClient.setQueryData(getCheckIfSiteIsFavoriteQueryKey(siteId), false)
+    },
+
+    onError(error) {
+      toast.error('Ocurrió un error al eliminar de favoritos', {
+        description: error.message,
+      })
     },
   })
 }
