@@ -4,7 +4,7 @@
       <div class="flex flex-col items-center space-y-4 w-full max-w-6xl mt-4 px-4">
 
         <!-- FILTROS -->
-        <SitesFilters />
+        <SitesFilters :sites="currentSites" />
 
         <!-- GRID + PAGINACIÓN (componente separado) -->
         <SitesGrid
@@ -60,6 +60,12 @@ const perPageValue = computed(() => (sitesQuery.data as any)?.value?.meta?.per_p
 const totalPages = computed(() =>
   perPageValue.value > 0 ? Math.max(1, Math.ceil(totalItems.value / perPageValue.value)) : 1
 )
+
+// Sitios actuales de la paginación para mostrar en el mapa
+const currentSites = computed(() => {
+  const data = sitesQuery.data.value
+  return data?.data || []
+})
 
 function goToPage(page: number) {
   const p = Math.max(1, Math.min(page, totalPages.value))

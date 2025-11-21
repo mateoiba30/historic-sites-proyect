@@ -141,6 +141,7 @@
           name="Ubicación"
           short-description="Haz clic en el mapa para seleccionar una ubicación"
           :interactive="true"
+          :nearby-sites="sitesWithCoordinates"
           @location-change="handleLocationChange"
         />
       </div>
@@ -159,6 +160,11 @@ import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import Text from '@/components/Text.vue'
 import SiteMap from '@/components/sites/SiteMap.vue'
+import type { Site } from '@/api/_generated'
+
+const props = defineProps<{
+  sites?: Site[]
+}>()
 
 const filters = useSitesFilters()
 const authStore = useAuthStore()
@@ -168,6 +174,17 @@ const { data: tagsData } = useGetAllTagsQuery({ page: 1, perPage: 100 })
 
 const provinces = computed(() => provincesData.value?.data || [])
 const tags = computed(() => tagsData.value?.data || [])
+
+// Filtrar sitios que tienen coordenadas válidas para mostrar en el mapa
+const sitesWithCoordinates = computed(() => {
+  return (props.sites || []).filter(
+    (site) =>
+      site.lat != null &&
+      site.lon != null &&
+      !isNaN(site.lat) &&
+      !isNaN(site.lon)
+  )
+})
 
 // MAPA COLAPSABLE - expandido por defecto
 const isMapExpanded = ref(true)
