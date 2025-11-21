@@ -79,9 +79,7 @@ def _build_reviews_query(
     # Filtro por email de usuario
     if user_email and user_email.strip():
         search_term = f"%{user_email}%"
-        query = query.join(Review.user).filter(
-            User.email.ilike(search_term)
-        )
+        query = query.join(Review.user).filter(User.email.ilike(search_term))
 
     # Ordenamiento
     if order_by and order_by.strip():
@@ -174,6 +172,35 @@ def create_review(
         return review
     except Exception as e:
         logger.error(f"Error al crear review: {str(e)}")
+        db.session.rollback()
+        return None
+
+
+def update_review(
+    review_id: int,
+    rating: int,
+    content: str,
+):
+    """Actualizar una review (rating y content)"""
+    try:
+        review = get_review_by_id(review_id)
+        if not review:
+            logger.warning(f"Review no encontrada - ID: {review_id}")
+            return None
+
+        logger.info(f"Actualizando review ID: {review_id}")
+        review.rating = rating
+        review.content = content
+        # Si estaba aprobada o rechazada, volver a estado pendiente al actualizar
+        if review.status != ReviewStatus.PENDING:
+            review.status = ReviewStatus.PENDING
+            review.rejection_reason = None
+
+        db.session.commit()
+        logger.info(f"Review actualizada exitosamente - ID: {review_id}")
+        return review
+    except Exception as e:
+        logger.error(f"Error al actualizar review ID {review_id}: {str(e)}")
         db.session.rollback()
         return None
 

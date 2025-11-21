@@ -3,6 +3,7 @@ from flask import abort, make_response
 
 from src.api.schemas.reviews_schemas import (
     CreateReviewSchema,
+    UpdateReviewSchema,
     ReviewsListResponseSchema,
     ReviewRequestSchema,
     FullReviewSchema,
@@ -12,6 +13,7 @@ from src.core.services.reviews_service import (
     get_review_by_id,
     delete_review,
     create_review,
+    update_review,
     get_reviews_filtered,
     get_user_review_for_site,
 )
@@ -143,6 +145,65 @@ def create(args, site_id):
         abort(500, description="An unexpected error occurred")
 
     return review, 201
+
+
+@reviews_api_bp.put("/<int:site_id>/reviews/<review_id>")
+@reviews_api_bp.doc(operationId="updateReview")
+@jwt_protected(reviews_api_bp)
+@reviews_api_bp.arguments(UpdateReviewSchema, location="json")
+@reviews_api_bp.response(400, ErrorResponseSchema)
+@reviews_api_bp.response(403, ErrorResponseSchema)
+@reviews_api_bp.response(404, ErrorResponseSchema)
+@reviews_api_bp.response(500, ErrorResponseSchema)
+@reviews_api_bp.response(200, FullReviewSchema)
+def update_review_with_id(args, site_id, review_id):
+    """
+    Actualizar una reseña por su ID y el ID del sitio.
+    Permite actualizar el comentario (content) y las estrellas (rating).
+    """
+    # Verificar que la reseña exista y pertenezca al sitio
+    try:
+        review_id_int = int(review_id)
+        if review_id_int <= 0:
+            raise ValueError("Must be a positive integer")
+    except (ValueError, TypeError):
+        abort(
+            400,
+            description={"details": {"review_id": ["Must be a positive integer"]}},
+        )
+
+    review = get_review_by_id(review_id_int)
+    if not review:
+        abort(404, description="Review not found")
+
+    if review.site_id != site_id:
+        abort(404, description="Site not found")
+
+    # Obtener usuario actual y validar permisos
+    user = current_user
+    logger.debug(
+        f"Usuario intentando actualizar review: {user.email}, is_sysadmin: {user.is_sysadmin}, is_active: {user.is_active}"
+    )
+
+    # Rechazar si no es el dueño O si no tiene el permiso
+    # Pero permitir si es el dueño (aunque no tenga permiso)
+    if not (review.user_id == user.id or can(user, "reviews_destroy")):
+        logger.warning(
+            f"Permiso denegado para usuario {user.email} (is_sysadmin={user.is_sysadmin}, is_active={user.is_active})"
+        )
+        abort(403, description="You do not have permission to perform this action")
+
+    # Actualizar la reseña
+    updated_review = update_review(
+        review_id=review_id_int,
+        rating=args["rating"],
+        content=args["content"],
+    )
+
+    if not updated_review:
+        abort(500, description="An unexpected error occurred")
+
+    return updated_review, 200
 
 
 @reviews_api_bp.delete("/<int:site_id>/reviews/<review_id>")

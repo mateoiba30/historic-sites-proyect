@@ -21,6 +21,19 @@ class CreateReviewSchema(SQLAlchemyAutoSchema):
     )
 
 
+class UpdateReviewSchema(SQLAlchemyAutoSchema):
+    class Meta:
+        model = Review
+        fields = (
+            "rating",
+            "content",
+        )
+
+    rating = auto_field(
+        validate=validate.Range(min=1, max=5, error="Debe ser un entero entre 1 y 5"),
+    )
+
+
 class ReviewRequestSchema(ma.Schema):
     page = ma.fields.Int(load_default=1, validate=validate.Range(min=1))
     per_page = ma.fields.Int(load_default=10, validate=validate.Range(min=1, max=100))
