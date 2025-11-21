@@ -175,9 +175,16 @@ const { data: tagsData } = useGetAllTagsQuery({ page: 1, perPage: 100 })
 const provinces = computed(() => provincesData.value?.data || [])
 const tags = computed(() => tagsData.value?.data || [])
 
+// Guardar los filtros aplicados anteriores para detectar cambios reales
+const previousAppliedFilters = ref<string>('')
+// Flag para indicar que necesitamos actualizar los sitios del mapa cuando cambien props.sites
+const needsMapUpdate = ref(false)
+// Sitios para mostrar en el mapa - solo se actualizan cuando cambian los filtros aplicados
+const mapSites = ref<Site[]>([])
+
 // Filtrar sitios que tienen coordenadas válidas para mostrar en el mapa
 const sitesWithCoordinates = computed(() => {
-  return (props.sites || []).filter(
+  return mapSites.value.filter(
     (site) =>
       site.lat != null &&
       site.lon != null &&
@@ -189,10 +196,6 @@ const sitesWithCoordinates = computed(() => {
 // MAPA COLAPSABLE - expandido por defecto
 const isMapExpanded = ref(true)
 const DEFAULT_RADIUS = 10
-
-// Coordenadas por defecto para mostrar el mapa (La Plata)
-const DEFAULT_LAT = -34.9215
-const DEFAULT_LON = -57.9545
 
 // Sincronizar coordenadas del mapa con los filtros
 // Si no hay coordenadas seleccionadas, usar null para que el mapa no muestre marcador
@@ -215,12 +218,49 @@ const handleLocationChange = (location: { lat: number; lon: number }) => {
   }
 }
 
-// Función para limpiar la ubicación del mapa
-const clearMapLocation = () => {
-  filters.updateField('lat', null)
-  filters.updateField('lon', null)
-  filters.updateField('radius', null)
-}
+
+// Watch para detectar cuando se aplican filtros (cambios reales en appliedFilters)
+watch(
+  () => filters.appliedFilters.value,
+  (newFilters) => {
+    // Crear una clave única basada en los filtros (sin incluir paginación)
+    const filtersKey = JSON.stringify({
+      search: newFilters.search,
+      city: newFilters.city,
+      province: newFilters.province,
+      tags: newFilters.tags,
+      favorites: newFilters.favorites,
+      orderBy: newFilters.orderBy,
+      lat: newFilters.lat,
+      lon: newFilters.lon,
+      radius: newFilters.radius
+    })
+    
+    // Solo actualizar si los filtros realmente cambiaron
+    if (filtersKey !== previousAppliedFilters.value) {
+      previousAppliedFilters.value = filtersKey
+      // Marcar que necesitamos actualizar cuando props.sites cambie
+      needsMapUpdate.value = true
+    }
+  },
+  { deep: true, immediate: true }
+)
+
+// Watch para actualizar los sitios del mapa cuando cambian props.sites
+// Esto se ejecuta después de que la query se completa con los nuevos datos
+watch(
+  () => props.sites,
+  (newSites) => {
+    // Actualizar si:
+    // 1. Es la primera carga (no hay sitios en el mapa)
+    // 2. O si se marcó que necesitamos actualizar (cambios en filtros)
+    if (needsMapUpdate.value || (mapSites.value.length === 0 && newSites && newSites.length > 0)) {
+      mapSites.value = [...(newSites || [])]
+      needsMapUpdate.value = false
+    }
+  },
+  { immediate: true }
+)
 
 // Desmarcar favoritos automáticamente cuando el usuario cierra sesión
 watch(

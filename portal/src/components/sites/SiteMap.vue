@@ -31,6 +31,8 @@ const mapContainerRef = ref<HTMLElement | null>(null)
 const mapInstance = ref<L.Map | null>(null)
 const markerInstance = ref<L.Marker | null>(null)
 const nearbyMarkers = ref<L.Marker[]>([])
+const markersBySiteId = ref<Map<number, L.Marker>>(new Map())
+const hasUserMovedMap = ref(false)
 
 const hasCoordinates = computed(
   () =>
@@ -66,52 +68,99 @@ const removeMarker = () => {
 const removeNearbyMarkers = () => {
   nearbyMarkers.value.forEach(marker => marker.remove())
   nearbyMarkers.value = []
+  markersBySiteId.value.clear()
 }
 
 const renderNearbyMarkers = () => {
-  if (!mapInstance.value || !props.nearbySites || props.nearbySites.length === 0) {
+  if (!mapInstance.value) return
+
+  if (!props.nearbySites || props.nearbySites.length === 0) {
     removeNearbyMarkers()
+    hasUserMovedMap.value = false // Resetear cuando no hay sitios
     return
   }
 
-  // Remover marcadores existentes
-  removeNearbyMarkers()
+  // Obtener IDs de sitios actuales
+  const currentSiteIds = new Set(
+    props.nearbySites
+      .filter(site => site.lat != null && site.lon != null && !isNaN(site.lat) && !isNaN(site.lon))
+      .map(site => site.id)
+  )
 
-  // Crear marcadores para cada sitio cercano
-  props.nearbySites.forEach(site => {
-    if (site.lat != null && site.lon != null && !isNaN(site.lat) && !isNaN(site.lon)) {
-      const coordinates: L.LatLngTuple = [site.lat, site.lon]
-      const marker = L.marker(coordinates, {
-        icon: defaultMarkerIcon,
-        title: site.name,
-        riseOnHover: true,
-        draggable: false,
-      }).addTo(mapInstance.value as L.Map)
+  // Si hay un cambio significativo en los sitios (muchos nuevos o eliminados), resetear el estado
+  const existingSiteIds = new Set(markersBySiteId.value.keys())
+  const addedSites = currentSiteIds.size - Array.from(currentSiteIds).filter(id => existingSiteIds.has(id)).length
+  const removedSites = existingSiteIds.size - Array.from(existingSiteIds).filter(id => currentSiteIds.has(id)).length
+  
+  // Si hay muchos cambios, resetear el estado para permitir ajuste automático
+  if (addedSites > 3 || removedSites > 3 || (markersBySiteId.value.size === 0 && currentSiteIds.size > 0)) {
+    hasUserMovedMap.value = false
+  }
 
-      // Agregar tooltip con información del sitio
-      const tooltipText = site.short_description?.trim() || 'Sitio histórico'
-      marker.bindTooltip(
-        `<p class="truncate" style="max-width: max(60ch, 150px);"><strong>${site.name}</strong><br/><span>${tooltipText}</span></p>`,
-        {
-          direction: 'top',
-          opacity: 0.9,
-          sticky: true,
-        }
-      )
-
-      // Agregar evento de click para navegar al sitio
-      marker.on('click', () => {
-        router.push({ name: 'sites.show', params: { id: site.id } })
-      })
-
-      nearbyMarkers.value.push(marker)
+  // Eliminar marcadores de sitios que ya no están en la lista
+  const markersToRemove: number[] = []
+  markersBySiteId.value.forEach((marker, siteId) => {
+    if (!currentSiteIds.has(siteId)) {
+      marker.remove()
+      markersToRemove.push(siteId)
     }
   })
-  
-  // Ajustar la vista después de agregar los marcadores
-  nextTick(() => {
-    adjustMapBounds()
+  markersToRemove.forEach(siteId => {
+    markersBySiteId.value.delete(siteId)
   })
+
+  // Crear o actualizar marcadores para cada sitio
+  props.nearbySites.forEach(site => {
+    if (site.lat != null && site.lon != null && !isNaN(site.lat) && !isNaN(site.lon)) {
+      const existingMarker = markersBySiteId.value.get(site.id)
+      const coordinates: L.LatLngTuple = [site.lat, site.lon]
+
+      if (existingMarker) {
+        // Si el marcador ya existe, solo actualizar su posición si cambió
+        const currentPos = existingMarker.getLatLng()
+        if (Math.abs(currentPos.lat - site.lat) > 0.0001 || Math.abs(currentPos.lng - site.lon) > 0.0001) {
+          existingMarker.setLatLng(coordinates)
+        }
+      } else {
+        // Crear nuevo marcador solo si no existe
+        const marker = L.marker(coordinates, {
+          icon: defaultMarkerIcon,
+          title: site.name,
+          riseOnHover: true,
+          draggable: false,
+        }).addTo(mapInstance.value as L.Map)
+
+        // Agregar tooltip con información del sitio
+        const tooltipText = site.short_description?.trim() || 'Sitio histórico'
+        marker.bindTooltip(
+          `<p class="truncate" style="max-width: max(60ch, 150px);"><strong>${site.name}</strong><br/><span>${tooltipText}</span></p>`,
+          {
+            direction: 'top',
+            opacity: 0.9,
+            sticky: true,
+          }
+        )
+
+        // Agregar evento de click para navegar al sitio
+        marker.on('click', () => {
+          router.push({ name: 'sites.show', params: { id: site.id } })
+        })
+
+        markersBySiteId.value.set(site.id, marker)
+      }
+    }
+  })
+
+  // Actualizar el array de marcadores para mantener compatibilidad
+  nearbyMarkers.value = Array.from(markersBySiteId.value.values())
+  
+  // Ajustar la vista solo si el usuario no ha movido el mapa manualmente
+  // o si es la primera vez que se renderizan los marcadores
+  if (!hasUserMovedMap.value || nearbyMarkers.value.length === 0) {
+    nextTick(() => {
+      adjustMapBounds()
+    })
+  }
 }
 
 const renderMarker = () => {
@@ -172,10 +221,21 @@ const initializeMap = () => {
   if (!props.interactive && !hasCoordinates.value && (!props.nearbySites || props.nearbySites.length === 0)) return
 
   if (!mapInstance.value) {
+    // Resetear el estado cuando se inicializa el mapa
+    hasUserMovedMap.value = false
+    
     mapInstance.value = L.map(mapContainerRef.value, {
       zoomControl: true,
       scrollWheelZoom: props.interactive,
       attributionControl: true,
+    })
+
+    // Detectar cuando el usuario mueve el mapa manualmente
+    mapInstance.value.on('dragstart', () => {
+      hasUserMovedMap.value = true
+    })
+    mapInstance.value.on('zoomstart', () => {
+      hasUserMovedMap.value = true
     })
 
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -272,6 +332,7 @@ const teardownMap = () => {
   removeNearbyMarkers()
   mapInstance.value?.remove()
   mapInstance.value = null
+  hasUserMovedMap.value = false
 }
 
 const scheduleMapUpdate = () => {
@@ -307,14 +368,23 @@ watch(
   },
 )
 
+// Crear una clave única basada en los IDs de los sitios para detectar cambios reales
+const nearbySitesKey = computed(() => {
+  if (!props.nearbySites || props.nearbySites.length === 0) return ''
+  return props.nearbySites
+    .filter(site => site.lat != null && site.lon != null && !isNaN(site.lat) && !isNaN(site.lon))
+    .map(site => `${site.id}:${site.lat}:${site.lon}`)
+    .sort()
+    .join('|')
+})
+
 watch(
-  () => props.nearbySites,
+  () => nearbySitesKey.value,
   () => {
     if (mapInstance.value) {
       renderNearbyMarkers()
     }
-  },
-  { deep: true }
+  }
 )
 </script>
 

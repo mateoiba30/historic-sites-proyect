@@ -4,7 +4,7 @@
       <div class="flex flex-col items-center space-y-4 w-full max-w-6xl mt-4 px-4">
 
         <!-- FILTROS -->
-        <SitesFilters :sites="currentSites" />
+        <SitesFilters :sites="mapSites" />
 
         <!-- GRID + PAGINACIÓN (componente separado) -->
         <SitesGrid
@@ -47,6 +47,17 @@ const queryParamsWithPagination = computed(() => {
 // QUERY: PASAMOS EL COMPUTED DIRECTAMENTE
 const sitesQuery = useGetAllSitesQuery(queryParamsWithPagination)
 
+// Query para obtener TODOS los sitios filtrados (sin paginación) para el mapa
+// Solo se actualiza cuando cambian los filtros aplicados, no la paginación
+const mapQueryParams = computed(() => {
+  return {
+    ...filters.apiParams.value,
+    page: 1,
+    per_page: 1000 // Obtener muchos sitios para el mapa
+  }
+})
+const mapSitesQuery = useGetAllSitesQuery(mapQueryParams)
+
 watch(
   () => filters.appliedFilters.value,
   () => {
@@ -61,9 +72,9 @@ const totalPages = computed(() =>
   perPageValue.value > 0 ? Math.max(1, Math.ceil(totalItems.value / perPageValue.value)) : 1
 )
 
-// Sitios actuales de la paginación para mostrar en el mapa
-const currentSites = computed(() => {
-  const data = sitesQuery.data.value
+// Sitios para el mapa: todos los sitios filtrados (sin paginación)
+const mapSites = computed(() => {
+  const data = mapSitesQuery.data.value
   return data?.data || []
 })
 
