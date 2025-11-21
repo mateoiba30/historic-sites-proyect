@@ -153,12 +153,24 @@ def delete_review_with_id(site_id, review_id):
     """
     Eliminar una reseña por su ID y el ID del sitio.
     """
+
+    # Verificar que la reseña exista y pertenezca al sitio
+    review = get_review_by_id(review_id)
+    if not review:
+        abort(404, description="Review not found")
+
     # Obtener usuario actual y validar permisos
     user = current_user
-    logger.debug(f"Usuario intentando eliminar review: {user.email}, is_sysadmin: {user.is_sysadmin}, is_active: {user.is_active}")
-    
-    if not can(user, "reviews_destroy"):
-        logger.warning(f"Permiso denegado para usuario {user.email} (is_sysadmin={user.is_sysadmin}, is_active={user.is_active})")
+    logger.debug(
+        f"Usuario intentando eliminar review: {user.email}, is_sysadmin: {user.is_sysadmin}, is_active: {user.is_active}"
+    )
+
+    # Rechazar si no es el dueño O si no tiene el permiso
+    # Pero permitir si es el dueño (aunque no tenga permiso)
+    if not (review.user_id == user.id or can(user, "reviews_destroy")):
+        logger.warning(
+            f"Permiso denegado para usuario {user.email} (is_sysadmin={user.is_sysadmin}, is_active={user.is_active})"
+        )
         abort(403, description="You do not have permission to perform this action")
 
     # Validar que review_id sea un entero positivo
@@ -171,11 +183,6 @@ def delete_review_with_id(site_id, review_id):
             400,
             description={"details": {"review_id": ["Must be a positive integer"]}},
         )
-
-    # Verificar que la reseña exista y pertenezca al sitio
-    review = get_review_by_id(review_id_int)
-    if not review:
-        abort(404, description="Review not found")
 
     if review.site_id != site_id:
         abort(404, description="Site not found")

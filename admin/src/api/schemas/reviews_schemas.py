@@ -7,6 +7,7 @@ from src.api.schemas.user_schemas import CurrentUserSchema
 from src.core.models.reviews import Review
 from src.api.schemas.common_schemas import PaginationMetaSchema
 
+
 class CreateReviewSchema(SQLAlchemyAutoSchema):
     class Meta:
         model = Review
@@ -63,11 +64,13 @@ class FullReviewSchema(SQLAlchemyAutoSchema):
             "status",
             "rejection_reason",
             "created_at",
+            "site_id",
         )
 
     id = auto_field(dump_only=True, required=True)
     status = auto_field(dump_only=True, required=True)
     created_at = ma.fields.DateTime(dump_only=True, required=True)
+    site_id = ma.fields.Int(dump_only=True, required=True)
 
 
 class ReviewsListResponseSchema(ma.Schema):
