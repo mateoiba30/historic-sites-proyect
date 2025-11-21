@@ -30,6 +30,7 @@ docs/SiteImage.md
 docs/SitesListResponse.md
 docs/Tag.md
 docs/TagsListResponse.md
+docs/UpdateReview.md
 docs/UserReviewsListResponse.md
 git_push.sh
 index.ts
