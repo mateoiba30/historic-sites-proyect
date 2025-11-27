@@ -136,6 +136,7 @@
         class="p-4"
       >
         <SiteMap
+          ref="mapRef"
           :lat="selectedLat"
           :lon="selectedLon"
           name="Ubicación"
@@ -151,7 +152,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch } from 'vue'
+import { ref, computed, watch, nextTick } from 'vue'
 import { ChevronDown, ChevronUp } from 'lucide-vue-next'
 import { useSitesFilters } from '@/composables/useSitesFilters'
 import { useGetAllProvincesQuery } from '@/api/provinces/queries'
@@ -197,6 +198,7 @@ const sitesWithCoordinates = computed(() => {
 // MAPA COLAPSABLE - expandido por defecto
 const isMapExpanded = ref(true)
 const DEFAULT_RADIUS = 10
+const mapRef = ref<InstanceType<typeof SiteMap> | null>(null)
 
 // Sincronizar coordenadas del mapa con los filtros
 // Si no hay coordenadas seleccionadas, usar null para que el mapa no muestre marcador
@@ -242,6 +244,13 @@ watch(
       previousAppliedFilters.value = filtersKey
       // Marcar que necesitamos actualizar cuando props.sites cambie
       needsMapUpdate.value = true
+      
+      // Hacer zoom por defecto cuando se aplican filtros
+      if (mapRef.value) {
+        nextTick(() => {
+          mapRef.value?.resetToDefaultZoom()
+        })
+      }
     }
   },
   { deep: true, immediate: true }

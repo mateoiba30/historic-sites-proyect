@@ -48,6 +48,33 @@ const DEFAULT_ZOOM = 14
 const DEFAULT_LAT = -34.9215
 const DEFAULT_LON = -57.9545
 
+// Método para hacer zoom por defecto (exponer para uso externo)
+const resetToDefaultZoom = () => {
+  if (!mapInstance.value) return
+  
+  // Si hay coordenadas y un círculo de radio, ajustar para mostrar el círculo
+  if (hasCoordinates.value && radiusCircle.value) {
+    const bounds = radiusCircle.value.getBounds()
+    mapInstance.value.fitBounds(bounds, { padding: [50, 50], maxZoom: 15 })
+  } else if (hasCoordinates.value) {
+    // Si solo hay coordenadas, hacer zoom por defecto en esa ubicación
+    const coordinates: L.LatLngTuple = [Number(props.lat), Number(props.lon)]
+    mapInstance.value.setView(coordinates, DEFAULT_ZOOM)
+  } else {
+    // Si no hay coordenadas, volver a La Plata
+    const defaultCoordinates: L.LatLngTuple = [DEFAULT_LAT, DEFAULT_LON]
+    mapInstance.value.setView(defaultCoordinates, DEFAULT_ZOOM)
+  }
+  
+  // Resetear el flag para permitir ajustes automáticos futuros
+  hasUserMovedMap.value = false
+}
+
+// Exponer el método para uso externo
+defineExpose({
+  resetToDefaultZoom
+})
+
 const defaultMarkerIcon = L.icon({
   iconRetinaUrl: markerIcon2xUrl,
   iconUrl: markerIconUrl,
