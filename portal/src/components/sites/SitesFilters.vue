@@ -258,16 +258,13 @@ watch(
 
 // Watch para actualizar los sitios del mapa cuando cambian props.sites
 // Esto se ejecuta después de que la query se completa con los nuevos datos
+// Ahora se actualiza siempre que cambien los sitios (incluyendo cambios de página)
 watch(
   () => props.sites,
   (newSites) => {
-    // Actualizar si:
-    // 1. Es la primera carga (no hay sitios en el mapa)
-    // 2. O si se marcó que necesitamos actualizar (cambios en filtros)
-    if (needsMapUpdate.value || (mapSites.value.length === 0 && newSites && newSites.length > 0)) {
-      mapSites.value = [...(newSites || [])]
-      needsMapUpdate.value = false
-    }
+    // Actualizar siempre que cambien los sitios (filtros o paginación)
+    mapSites.value = [...(newSites || [])]
+    needsMapUpdate.value = false
   },
   { immediate: true }
 )

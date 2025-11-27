@@ -47,17 +47,6 @@ const queryParamsWithPagination = computed(() => {
 // QUERY: PASAMOS EL COMPUTED DIRECTAMENTE
 const sitesQuery = useGetAllSitesQuery(queryParamsWithPagination)
 
-// Query para obtener TODOS los sitios filtrados (sin paginación) para el mapa
-// Solo se actualiza cuando cambian los filtros aplicados, no la paginación
-const mapQueryParams = computed(() => {
-  return {
-    ...filters.apiParams.value,
-    page: 1,
-    per_page: 1000 // Obtener muchos sitios para el mapa
-  }
-})
-const mapSitesQuery = useGetAllSitesQuery(mapQueryParams)
-
 watch(
   () => filters.appliedFilters.value,
   () => {
@@ -72,9 +61,9 @@ const totalPages = computed(() =>
   perPageValue.value > 0 ? Math.max(1, Math.ceil(totalItems.value / perPageValue.value)) : 1
 )
 
-// Sitios para el mapa: todos los sitios filtrados (sin paginación)
+// Sitios para el mapa: solo los 24 sitios de la página actual (paginados)
 const mapSites = computed(() => {
-  const data = mapSitesQuery.data.value
+  const data = sitesQuery.data.value
   return data?.data || []
 })
 
