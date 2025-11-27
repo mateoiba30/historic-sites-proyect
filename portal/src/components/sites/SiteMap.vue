@@ -16,6 +16,7 @@ interface Props {
   shortDescription?: string | null
   interactive?: boolean
   nearbySites?: Site[]
+  radius?: number | null // Radio en kilómetros para mostrar el círculo de búsqueda
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -30,6 +31,7 @@ const router = useRouter()
 const mapContainerRef = ref<HTMLElement | null>(null)
 const mapInstance = ref<L.Map | null>(null)
 const markerInstance = ref<L.Marker | null>(null)
+const radiusCircle = ref<L.Circle | null>(null)
 const nearbyMarkers = ref<L.Marker[]>([])
 const markersBySiteId = ref<Map<number, L.Marker>>(new Map())
 const hasUserMovedMap = ref(false)
@@ -62,6 +64,13 @@ const removeMarker = () => {
   if (markerInstance.value) {
     markerInstance.value.remove()
     markerInstance.value = null
+  }
+}
+
+const removeRadiusCircle = () => {
+  if (radiusCircle.value) {
+    radiusCircle.value.remove()
+    radiusCircle.value = null
   }
 }
 
@@ -163,11 +172,47 @@ const renderNearbyMarkers = () => {
   }
 }
 
+const renderRadiusCircle = () => {
+  if (!mapInstance.value) return
+
+  // Solo mostrar el círculo si es interactivo, hay coordenadas y hay un radio definido
+  if (!props.interactive || !hasCoordinates.value || !props.radius || props.radius <= 0) {
+    removeRadiusCircle()
+    return
+  }
+
+  const coordinates: L.LatLngTuple = [Number(props.lat), Number(props.lon)]
+  // Convertir kilómetros a metros (Leaflet usa metros para el radio)
+  const radiusInMeters = props.radius * 1000
+
+  if (!radiusCircle.value) {
+    // Crear el círculo con estilo visual
+    radiusCircle.value = L.circle(coordinates, {
+      radius: radiusInMeters,
+      color: '#3b82f6', // Azul
+      fillColor: '#3b82f6',
+      fillOpacity: 0.2,
+      weight: 2,
+      opacity: 0.6,
+    }).addTo(mapInstance.value as L.Map)
+  } else {
+    // Actualizar posición y radio del círculo existente
+    radiusCircle.value.setLatLng(coordinates)
+    radiusCircle.value.setRadius(radiusInMeters)
+  }
+}
+
 const renderMarker = () => {
   if (!mapInstance.value) return
 
   // Si no hay coordenadas, remover el marcador si existe
   if (!hasCoordinates.value) {
+    removeMarker()
+    return
+  }
+
+  // Si es interactivo y hay un radio definido, no mostrar el pin (solo el círculo)
+  if (props.interactive && props.radius && props.radius > 0) {
     removeMarker()
     return
   }
@@ -273,6 +318,7 @@ const initializeMap = () => {
 
   mapInstance.value.invalidateSize()
   renderMarker()
+  renderRadiusCircle()
   renderNearbyMarkers()
   
   // Ajustar la vista solo si no hay marcador interactivo o si es la primera vez
@@ -301,6 +347,12 @@ const adjustMapBounds = () => {
     hasBounds = true
   }
 
+  // Si hay un círculo de radio, incluir sus límites en el ajuste
+  if (radiusCircle.value) {
+    bounds.extend(radiusCircle.value.getBounds())
+    hasBounds = true
+  }
+
   // Agregar todos los marcadores de sitios cercanos
   nearbyMarkers.value.forEach(marker => {
     bounds.extend(marker.getLatLng())
@@ -309,12 +361,12 @@ const adjustMapBounds = () => {
 
   // Si hay marcadores, ajustar la vista para mostrarlos todos
   if (hasBounds) {
-    // Si solo hay el marcador principal y no hay sitios cercanos, usar zoom por defecto
-    if (markerInstance.value && nearbyMarkers.value.length === 0) {
+    // Si solo hay el marcador principal (sin círculo) y no hay sitios cercanos, usar zoom por defecto
+    if (markerInstance.value && nearbyMarkers.value.length === 0 && !radiusCircle.value) {
       const coordinates: L.LatLngTuple = [Number(props.lat), Number(props.lon)]
       mapInstance.value.setView(coordinates, DEFAULT_ZOOM)
     } else {
-      // Si hay múltiples marcadores (principal + cercanos o solo cercanos), ajustar para mostrarlos todos
+      // Si hay múltiples marcadores, círculo de radio, o sitios cercanos, ajustar para mostrarlos todos
       mapInstance.value.fitBounds(bounds, { padding: [50, 50], maxZoom: 15 })
     }
   } else if (props.interactive && !hasCoordinates.value) {
@@ -329,6 +381,7 @@ const adjustMapBounds = () => {
 
 const teardownMap = () => {
   removeMarker()
+  removeRadiusCircle()
   removeNearbyMarkers()
   mapInstance.value?.remove()
   mapInstance.value = null
@@ -365,6 +418,16 @@ watch(
     }
     // Si es interactivo o hay sitios cercanos, actualizar el mapa
     scheduleMapUpdate()
+  },
+)
+
+// Watch para el radio - actualizar el círculo cuando cambie
+watch(
+  () => props.radius,
+  () => {
+    if (mapInstance.value) {
+      renderRadiusCircle()
+    }
   },
 )
 

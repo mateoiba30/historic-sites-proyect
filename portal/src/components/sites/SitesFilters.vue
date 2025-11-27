@@ -142,6 +142,7 @@
           short-description="Haz clic en el mapa para seleccionar una ubicación"
           :interactive="true"
           :nearby-sites="sitesWithCoordinates"
+          :radius="filters.formValues.value.radius"
           @location-change="handleLocationChange"
         />
       </div>
