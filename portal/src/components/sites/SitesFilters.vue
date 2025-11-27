@@ -133,8 +133,13 @@
       <!-- Contenido del mapa -->
       <div
         v-if="isMapExpanded"
-        class="p-4"
+        class="p-4 space-y-3"
       >
+        <div class="px-2 py-2 rounded-md bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800">
+          <Text variant="muted-sm" class="text-blue-800 dark:text-blue-200">
+            Al seleccionar una ubicación en el mapa, se aplica un radio de búsqueda por defecto de <strong>10 km</strong>.
+          </Text>
+        </div>
         <SiteMap
           ref="mapRef"
           :lat="selectedLat"

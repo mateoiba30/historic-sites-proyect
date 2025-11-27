@@ -9,6 +9,10 @@ import markerIcon2xUrl from 'leaflet/dist/images/marker-icon-2x.png'
 import markerIconUrl from 'leaflet/dist/images/marker-icon.png'
 import markerShadowUrl from 'leaflet/dist/images/marker-shadow.png'
 
+// ============================================================================
+// TYPES & INTERFACES
+// ============================================================================
+
 interface Props {
   lat?: number | null
   lon?: number | null
@@ -27,7 +31,32 @@ const emit = defineEmits<{
   'location-change': [{ lat: number; lon: number }]
 }>()
 
+// ============================================================================
+// CONSTANTS
+// ============================================================================
+
+const DEFAULT_ZOOM = 14
+const DEFAULT_LAT = -34.9215
+const DEFAULT_LON = -57.9545
+
+const RADIUS_CIRCLE_STYLE = {
+  color: '#3b82f6', // Azul
+  fillColor: '#3b82f6',
+  fillOpacity: 0.2,
+  weight: 2,
+  opacity: 0.6,
+} as const
+
+// ============================================================================
+// COMPOSABLES & ROUTER
+// ============================================================================
+
 const router = useRouter()
+
+// ============================================================================
+// REFS & STATE
+// ============================================================================
+
 const mapContainerRef = ref<HTMLElement | null>(null)
 const mapInstance = ref<L.Map | null>(null)
 const markerInstance = ref<L.Marker | null>(null)
@@ -35,6 +64,10 @@ const radiusCircle = ref<L.Circle | null>(null)
 const nearbyMarkers = ref<L.Marker[]>([])
 const markersBySiteId = ref<Map<number, L.Marker>>(new Map())
 const hasUserMovedMap = ref(false)
+
+// ============================================================================
+// COMPUTED PROPERTIES
+// ============================================================================
 
 const hasCoordinates = computed(
   () =>
@@ -44,36 +77,18 @@ const hasCoordinates = computed(
     !Number.isNaN(props.lon),
 )
 
-const DEFAULT_ZOOM = 14
-const DEFAULT_LAT = -34.9215
-const DEFAULT_LON = -57.9545
-
-// Método para hacer zoom por defecto (exponer para uso externo)
-const resetToDefaultZoom = () => {
-  if (!mapInstance.value) return
-  
-  // Si hay coordenadas y un círculo de radio, ajustar para mostrar el círculo
-  if (hasCoordinates.value && radiusCircle.value) {
-    const bounds = radiusCircle.value.getBounds()
-    mapInstance.value.fitBounds(bounds, { padding: [50, 50], maxZoom: 15 })
-  } else if (hasCoordinates.value) {
-    // Si solo hay coordenadas, hacer zoom por defecto en esa ubicación
-    const coordinates: L.LatLngTuple = [Number(props.lat), Number(props.lon)]
-    mapInstance.value.setView(coordinates, DEFAULT_ZOOM)
-  } else {
-    // Si no hay coordenadas, volver a La Plata
-    const defaultCoordinates: L.LatLngTuple = [DEFAULT_LAT, DEFAULT_LON]
-    mapInstance.value.setView(defaultCoordinates, DEFAULT_ZOOM)
-  }
-  
-  // Resetear el flag para permitir ajustes automáticos futuros
-  hasUserMovedMap.value = false
-}
-
-// Exponer el método para uso externo
-defineExpose({
-  resetToDefaultZoom
+const nearbySitesKey = computed(() => {
+  if (!props.nearbySites || props.nearbySites.length === 0) return ''
+  return props.nearbySites
+    .filter(site => site.lat != null && site.lon != null && !isNaN(site.lat) && !isNaN(site.lon))
+    .map(site => `${site.id}:${site.lat}:${site.lon}`)
+    .sort()
+    .join('|')
 })
+
+// ============================================================================
+// MARKER ICON CONFIGURATION
+// ============================================================================
 
 const defaultMarkerIcon = L.icon({
   iconRetinaUrl: markerIcon2xUrl,
@@ -86,6 +101,10 @@ const defaultMarkerIcon = L.icon({
 })
 
 L.Marker.prototype.options.icon = defaultMarkerIcon
+
+// ============================================================================
+// CLEANUP FUNCTIONS
+// ============================================================================
 
 const removeMarker = () => {
   if (markerInstance.value) {
@@ -105,6 +124,100 @@ const removeNearbyMarkers = () => {
   nearbyMarkers.value.forEach(marker => marker.remove())
   nearbyMarkers.value = []
   markersBySiteId.value.clear()
+}
+
+const teardownMap = () => {
+  removeMarker()
+  removeRadiusCircle()
+  removeNearbyMarkers()
+  mapInstance.value?.remove()
+  mapInstance.value = null
+  hasUserMovedMap.value = false
+}
+
+// ============================================================================
+// RENDERING FUNCTIONS
+// ============================================================================
+
+const renderMarker = () => {
+  if (!mapInstance.value) return
+
+  // Si no hay coordenadas, remover el marcador si existe
+  if (!hasCoordinates.value) {
+    removeMarker()
+    return
+  }
+
+  // Si es interactivo y hay un radio definido, no mostrar el pin (solo el círculo)
+  if (props.interactive && props.radius && props.radius > 0) {
+    removeMarker()
+    return
+  }
+
+  const coordinates: L.LatLngTuple = [Number(props.lat), Number(props.lon)]
+
+  if (!markerInstance.value) {
+    markerInstance.value = L.marker(coordinates, {
+      icon: defaultMarkerIcon,
+      title: props.name,
+      riseOnHover: true,
+      draggable: props.interactive,
+    }).addTo(mapInstance.value as L.Map)
+
+    // Si es interactivo, permitir mover el marcador
+    if (props.interactive) {
+      markerInstance.value.on('dragend', () => {
+        if (markerInstance.value) {
+          const position = markerInstance.value.getLatLng()
+          emit('location-change', { lat: position.lat, lon: position.lng })
+        }
+      })
+    }
+  } else {
+    // Solo actualizar la posición del marcador sin ajustar la vista
+    markerInstance.value.setLatLng(coordinates)
+  }
+
+  const tooltipText = props.shortDescription?.trim() || 'Ubicación del sitio histórico'
+
+  if (!props.interactive) {
+    markerInstance.value
+      .bindTooltip(
+        `<p class="truncate" style="max-width: max(60ch, 150px); "><strong>${props.name}</strong><br/><span>${tooltipText}</span></p>`,
+        {
+          direction: 'top',
+          opacity: 0.9,
+          sticky: true,
+        },
+      )
+      .openTooltip()
+  }
+}
+
+const renderRadiusCircle = () => {
+  if (!mapInstance.value) return
+
+  // Solo mostrar el círculo si es interactivo, hay coordenadas y hay un radio definido
+  if (!props.interactive || !hasCoordinates.value || !props.radius || props.radius <= 0) {
+    removeRadiusCircle()
+    return
+  }
+
+  const coordinates: L.LatLngTuple = [Number(props.lat), Number(props.lon)]
+  // Convertir kilómetros a metros (Leaflet usa metros para el radio)
+  const radiusInMeters = props.radius * 1000
+
+  if (!radiusCircle.value) {
+    // Crear el círculo con estilo visual
+    radiusCircle.value = L.circle(coordinates, {
+      radius: radiusInMeters,
+      ...RADIUS_CIRCLE_STYLE,
+    }).addTo(mapInstance.value as L.Map)
+  } else {
+    // Actualizar posición y radio del círculo existente
+    radiusCircle.value.setLatLng(coordinates)
+    radiusCircle.value.setRadius(radiusInMeters)
+  }
 }
 
 const renderNearbyMarkers = () => {
@@ -199,89 +312,51 @@ const renderNearbyMarkers = () => {
   }
 }
 
-const renderRadiusCircle = () => {
+// ============================================================================
+// MAP INITIALIZATION & VIEW MANAGEMENT
+// ============================================================================
+
+const adjustMapBounds = () => {
   if (!mapInstance.value) return
+  
+  const bounds: L.LatLngBounds = L.latLngBounds([])
+  let hasBounds = false
 
-  // Solo mostrar el círculo si es interactivo, hay coordenadas y hay un radio definido
-  if (!props.interactive || !hasCoordinates.value || !props.radius || props.radius <= 0) {
-    removeRadiusCircle()
-    return
+  // Agregar el marcador principal si existe
+  if (markerInstance.value) {
+    bounds.extend(markerInstance.value.getLatLng())
+    hasBounds = true
   }
 
-  const coordinates: L.LatLngTuple = [Number(props.lat), Number(props.lon)]
-  // Convertir kilómetros a metros (Leaflet usa metros para el radio)
-  const radiusInMeters = props.radius * 1000
-
-  if (!radiusCircle.value) {
-    // Crear el círculo con estilo visual
-    radiusCircle.value = L.circle(coordinates, {
-      radius: radiusInMeters,
-      color: '#3b82f6', // Azul
-      fillColor: '#3b82f6',
-      fillOpacity: 0.2,
-      weight: 2,
-      opacity: 0.6,
-    }).addTo(mapInstance.value as L.Map)
-  } else {
-    // Actualizar posición y radio del círculo existente
-    radiusCircle.value.setLatLng(coordinates)
-    radiusCircle.value.setRadius(radiusInMeters)
-  }
-}
-
-const renderMarker = () => {
-  if (!mapInstance.value) return
-
-  // Si no hay coordenadas, remover el marcador si existe
-  if (!hasCoordinates.value) {
-    removeMarker()
-    return
+  // Si hay un círculo de radio, incluir sus límites en el ajuste
+  if (radiusCircle.value) {
+    bounds.extend(radiusCircle.value.getBounds())
+    hasBounds = true
   }
 
-  // Si es interactivo y hay un radio definido, no mostrar el pin (solo el círculo)
-  if (props.interactive && props.radius && props.radius > 0) {
-    removeMarker()
-    return
-  }
+  // Agregar todos los marcadores de sitios cercanos
+  nearbyMarkers.value.forEach(marker => {
+    bounds.extend(marker.getLatLng())
+    hasBounds = true
+  })
 
-  const coordinates: L.LatLngTuple = [Number(props.lat), Number(props.lon)]
-
-  if (!markerInstance.value) {
-    markerInstance.value = L.marker(coordinates, {
-      icon: defaultMarkerIcon,
-      title: props.name,
-      riseOnHover: true,
-      draggable: props.interactive,
-    }).addTo(mapInstance.value as L.Map)
-
-    // Si es interactivo, permitir mover el marcador
-    if (props.interactive) {
-      markerInstance.value.on('dragend', () => {
-        if (markerInstance.value) {
-          const position = markerInstance.value.getLatLng()
-          emit('location-change', { lat: position.lat, lon: position.lng })
-          // NO ajustar la vista cuando el usuario arrastra el marcador
-        }
-      })
+  // Si hay marcadores, ajustar la vista para mostrarlos todos
+  if (hasBounds) {
+    // Si solo hay el marcador principal (sin círculo) y no hay sitios cercanos, usar zoom por defecto
+    if (markerInstance.value && nearbyMarkers.value.length === 0 && !radiusCircle.value) {
+      const coordinates: L.LatLngTuple = [Number(props.lat), Number(props.lon)]
+      mapInstance.value.setView(coordinates, DEFAULT_ZOOM)
+    } else {
+      // Si hay múltiples marcadores, círculo de radio, o sitios cercanos, ajustar para mostrarlos todos
+      mapInstance.value.fitBounds(bounds, { padding: [50, 50], maxZoom: 15 })
     }
-  } else {
-    // Solo actualizar la posición del marcador sin ajustar la vista
-    markerInstance.value.setLatLng(coordinates)
-  }
-
-  const tooltipText = props.shortDescription?.trim() || 'Ubicación del sitio histórico'
-
-  if (!props.interactive) {
-    markerInstance.value
-      .bindTooltip(
-        `<p class="truncate" style="max-width: max(60ch, 150px); "><strong>${props.name}</strong><br/><span>${tooltipText}</span></p>`,
-        {
-          direction: 'top',
-          opacity: 0.9,
-          sticky: true,
-        },
-      )
-      .openTooltip()
+  } else if (props.interactive && !hasCoordinates.value) {
+    // Si no hay marcadores y es interactivo sin coordenadas, mostrar vista por defecto
+    const defaultCoordinates: L.LatLngTuple = [DEFAULT_LAT, DEFAULT_LON]
+    mapInstance.value.setView(defaultCoordinates, DEFAULT_ZOOM)
+  } else if (!hasCoordinates.value && nearbyMarkers.value.length === 0 && props.nearbySites && props.nearbySites.length > 0) {
+    // Si hay sitios cercanos pero aún no se han renderizado los marcadores, esperar un momento
+    // Esto se manejará en renderNearbyMarkers
   }
 }
 
@@ -333,12 +408,10 @@ const initializeMap = () => {
             if (markerInstance.value) {
               const position = markerInstance.value.getLatLng()
               emit('location-change', { lat: position.lat, lon: position.lng })
-              // NO ajustar la vista cuando el usuario arrastra el marcador
             }
           })
         }
         emit('location-change', { lat: e.latlng.lat, lon: e.latlng.lng })
-        // NO ajustar la vista cuando el usuario hace clic para mover el marcador
       })
     }
   }
@@ -362,64 +435,44 @@ const initializeMap = () => {
   }
 }
 
-const adjustMapBounds = () => {
-  if (!mapInstance.value) return
-  
-  const bounds: L.LatLngBounds = L.latLngBounds([])
-  let hasBounds = false
-
-  // Agregar el marcador principal si existe
-  if (markerInstance.value) {
-    bounds.extend(markerInstance.value.getLatLng())
-    hasBounds = true
-  }
-
-  // Si hay un círculo de radio, incluir sus límites en el ajuste
-  if (radiusCircle.value) {
-    bounds.extend(radiusCircle.value.getBounds())
-    hasBounds = true
-  }
-
-  // Agregar todos los marcadores de sitios cercanos
-  nearbyMarkers.value.forEach(marker => {
-    bounds.extend(marker.getLatLng())
-    hasBounds = true
-  })
-
-  // Si hay marcadores, ajustar la vista para mostrarlos todos
-  if (hasBounds) {
-    // Si solo hay el marcador principal (sin círculo) y no hay sitios cercanos, usar zoom por defecto
-    if (markerInstance.value && nearbyMarkers.value.length === 0 && !radiusCircle.value) {
-      const coordinates: L.LatLngTuple = [Number(props.lat), Number(props.lon)]
-      mapInstance.value.setView(coordinates, DEFAULT_ZOOM)
-    } else {
-      // Si hay múltiples marcadores, círculo de radio, o sitios cercanos, ajustar para mostrarlos todos
-      mapInstance.value.fitBounds(bounds, { padding: [50, 50], maxZoom: 15 })
-    }
-  } else if (props.interactive && !hasCoordinates.value) {
-    // Si no hay marcadores y es interactivo sin coordenadas, mostrar vista por defecto
-    const defaultCoordinates: L.LatLngTuple = [DEFAULT_LAT, DEFAULT_LON]
-    mapInstance.value.setView(defaultCoordinates, DEFAULT_ZOOM)
-  } else if (!hasCoordinates.value && nearbyMarkers.value.length === 0 && props.nearbySites && props.nearbySites.length > 0) {
-    // Si hay sitios cercanos pero aún no se han renderizado los marcadores, esperar un momento
-    // Esto se manejará en renderNearbyMarkers
-  }
-}
-
-const teardownMap = () => {
-  removeMarker()
-  removeRadiusCircle()
-  removeNearbyMarkers()
-  mapInstance.value?.remove()
-  mapInstance.value = null
-  hasUserMovedMap.value = false
-}
-
 const scheduleMapUpdate = () => {
   nextTick(() => {
     initializeMap()
   })
 }
+
+// ============================================================================
+// PUBLIC API (EXPOSED METHODS)
+// ============================================================================
+
+const resetToDefaultZoom = () => {
+  if (!mapInstance.value) return
+  
+  // Si hay coordenadas y un círculo de radio, ajustar para mostrar el círculo
+  if (hasCoordinates.value && radiusCircle.value) {
+    const bounds = radiusCircle.value.getBounds()
+    mapInstance.value.fitBounds(bounds, { padding: [50, 50], maxZoom: 15 })
+  } else if (hasCoordinates.value) {
+    // Si solo hay coordenadas, hacer zoom por defecto en esa ubicación
+    const coordinates: L.LatLngTuple = [Number(props.lat), Number(props.lon)]
+    mapInstance.value.setView(coordinates, DEFAULT_ZOOM)
+  } else {
+    // Si no hay coordenadas, volver a La Plata
+    const defaultCoordinates: L.LatLngTuple = [DEFAULT_LAT, DEFAULT_LON]
+    mapInstance.value.setView(defaultCoordinates, DEFAULT_ZOOM)
+  }
+  
+  // Resetear el flag para permitir ajustes automáticos futuros
+  hasUserMovedMap.value = false
+}
+
+defineExpose({
+  resetToDefaultZoom
+})
+
+// ============================================================================
+// LIFECYCLE HOOKS
+// ============================================================================
 
 onMounted(() => {
   // Si es interactivo, siempre inicializar el mapa
@@ -435,6 +488,10 @@ onBeforeUnmount(() => {
   teardownMap()
 })
 
+// ============================================================================
+// WATCHERS
+// ============================================================================
+
 watch(
   () => [props.lat, props.lon],
   () => {
@@ -448,7 +505,6 @@ watch(
   },
 )
 
-// Watch para el radio - actualizar el círculo cuando cambie
 watch(
   () => props.radius,
   () => {
@@ -457,16 +513,6 @@ watch(
     }
   },
 )
-
-// Crear una clave única basada en los IDs de los sitios para detectar cambios reales
-const nearbySitesKey = computed(() => {
-  if (!props.nearbySites || props.nearbySites.length === 0) return ''
-  return props.nearbySites
-    .filter(site => site.lat != null && site.lon != null && !isNaN(site.lat) && !isNaN(site.lon))
-    .map(site => `${site.id}:${site.lat}:${site.lon}`)
-    .sort()
-    .join('|')
-})
 
 watch(
   () => nearbySitesKey.value,
