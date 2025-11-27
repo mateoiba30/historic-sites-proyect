@@ -137,9 +137,44 @@
       >
         <div class="px-2 py-2 rounded-md bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800">
           <Text variant="muted-sm" class="text-blue-800 dark:text-blue-200">
-            Al seleccionar una ubicación en el mapa, se aplica un radio de búsqueda por defecto de <strong>10 km</strong>.
+            <template v-if="selectedLat !== null && selectedLon !== null">
+              Selecciona una ubicación en el mapa y ajusta el radio de búsqueda. El radio por defecto es <strong>10 km</strong>.
+            </template>
+            <template v-else>
+              Haz clic en el mapa para seleccionar una ubicación. Se aplicará un radio de búsqueda por defecto de <strong>10 km</strong>.
+            </template>
           </Text>
         </div>
+        
+        <!-- Control de radio -->
+        <div v-if="selectedLat !== null && selectedLon !== null" class="flex items-end gap-3">
+          <div class="flex-1 min-w-[150px]">
+            <Text variant="muted-sm" class="block mb-2">Radio de búsqueda (km)</Text>
+            <Input
+              v-model.number="selectedRadius"
+              type="number"
+              min="1"
+              max="100"
+              step="1"
+              placeholder="10"
+              :class="radiusError ? 'border-red-500 focus-visible:border-red-500' : ''"
+              @keyup.enter="handleRadiusEnter"
+              @blur="validateRadius"
+            />
+            <Text v-if="radiusError" variant="muted-sm" class="text-red-500 mt-1">
+              {{ radiusError }}
+            </Text>
+          </div>
+          <Button
+            @click="filters.applyFilters()"
+            variant="default"
+            size="default"
+            :disabled="!filters.hasUnappliedChanges.value || !!radiusError"
+          >
+            Aplicar radio
+          </Button>
+        </div>
+        
         <SiteMap
           ref="mapRef"
           :lat="selectedLat"
@@ -203,7 +238,9 @@ const sitesWithCoordinates = computed(() => {
 // MAPA COLAPSABLE - expandido por defecto
 const isMapExpanded = ref(true)
 const DEFAULT_RADIUS = 10
+const MAX_RADIUS = 100
 const mapRef = ref<InstanceType<typeof SiteMap> | null>(null)
+const radiusError = ref<string | null>(null)
 
 // Sincronizar coordenadas del mapa con los filtros
 // Si no hay coordenadas seleccionadas, usar null para que el mapa no muestre marcador
@@ -216,6 +253,57 @@ const selectedLon = computed({
   get: () => filters.formValues.value.lon ?? null,
   set: (value) => filters.updateField('lon', value)
 })
+
+const selectedRadius = computed({
+  get: () => filters.formValues.value.radius ?? DEFAULT_RADIUS,
+  set: (value: number | string | null | undefined) => {
+    if (value === null || value === undefined || value === '') {
+      // Permitir campo vacío temporalmente
+      radiusError.value = null
+      return
+    }
+    
+    const numValue = typeof value === 'number' ? value : parseFloat(String(value))
+    if (!isNaN(numValue) && numValue > 0) {
+      // Validar que no exceda el máximo
+      if (numValue > MAX_RADIUS) {
+        radiusError.value = `El radio máximo permitido es ${MAX_RADIUS} km`
+        filters.updateField('radius', MAX_RADIUS)
+      } else if (numValue < 1) {
+        radiusError.value = 'El radio mínimo es 1 km'
+        filters.updateField('radius', 1)
+      } else {
+        radiusError.value = null
+        filters.updateField('radius', numValue)
+      }
+    }
+  }
+})
+
+const validateRadius = () => {
+  const radius = filters.formValues.value.radius
+  if (radius === null || radius === undefined) {
+    radiusError.value = null
+    return
+  }
+  
+  if (radius > MAX_RADIUS) {
+    radiusError.value = `El radio máximo permitido es ${MAX_RADIUS} km`
+    filters.updateField('radius', MAX_RADIUS)
+  } else if (radius < 1) {
+    radiusError.value = 'El radio mínimo es 1 km'
+    filters.updateField('radius', 1)
+  } else {
+    radiusError.value = null
+  }
+}
+
+const handleRadiusEnter = () => {
+  validateRadius()
+  if (!radiusError.value) {
+    filters.applyFilters()
+  }
+}
 
 const handleLocationChange = (location: { lat: number; lon: number }) => {
   filters.updateField('lat', location.lat)
