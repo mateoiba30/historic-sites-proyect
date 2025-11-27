@@ -448,16 +448,13 @@ const scheduleMapUpdate = () => {
 const resetToDefaultZoom = () => {
   if (!mapInstance.value) return
   
-  // Si hay coordenadas y un círculo de radio, ajustar para mostrar el círculo
-  if (hasCoordinates.value && radiusCircle.value) {
-    const bounds = radiusCircle.value.getBounds()
-    mapInstance.value.fitBounds(bounds, { padding: [50, 50], maxZoom: 15 })
-  } else if (hasCoordinates.value) {
-    // Si solo hay coordenadas, hacer zoom por defecto en esa ubicación
+  // Cuando se busca, siempre hacer zoom 14
+  if (hasCoordinates.value) {
+    // Si hay coordenadas, hacer zoom 14 en esa ubicación
     const coordinates: L.LatLngTuple = [Number(props.lat), Number(props.lon)]
     mapInstance.value.setView(coordinates, DEFAULT_ZOOM)
   } else {
-    // Si no hay coordenadas, volver a La Plata
+    // Si no hay coordenadas, volver a La Plata con zoom 14
     const defaultCoordinates: L.LatLngTuple = [DEFAULT_LAT, DEFAULT_LON]
     mapInstance.value.setView(defaultCoordinates, DEFAULT_ZOOM)
   }
