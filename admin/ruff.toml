@@ -1,0 +1,280 @@
+# =============================================================================
+# CONFIGURACIÓN GENERAL
+# =============================================================================
+
+# Excluir directorios y archivos comunes que no deben analizarse:
+exclude = [
+    ".bzr",
+    ".direnv",
+    ".eggs",
+    ".git",
+    ".git-rewrite",
+    ".hg",
+    ".ipynb_checkpoints",
+    ".mypy_cache",
+    ".nox",
+    ".pants.d",
+    ".pyenv",
+    ".pytest_cache",
+    ".pytype",
+    ".ruff_cache",
+    ".svn",
+    ".tox",
+    ".venv",
+    ".vscode",
+    "__pypackages__",
+    "_build",
+    "buck-out",
+    "build",
+    "dist",
+    "node_modules",
+    "site-packages",
+    "venv",
+]
+
+# Longitud de línea e indentación:
+line-length = 88
+indent-width = 4
+
+# Asumir Python 3.13:
+target-version = "py313"
+
+
+# =============================================================================
+# LINTER
+# =============================================================================
+
+[lint]
+
+# Activar todas las reglas (y luego ignorar las innecesarias):
+select = ["ALL"]
+
+ignore = [
+    # ---------------------------------
+    # MÓDULOS
+    # ---------------------------------
+
+    "ANN",  # flake8-annotations
+            # Exige anotaciones de tipo en funciones/métodos
+            # (desactivado para permitir tipado gradual)
+    
+    "COM",  # flake8-commas
+            # Valida uso de comas finales
+            # (innecesario, se encarga el formateador)
+
+    "C90",  # mccabe
+            # Mide la complejidad ciclomática de funciones
+            # (a menudo produce falsos positivos)
+    
+    "DJ",   # flake8-django
+            # Reglas específicas de Django 
+            # (no aplica en Flask/FastAPI)
+           
+    "EXE",  # flake8-executable
+            # Chequea permisos de ejecución en scripts
+            # (irrelevante en backends)
+    
+    "T10",  # flake8-debugger
+            # Detecta uso de print() o pdb.set_trace()
+            # (permitido durante desarrollo)
+
+    "TID",  # flake8-tidy-imports
+            # Impone restricciones estrictas a imports
+            # (redundante con reglas de imports de Ruff)
+
+
+    # ---------------------------------
+    # REGLAS - DOCUMENTACIÓN
+    # ---------------------------------
+
+    "D100",  # undocumented-public-module
+             # Falta docstring en módulo público
+
+    # "D101",  # undocumented-public-class
+             # Falta docstring en clase pública
+
+    # "D102",  # undocumented-public-method
+             # Falta docstring en método público
+
+    # "D103",  # undocumented-public-function
+             # Falta docstring en función pública
+
+    "D104",  # undocumented-public-package
+             # Falta docstring en paquete público
+
+    "D105",  # undocumented-magic-method
+             # Falta docstring en método mágico (__init__, __repr__, etc.)
+
+    "D106",  # undocumented-public-nested-class
+             # Falta docstring en clase anidada pública
+
+    "D107",  # undocumented-public-init
+             # Falta docstring en __init__
+
+    "D203",  # one-blank-line-before-class
+             # Requiere 1 línea en blanco antes del docstring de clase
+             # (conflicto con D211 - preferimos D211)
+
+    "D212",  # multi-line-summary-first-line
+             # El resumen de docstring multilínea debe empezar en la primera línea
+             # (conflicto con D213 - preferimos D213)
+
+    "D301",  # escape-sequence-in-docstring
+             # Usar r""" si hay barras invertidas en el docstring
+
+    "D401",  # non-imperative-mood
+             # Primera línea del docstring debe estar en modo imperativo
+
+    "D404",  # docstring-starts-with-this
+             # Primera palabra del docstring no debe ser "This"
+
+    "D406",  # new-line-after-section-name
+             # Nombre de sección debe terminar con una nueva línea
+
+    "D411",  # no-blank-line-before-section
+             # Falta línea en blanco antes de la sección
+
+    "D412",  # no-blank-line-between-section-name-and-contents
+             # No se permiten líneas en blanco entre encabezado de sección y su contenido
+
+    "D417",  # undocumented-param
+             # Falta descripción de argumento en el docstring
+
+
+    # ---------------------------------
+    # REGLAS - CÓDIGO
+    # ---------------------------------
+
+    "E402",   # module-import-not-at-top-of-file
+              # Importación no al inicio del archivo
+              # (necesario en algunos contextos de Flask)
+
+    "TRY003", # raise-vanilla-args
+              # Evitar mensajes largos fuera de la clase de excepción
+              # (aceptamos mensajes detallados)
+
+    "TD002",  # missing-todo-author
+              # Falta especificar el autor del TODO
+
+    "TD003",  # missing-todo-link
+              # Falta enlace al issue para este TODO
+
+
+    # ---------------------------------
+    # REGLAS - CONFLICTOS CON EL FORMATEADOR
+    # ---------------------------------
+    # Documentación oficial de Ruff:
+    # https://docs.astral.sh/ruff/formatter/#conflicting-lint-rules
+    # 
+    
+    "W191",   # tab-indentation
+              # Indentación con tabuladores
+
+    "E111",   # indentation-with-invalid-multiple
+              # Indentación con múltiplo inválido
+
+    "E114",   # indentation-with-invalid-multiple-comment
+              # Indentación de comentario con múltiplo inválido
+
+    "E117",   # over-indented
+              # Sobre-indentación
+
+    "E501",   # line-too-long
+              # Línea demasiado larga
+
+    "D206",   # indent-with-spaces
+              # Docstring debe usar espacios para indentar
+
+    "D300",   # triple-single-quotes
+              # Usar comillas dobles triples para docstrings
+
+    "Q000",   # bad-quotes-inline-string
+              # Comillas incorrectas en string inline
+
+    "Q001",   # bad-quotes-multiline-string
+              # Comillas incorrectas en string multilínea
+
+    "Q002",   # bad-quotes-docstring
+              # Comillas incorrectas en docstring
+
+    "Q003",   # avoidable-escaped-quote
+              # Comilla escapada evitable
+
+    "COM812", # missing-trailing-comma
+              # Falta coma final
+
+    "COM819", # prohibited-trailing-comma
+              # Coma final prohibida
+
+    "ISC001", # single-line-implicit-string-concatenation
+              # Concatenación implícita de strings en una línea
+
+    "ISC002", # multi-line-implicit-string-concatenation
+              # Concatenación implícita de strings en múltiples líneas
+]
+
+# Permitir corregir todas las reglas habilitadas cuando se utiliza --fix:
+fixable = ["ALL"]
+unfixable = []
+
+# Permitir variables sin utilizar cuando comiencen con guión bajo (_):
+dummy-variable-rgx = "^(_+|(_+[a-zA-Z0-9_]*[a-zA-Z0-9]+?))$"
+
+
+# -------------------------------------
+# LINTER - isort
+# -------------------------------------
+
+[lint.isort]
+
+# Ruff suele detectar librerías automáticamente, pero al listarlas aquí 
+# aseguramos que se agrupen separadas de nuestros módulos locales:
+known-third-party = [
+    "flask",
+    "sqlalchemy",
+    "geoalchemy2",
+    "shapely",
+    "minio",
+    "marshmallow",
+    "flask_smorest",
+    "flask_jwt_extended",
+    "factory", # factory-boy
+    "dotenv"
+]
+
+
+# -------------------------------------
+# LINTER - flake8-pytest-style
+# -------------------------------------
+
+[lint.flake8-pytest-style]
+
+# Preferir @pytest.fixture sin paréntesis si no hay args:
+fixture-parentheses = false
+
+# Preferir @pytest.mark.foo sin paréntesis:
+mark-parentheses = false
+
+
+# -------------------------------------
+# LINTER - pyupgrade
+# -------------------------------------
+
+[lint.pyupgrade]
+
+# Python 3.12 soporta tipos modernos, esto ayuda a limpiar anotaciones viejas:
+keep-runtime-typing = true
+
+# Ignorar reglas específicas en archivos de prueba
+# [lint.per-file-ignores]
+# "tests/*" = ["B001"] # Permitir ciertos patrones en tests que serían bugs en prod
+
+# =============================================================================
+# FORMATEADOR
+# =============================================================================
+
+[format]
+quote-style = "double"
+indent-style = "space"
+skip-magic-trailing-comma = false
+line-ending = "auto"
