@@ -15,7 +15,7 @@ if TYPE_CHECKING:
 
 class User(BaseModel):
     __tablename__ = "users"
-    __repr_hidden__ = ["password"]
+    __repr_hidden__ = ("password",)
 
     id: Mapped[int] = mapped_column(db.BigInteger, primary_key=True)
     email: Mapped[str] = mapped_column(db.String(200), unique=True, nullable=False)

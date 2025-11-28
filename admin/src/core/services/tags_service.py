@@ -62,18 +62,17 @@ def update_tag(current_user: User, tag: Tag, name: str):
 def delete_tag(tag: Tag):
     """
     Marca un tag como inactivo (soft delete).
+
     La operación falla si el tag tiene sitios asociados.
     """
     if not tag or not tag.is_active:
         return False, "El tag no existe o fue eliminado"
 
     has_active_sites = db.session.query(
-
-            db.session.query(Site)
-            .with_parent(tag, Tag.sites)
-            .filter(Site.is_active)
-            .exists()
-
+        db.session.query(Site)
+        .with_parent(tag, Tag.sites)
+        .filter(Site.is_active)
+        .exists()
     ).scalar()
 
     if has_active_sites:
@@ -100,10 +99,12 @@ def get_tags_filtered(
 ):
     """
     Devuelve los tags activos filtrados y paginados, incluyendo un conteo de los sitios activos.
-    - name: nombre del tag
-    - order_by: un string con la forma 'campo:dirección'
-        - campo: puede ser cualquier campo válido del modelo o 'active_sites_count' (default a name si no existe). Es el campo que se usará como criterio de orden
-        - dirección: puede ser asc o desc (default a asc). Es la dirección en la que se ordenaran los campos.
+
+    Args:
+        name: nombre del tag
+        order_by: un string con la forma 'campo:dirección'
+            - campo: puede ser cualquier campo válido del modelo o 'active_sites_count' (default a name si no existe). Es el campo que se usará como criterio de orden
+            - dirección: puede ser asc o desc (default a asc). Es la dirección en la que se ordenaran los campos.
     """
     active_sites_count = func.count(case((Site.is_active, Site.id))).label(
         "active_sites_count"

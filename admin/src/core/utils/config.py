@@ -1,6 +1,7 @@
 import logging
 from datetime import timedelta
 from os import getenv
+from types import MappingProxyType
 
 
 class Config:
@@ -14,7 +15,7 @@ class Config:
     GOOGLE_CLIENT_SECRET = getenv("GOOGLE_CLIENT_SECRET")
 
     # JWT:
-    JWT_TOKEN_LOCATION = ["cookies"]
+    JWT_TOKEN_LOCATION = ("cookies",)
     JWT_COOKIE_SECURE = True  # HTTPS required in production
     JWT_COOKIE_HTTPONLY = True
     JWT_COOKIE_SAMESITE = "Lax"  # CSRF protection
@@ -41,11 +42,13 @@ class Config:
 
     # SQLAlchemy:
     SQLALCHEMY_DATABASE_URI = getenv("DATABASE_URL")
-    SQLALCHEMY_ENGINE_OPTIONS = {
-        "pool_size": 10,
-        "pool_pre_ping": True,
-        "pool_recycle": 60,
-    }
+    SQLALCHEMY_ENGINE_OPTIONS = MappingProxyType(
+        {
+            "pool_size": 10,
+            "pool_pre_ping": True,
+            "pool_recycle": 60,
+        }
+    )
 
     PORTAL_BASE_URL = None
 

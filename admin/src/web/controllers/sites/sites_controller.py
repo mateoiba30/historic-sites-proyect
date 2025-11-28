@@ -46,11 +46,6 @@ def index():
     # Crear el formulario con los argumentos de la request
     form = FilterSitesForm(request.args)
 
-    # Manejar el checkbox de visibilidad
-    # visibility_value = None
-    # if form.visibility.data:  # Si el checkbox está marcado
-    #     visibility_value = "true"
-
     sites_pagination = get_sites_filtered(
         city=form.data.get("city"),
         province=form.data.get("province"),
@@ -284,12 +279,6 @@ def events_index(site_id: int):
     site = get_site_by_id(site_id)
     if not site:
         abort(404)
-
-    # TODO Ingresar tambien dates y hacerlo con el form
-
-    # Get date values safely
-
-    # Convert date objects to strings
 
     events = get_site_events_filtered(
         site_id,

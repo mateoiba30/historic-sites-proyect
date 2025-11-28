@@ -1,4 +1,3 @@
-
 from src.core.models.site_images import SiteImage
 from src.core.models.sites import Site
 from src.core.services.sites.sites_service import get_site_by_id, logger

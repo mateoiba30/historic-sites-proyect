@@ -34,9 +34,7 @@ def login_post():
         logger.info(f"Login exitoso para usuario: {form.email.data}")
         return redirect("/")
     logger.warning(f"Login fallido para usuario: {form.email.data} - Razón: {msg}")
-    return render_template(
-        TEMPLATE_FOLDER + "login.html.jinja", form=form, error=msg
-    )
+    return render_template(TEMPLATE_FOLDER + "login.html.jinja", form=form, error=msg)
 
 
 @auth_bp.post("/logout")

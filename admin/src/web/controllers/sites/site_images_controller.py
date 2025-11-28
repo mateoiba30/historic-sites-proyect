@@ -59,7 +59,7 @@ def create(site_id: int):
 
 @site_images_bp.get("/update/<int:image_id>")
 @can("sites_edit")
-def edit(site_id: int, image_id: int):
+def edit(_site_id: int, image_id: int):
     """Actualizar una imagen de un sitio histórico."""
     site_image = get_site_image_by_id(image_id)
     count_images = len(site_image.site.images)
@@ -126,7 +126,7 @@ def store(site_id: int):
 
 @site_images_bp.post("/update/<int:image_id>")
 @can("sites_edit")
-def update(site_id: int, image_id: int):
+def update(_site_id: int, image_id: int):
     """Actualizar una imagen de un sitio histórico."""
     site_image = get_site_image_by_id(image_id)
 
@@ -164,7 +164,7 @@ def destroy(site_id: int, image_id: int):
 
 def validate_single_image(image):
     """Validar una sola imagen."""
-    MAX_SIZE = 5 * 1024 * 1024  # 5MB
+    file_max_size = 5 * 1024 * 1024  # 5MB
 
     # Validar tipo de archivo
     if not image.filename.lower().endswith((".jpg", ".jpeg", ".png", ".webp")):
@@ -179,7 +179,7 @@ def validate_single_image(image):
     size = image.tell()
     image.seek(0)  # Volver al inicio
 
-    if size > MAX_SIZE:
+    if size > file_max_size:
         flash(f"El archivo {image.filename} es demasiado grande (máximo 5MB).", "error")
         return False
 

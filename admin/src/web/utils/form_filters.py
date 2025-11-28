@@ -1,5 +1,3 @@
-
-
 def strip_or_none(value: str | None) -> str | None:
     """Elimina espacios en blanco o devuelve None si está vacío."""
     if value is None:

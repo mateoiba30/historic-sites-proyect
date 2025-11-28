@@ -33,7 +33,7 @@ class UserFactory(factory.alchemy.SQLAlchemyModelFactory):
         ).replace(" ", "")
     )
 
-    role = factory.LazyFunction(lambda: random.choice(db.session.query(Role).all()))
+    role = factory.LazyFunction(lambda: random.choice(db.session.query(Role).all()))  # noqa: S311
 
     is_active = factory.Faker("boolean", chance_of_getting_true=80)
 

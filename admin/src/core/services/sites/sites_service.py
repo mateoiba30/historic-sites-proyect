@@ -439,7 +439,6 @@ def get_site_changes(
     if lng != site.lng and lat != site.lat:
         events.append(SiteEventTypes.CHANGE_COORDINATES)
 
-
     return events
 
 
@@ -499,8 +498,8 @@ def delete_site(site_id: int, user_id: int) -> bool:
         create_site_event(site.id, user_id, [SiteEventTypes.DELETE])
         logger.info(f"Sitio eliminado exitosamente - ID: {site_id}")
         return True
-    except Exception as e:
-        logger.exception(f"Error al eliminar sitio ID {site_id}: {e!s}")
+    except Exception:
+        logger.exception(f"Error al eliminar sitio ID {site_id}")
         db.session.rollback()
         return False
 
@@ -604,8 +603,6 @@ def get_user_favourite_sites(
     user_id: int,
     page: int = 1,
     per_page: int = 24,
-    order_by: str | None = None,
-    order_type: str | None = None,
 ) -> list[Site]:
     """Obtener los sitios favoritos de un usuario."""
     query = db.session.query(Site).filter(

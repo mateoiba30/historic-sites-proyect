@@ -25,4 +25,3 @@ def seed():
     provinces_seeder.run()
 
     feature_flags_seeders.run()
-

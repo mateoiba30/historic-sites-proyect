@@ -1,4 +1,3 @@
-
 from flask import current_app, g
 
 from src.core.models.roles import Role
@@ -148,11 +147,11 @@ def block_user(user_id, current_user):
     if user.is_sysadmin:
         return False
 
-    if not current_user.is_sysadmin:
-        # si no soy sysadmin (es decir, soy admin o menos)
-        if user.role.name == "admin":
-            return None
-        # Continúa la ejecución si no es admin
+    # si no soy sysadmin y el usuario es administrador no hacer nada:
+    if not current_user.is_sysadmin and user.role.name == "admin":
+        return None
+
+    # Continúa la ejecución si no es admin
     is_blocked = user.is_blocked
     if is_blocked:
         user.is_blocked = False

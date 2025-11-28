@@ -40,12 +40,7 @@ def handle_validation_error(error):
     """Maneja errores de validación de Marshmallow."""
     # Extraer los mensajes, eliminando el nivel "json" si existe
     messages = error.data.get("messages", {})
-    if "json" in messages:
-        # Si hay un nivel "json", usar su contenido directamente
-        details = messages["json"]
-    else:
-        # Si no hay nivel "json", usar los mensajes directamente
-        details = messages
+    details = messages.get("json", messages)
 
     return {
         "error": {

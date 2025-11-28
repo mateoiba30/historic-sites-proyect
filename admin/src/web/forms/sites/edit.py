@@ -135,6 +135,4 @@ class EditSiteForm(FlaskForm):
     def validate_inauguration_date(self, field):
         if field.data > datetime.now().year:
             msg = "El año de inauguración no puede ser mayor al año actual."
-            raise ValidationError(
-                msg
-            )
+            raise ValidationError(msg)

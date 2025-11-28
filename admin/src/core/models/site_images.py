@@ -32,9 +32,6 @@ class SiteImage(BaseModel):
         nullable=False,
     )
 
-    # dejamos el is_active como opción para soft-delete (por si quieren)
-    # is_active: Mapped[bool] = mapped_column(db.Boolean, nullable=False, default=True)
-
     # Relación:
     site: Mapped["Site"] = relationship(back_populates="images")
 

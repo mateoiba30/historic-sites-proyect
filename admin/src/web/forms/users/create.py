@@ -66,7 +66,7 @@ class CreateUserForm(FlaskForm):
             ("admin", "Administrador"),
             ("editor", "Editor"),
             ("moderator", "Moderator"),
-            # ("public_user", "Públicos"),
+            ("public_user", "Público"),
         ],
         default="",
         validators=[

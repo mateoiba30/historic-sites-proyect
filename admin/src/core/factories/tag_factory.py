@@ -17,7 +17,7 @@ class TagFactory(factory.alchemy.SQLAlchemyModelFactory):
         sqlalchemy_session_persistence = "commit"
 
     name = factory.LazyFunction(
-        lambda: " ".join(fake.unique.words(nb=random.randint(1, 3)))
+        lambda: " ".join(fake.unique.words(nb=random.randint(1, 3)))  # noqa: S311
     )
 
     slug = factory.LazyAttribute(lambda o: generate_slug(o.name))

@@ -57,14 +57,18 @@ ignore = [
     "ANN",  # flake8-annotations
             # Exige anotaciones de tipo en funciones/métodos
             # (desactivado para permitir tipado gradual)
+
+    "BLE",  # flake8-blind-except
+            # Evita las excepciones "catch-all" `except:` y `except Exception:`.
+            # (debería estar activado, pero habría que cambiar muchas cosas)
+
+    "C90",  # mccabe
+            # Mide la complejidad ciclomática de funciones
+            # (produce falsos positivos)
     
     "COM",  # flake8-commas
             # Valida uso de comas finales
             # (innecesario, se encarga el formateador)
-
-    "C90",  # mccabe
-            # Mide la complejidad ciclomática de funciones
-            # (a menudo produce falsos positivos)
     
     "DJ",   # flake8-django
             # Reglas específicas de Django 
@@ -73,14 +77,18 @@ ignore = [
     "EXE",  # flake8-executable
             # Chequea permisos de ejecución en scripts
             # (irrelevante en backends)
-    
-    "T10",  # flake8-debugger
-            # Detecta uso de print() o pdb.set_trace()
-            # (permitido durante desarrollo)
+
+    "FBT",  # flake8-boolean-trap
+            # Detecta "boolean-traps" uso de booleans en parámetros
+            # (produce falsos positivos)
 
     "TID",  # flake8-tidy-imports
             # Impone restricciones estrictas a imports
             # (redundante con reglas de imports de Ruff)
+
+    "TRY",  # tryceratops
+            # Buenas prácticas para los try-except
+            # (debería estar activado, pero habría que cambiar muchas cosas)
 
 
     # ---------------------------------
@@ -137,6 +145,9 @@ ignore = [
     "D412",  # no-blank-line-between-section-name-and-contents
              # No se permiten líneas en blanco entre encabezado de sección y su contenido
 
+    "D413",  # missing-blank-line-after-last-section
+             # Dejar una línea en blanco al final de la última sección
+
     "D417",  # undocumented-param
              # Falta descripción de argumento en el docstring
 
@@ -145,19 +156,41 @@ ignore = [
     # REGLAS - CÓDIGO
     # ---------------------------------
 
-    "E402",   # module-import-not-at-top-of-file
-              # Importación no al inicio del archivo
-              # (necesario en algunos contextos de Flask)
+    "E402",     # module-import-not-at-top-of-file
+    "PLC0415",  # import-outside-top-level
+                # Importación no al inicio del archivo
+                # (necesario en algunos contextos de Flask)
 
-    "TRY003", # raise-vanilla-args
-              # Evitar mensajes largos fuera de la clase de excepción
-              # (aceptamos mensajes detallados)
+    "TRY003",   # raise-vanilla-args
+                # Evitar mensajes largos fuera de la clase de excepción
+                # (aceptamos mensajes detallados)
 
-    "TD002",  # missing-todo-author
-              # Falta especificar el autor del TODO
+    "TD002",    # missing-todo-author
+                # Falta especificar el autor del TODO
+ 
+    "TD003",    # missing-todo-link
+                # Falta enlace al issue para este TODO
 
-    "TD003",  # missing-todo-link
-              # Falta enlace al issue para este TODO
+    "G004",     # logging-f-string
+                # Logging usa f-string en lugar de lazy loading (%)
+                # (debería estar activado, pero habría que cambiar muchas cosas)
+
+
+    # ---------------------------------
+    # REGLAS - CALIDAD DE CÓDIGO (PLR)
+    # ---------------------------------
+
+    "PLR0913",  # too-many-arguments
+                # Demasiados argumentos en la definición de la función.
+
+    "PLR2004",  # magic-value-comparison
+                # Uso de constantes numéricas ("números mágicos") en comparasiones
+
+    "PLR0912",  # too-many-branches
+                # Función/método con muchas ramificaciones (incluyendo anidaciones)
+
+    "PLR0915",  # too-many-statements
+                # Función/método con muchas sentencias
 
 
     # ---------------------------------
@@ -264,10 +297,6 @@ mark-parentheses = false
 
 # Python 3.12 soporta tipos modernos, esto ayuda a limpiar anotaciones viejas:
 keep-runtime-typing = true
-
-# Ignorar reglas específicas en archivos de prueba
-# [lint.per-file-ignores]
-# "tests/*" = ["B001"] # Permitir ciertos patrones en tests que serían bugs en prod
 
 # =============================================================================
 # FORMATEADOR

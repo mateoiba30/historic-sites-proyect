@@ -74,7 +74,7 @@ class UpdateUserForm(FlaskForm):
             ("admin", "Administrador"),
             ("editor", "Editor"),
             ("moderator", "Moderador"),
-            # ("public_user", "Público"),
+            ("public_user", "Público"),
         ],
         default="",
         validators=[

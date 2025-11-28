@@ -14,7 +14,6 @@ from src.web.utils.form_filters import converter_builder
 class FilterReviewsForm(FlaskForm):
     """Formulario de filtros para reseñas."""
 
-    # Estado (Pendiente/Aprobada/Rechazada)
     status = SelectField(
         "Estado",
         choices=[
@@ -26,7 +25,6 @@ class FilterReviewsForm(FlaskForm):
         default="",
     )
 
-    # Sitio (selector)
     site_id = SelectField(
         "Sitio",
         choices=[],
@@ -35,7 +33,6 @@ class FilterReviewsForm(FlaskForm):
         validators=[Optional()],
     )
 
-    # Calificación (rango 1-5)
     rating = SelectField(
         "Calificación",
         choices=[
@@ -56,7 +53,6 @@ class FilterReviewsForm(FlaskForm):
 
     created_at_to = DateField("Fecha hasta", validators=[Optional()], format="%Y-%m-%d")
 
-    # Usuario (email, texto)
     user_email = StringField(
         "Email de usuario",
         validators=[

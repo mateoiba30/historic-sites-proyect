@@ -1,3 +1,5 @@
+# ruff: noqa: F401
+
 from .feature_flags import FeatureFlag
 from .permissions import Permission
 from .provinces import Province

@@ -1,12 +1,14 @@
-import os
 import uuid
 from datetime import datetime
 from os import fstat
+from pathlib import Path
 
 from flask import current_app
 
 
-def upload_image(image, folder: str = "sites_photos", site_id: int | None = None) -> str:
+def upload_image(
+    image, folder: str = "sites_photos", site_id: int | None = None
+) -> str:
     """
     Subir una imagen a Minio con un UID aleatorio.
 
@@ -16,7 +18,6 @@ def upload_image(image, folder: str = "sites_photos", site_id: int | None = None
 
     Returns:
         str: URL de la imagen subida
-
     """
     if not image or not image.filename:
         msg = "No se proporcionó una imagen válida"
@@ -26,7 +27,7 @@ def upload_image(image, folder: str = "sites_photos", site_id: int | None = None
     uid = str(uuid.uuid4())
 
     # Obtener extensión del archivo original
-    file_extension = os.path.splitext(image.filename)[1].lower()
+    file_extension = "".join(Path(image.filename).suffixes).lower()
 
     # Generar nombre único del archivo
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
@@ -57,7 +58,7 @@ def upload_image(image, folder: str = "sites_photos", site_id: int | None = None
     except Exception as e:
         current_app.logger.exception(f"Error al subir imagen: {e!s}")
         msg = f"Error al subir la imagen: {e!s}"
-        raise Exception(msg)
+        raise Exception(msg) from e
 
 
 def delete_image(image_url: str) -> bool:

@@ -41,12 +41,7 @@ def handle_validation_error(error):
     """Maneja errores de validación de Marshmallow (422) y los convierte a 400."""
     # Extraer los mensajes, eliminando el nivel "json" si existe
     messages = error.data.get("messages", {})
-    if "json" in messages:
-        # Si hay un nivel "json", usar su contenido directamente
-        details = messages["json"]
-    else:
-        # Si no hay nivel "json", usar los mensajes directamente
-        details = messages
+    details = messages.get("json", messages)
 
     # Si hay error de rating (no es 1, 2, 3, 4 o 5), formatear el error específicamente
     if "rating" in details:
@@ -154,21 +149,11 @@ def create(args, site_id):
 def update_review_with_id(args, site_id, review_id):
     """
     Actualizar una reseña por su ID y el ID del sitio.
+
     Permite actualizar el comentario (content) y las estrellas (rating).
     """
     # Verificar que la reseña exista y pertenezca al sitio
-    try:
-        review_id_int = int(review_id)
-        if review_id_int <= 0:
-            msg = "Must be a positive integer"
-            raise ValueError(msg)
-    except (ValueError, TypeError):
-        abort(
-            400,
-            description={"details": {"review_id": ["Must be a positive integer"]}},
-        )
-
-    review = get_review_by_id(review_id_int)
+    review = get_review_by_id(review_id)
     if not review:
         abort(404, description="Review not found")
 
@@ -191,7 +176,7 @@ def update_review_with_id(args, site_id, review_id):
 
     # Actualizar la reseña
     updated_review = update_review(
-        review_id=review_id_int,
+        review_id=review_id,
         rating=args["rating"],
         content=args["content"],
     )
