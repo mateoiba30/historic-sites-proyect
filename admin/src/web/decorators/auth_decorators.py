@@ -9,8 +9,9 @@ def public_route(f):
     def decorated_function(*args, **kwargs):
         if auth_service.is_authenticated():
             flash("Debes cerrar sesión para ver esta página", "danger")
-            return redirect('/')
+            return redirect("/")
         return f(*args, **kwargs)
+
     return decorated_function
 
 
@@ -21,6 +22,7 @@ def protected_route(f):
             flash("Debes iniciar sesión para ver esta página", "danger")
             return redirect(url_for("auth.login"))
         return f(*args, **kwargs)
+
     return decorated_function
 
 
@@ -36,5 +38,7 @@ def can(permission: str):
                 return abort(403)
 
             return f(*args, **kwargs)
+
         return decorated_function
+
     return decorator

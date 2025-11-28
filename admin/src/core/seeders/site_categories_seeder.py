@@ -1,6 +1,7 @@
 from src.core.utils.db import db
 from src.core.models.site_categories import SiteCategory
 
+
 def run():
     categories = [
         SiteCategory(name="Arquitectura"),

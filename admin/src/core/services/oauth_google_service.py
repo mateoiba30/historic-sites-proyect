@@ -4,8 +4,10 @@ from flask import request, current_app, url_for
 
 from oauthlib.oauth2 import WebApplicationClient
 
+
 def get_google_oauth_client():
     return WebApplicationClient(current_app.config.get("GOOGLE_CLIENT_ID"))
+
 
 def get_request_uri():
     # Find out what URL to hit for Google login:
@@ -39,7 +41,10 @@ def get_user_info_from_callback_code(code):
         token_url,
         headers=headers,
         data=body,
-        auth=(current_app.config.get("GOOGLE_CLIENT_ID"), current_app.config.get("GOOGLE_CLIENT_SECRET")),
+        auth=(
+            current_app.config.get("GOOGLE_CLIENT_ID"),
+            current_app.config.get("GOOGLE_CLIENT_SECRET"),
+        ),
     )
 
     # Parse the tokens!:
@@ -55,4 +60,6 @@ def get_user_info_from_callback_code(code):
 
 
 def get_google_provider_cfg():
-    return requests.get("https://accounts.google.com/.well-known/openid-configuration").json()
+    return requests.get(
+        "https://accounts.google.com/.well-known/openid-configuration"
+    ).json()

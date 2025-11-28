@@ -122,7 +122,9 @@ class EditSiteForm(FlaskForm):
             ("", "-- seleccione una opción --", {"disabled": True})
         ] + [(cat.id, cat.name) for cat in get_categories_name_asc()]
 
-        self.tags_ids.choices = [(tag.id, tag.name) for tag in get_active_tags_name_asc()]
+        self.tags_ids.choices = [
+            (tag.id, tag.name) for tag in get_active_tags_name_asc()
+        ]
 
         self.province_id.choices = [
             ("", "-- seleccione una opción --", {"disabled": True})

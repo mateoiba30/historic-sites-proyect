@@ -6,13 +6,16 @@ from src.core.models.tags import Tag
 
 
 class UpdateTagForm(FlaskForm):
-    name = StringField("Nombre", validators=[
-        Length(max=50, message="El tag no puede superar los 50 caracteres"),
-        Length(min=3, message="El tag debe contener al menos 3 caracteres"),
-    ])
-    
+    name = StringField(
+        "Nombre",
+        validators=[
+            Length(max=50, message="El tag no puede superar los 50 caracteres"),
+            Length(min=3, message="El tag debe contener al menos 3 caracteres"),
+        ],
+    )
+
     def __init__(self, *args, **kwargs):
-        self.current_tag = kwargs.pop('current_tag')
+        self.current_tag = kwargs.pop("current_tag")
         super().__init__(*args, **kwargs)
 
     def validate_name(self, field):

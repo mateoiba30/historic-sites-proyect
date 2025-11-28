@@ -11,7 +11,7 @@ def strip_or_none(value: Optional[str]) -> Optional[str]:
 
 def convert_or_none(type_constructor, value):
     """Convierte el valor usando constructor o devuelve None si está vacío o es inválido."""
-    if value in (None, ''):
+    if value in (None, ""):
         return None
     try:
         return type_constructor(value)

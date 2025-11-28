@@ -8,12 +8,18 @@ from src.core.utils.db import db
 
 logging.basicConfig(level=logging.INFO)
 
+
 def get_flag(name_flag: str) -> Optional[FeatureFlag]:
     """
     Retorna el flag correspondiente al nombre pasado como parámetro
     Si el mismo existe
     """
-    return db.session.query(FeatureFlag).options(joinedload(FeatureFlag.updater)).filter_by(name=name_flag).first()
+    return (
+        db.session.query(FeatureFlag)
+        .options(joinedload(FeatureFlag.updater))
+        .filter_by(name=name_flag)
+        .first()
+    )
 
 
 def list_flags() -> list[FeatureFlag]:
@@ -21,7 +27,9 @@ def list_flags() -> list[FeatureFlag]:
     return db.session.query(FeatureFlag).options(joinedload(FeatureFlag.updater)).all()
 
 
-def toggle_flag(flag: FeatureFlag, user_id: int, maintenance_message: Optional[str] = None) -> FeatureFlag:
+def toggle_flag(
+    flag: FeatureFlag, user_id: int, maintenance_message: Optional[str] = None
+) -> FeatureFlag:
     """
     Se invierte el estado del flag y se registran datos del hecho para auditoría
     Dependiendo del flag, incluye mensaje de mantenimiento o no
@@ -32,20 +40,28 @@ def toggle_flag(flag: FeatureFlag, user_id: int, maintenance_message: Optional[s
     # Validar que maintenance_message sea obligatorio al activar portal_maintenance_mode
     if flag.name == "portal_maintenance_mode" and not old_state and new_state:
         if not maintenance_message or not maintenance_message.strip():
-            raise ValueError("El mensaje de mantenimiento es obligatorio al activar el modo de mantenimiento del portal.")
-        
+            raise ValueError(
+                "El mensaje de mantenimiento es obligatorio al activar el modo de mantenimiento del portal."
+            )
+
         # Validar longitud máxima del mensaje (255 caracteres)
         if len(maintenance_message.strip()) > 255:
-            raise ValueError("El mensaje de mantenimiento no puede exceder 255 caracteres.")
-    
+            raise ValueError(
+                "El mensaje de mantenimiento no puede exceder 255 caracteres."
+            )
+
     # Validar que maintenance_message sea obligatorio al activar admin_maintenance_mode
     if flag.name == "admin_maintenance_mode" and not old_state and new_state:
         if not maintenance_message or not maintenance_message.strip():
-            raise ValueError("El mensaje de mantenimiento es obligatorio al activar el modo de mantenimiento del sistema de administración.")
-        
+            raise ValueError(
+                "El mensaje de mantenimiento es obligatorio al activar el modo de mantenimiento del sistema de administración."
+            )
+
         # Validar longitud máxima del mensaje (255 caracteres)
         if len(maintenance_message.strip()) > 255:
-            raise ValueError("El mensaje de mantenimiento no puede exceder 255 caracteres.")
+            raise ValueError(
+                "El mensaje de mantenimiento no puede exceder 255 caracteres."
+            )
 
     flag.is_active = new_state  # Invertimos el estado del flag
 
@@ -55,13 +71,19 @@ def toggle_flag(flag: FeatureFlag, user_id: int, maintenance_message: Optional[s
 
     # Registramos datos para auditoría
     flag.updated_by = user_id
-    flag.updated_at = datetime.now(timezone.utc)  # datetime.now(timezone.utc) te da el horario coordinado universalmente
+    flag.updated_at = datetime.now(
+        timezone.utc
+    )  # datetime.now(timezone.utc) te da el horario coordinado universalmente
 
     db.session.commit()
 
     logging.info(
         "Feature flag '%s' actualizado por user=%s: %s -> %s, mensaje='%s'",
-        flag.name, user_id, old_state, flag.is_active, flag.maintenance_message
+        flag.name,
+        user_id,
+        old_state,
+        flag.is_active,
+        flag.maintenance_message,
     )
 
     return flag

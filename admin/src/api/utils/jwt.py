@@ -4,12 +4,12 @@ from src.core.services.users_service import get_user_by_id
 
 jwt = JWTManager()
 
+
 def jwt_init(app):
     # identity when creating JWTs and converts it to a JSON serializable format.
     @jwt.user_identity_loader
     def user_identity_lookup(user):
         return str(user.id)
-
 
     # Register a callback function that loads a user from your database whenever
     # a protected route is accessed. This should return any python object on a

@@ -2,12 +2,13 @@ from flask_wtf import FlaskForm
 from wtforms import StringField, SelectField
 from wtforms.validators import Length
 
+
 class FilterUsersForm(FlaskForm):
     email = StringField(
         "Correo",
         validators=[
             Length(max=200, message="El correo no puede superar los 200 caracteres")
-        ]
+        ],
     )
 
     is_blocked = SelectField(
@@ -38,5 +39,5 @@ class FilterUsersForm(FlaskForm):
             ("created_at:desc", "Más Recientes"),
             ("created_at:asc", "Más Antiguos"),
         ],
-        default="created_at:desc"
+        default="created_at:desc",
     )

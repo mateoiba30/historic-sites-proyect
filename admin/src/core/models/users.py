@@ -11,6 +11,7 @@ if TYPE_CHECKING:
     from .users_favourite_sites import UserFavouriteSite
     from .reviews import Review
 
+
 class User(BaseModel):
     __tablename__ = "users"
     __repr_hidden__ = ["password"]

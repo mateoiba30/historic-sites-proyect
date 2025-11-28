@@ -1,15 +1,31 @@
-from flask import abort, render_template, g, request, flash, redirect, url_for, Blueprint
+from flask import (
+    abort,
+    render_template,
+    g,
+    request,
+    flash,
+    redirect,
+    url_for,
+    Blueprint,
+)
 
-from src.core.services.sites.site_images_service import get_site_images_by_site_id, store_image, destroy_image, \
-    get_site_image_by_id, update_site_image as update_site_image_service
+from src.core.services.sites.site_images_service import (
+    get_site_images_by_site_id,
+    store_image,
+    destroy_image,
+    get_site_image_by_id,
+    update_site_image as update_site_image_service,
+)
 from src.core.services.sites.sites_service import get_site_by_id
 from src.core.utils.logging_config import get_logger
-from src.web.controllers.sites.sites_controller import TEMPLATE_FOLDER as SITES_TEMPLATE_FOLDER
+from src.web.controllers.sites.sites_controller import (
+    TEMPLATE_FOLDER as SITES_TEMPLATE_FOLDER,
+)
 from src.web.decorators.auth_decorators import can
 
-site_images_bp = Blueprint('images', __name__, url_prefix='/<int:site_id>/images')
+site_images_bp = Blueprint("images", __name__, url_prefix="/<int:site_id>/images")
 
-TEMPLATE_FOLDER = SITES_TEMPLATE_FOLDER + 'images/'
+TEMPLATE_FOLDER = SITES_TEMPLATE_FOLDER + "images/"
 
 logger = get_logger(__name__)
 
@@ -22,7 +38,9 @@ def index(site_id: int):
     if not site:
         abort(404)
     images = get_site_images_by_site_id(site_id)
-    return render_template(TEMPLATE_FOLDER + "index.html.jinja", images=images, site=site)
+    return render_template(
+        TEMPLATE_FOLDER + "index.html.jinja", images=images, site=site
+    )
 
 
 @site_images_bp.get("/create")
@@ -32,7 +50,9 @@ def create(site_id: int):
     site = get_site_by_id(site_id)
     if not site:
         abort(404)
-    return render_template(TEMPLATE_FOLDER + "create.html.jinja", site=site, site_id=site_id)
+    return render_template(
+        TEMPLATE_FOLDER + "create.html.jinja", site=site, site_id=site_id
+    )
 
 
 @site_images_bp.get("/update/<int:image_id>")
@@ -147,7 +167,10 @@ def validate_single_image(image):
 
     # Validar tipo de archivo
     if not image.filename.lower().endswith((".jpg", ".jpeg", ".png", ".webp")):
-        flash(f"El archivo {image.filename} no es una imagen válida. Solo se permiten JPG, PNG y WebP.", "error", )
+        flash(
+            f"El archivo {image.filename} no es una imagen válida. Solo se permiten JPG, PNG y WebP.",
+            "error",
+        )
         return False
 
     # Validar tamaño (5MB máximo)

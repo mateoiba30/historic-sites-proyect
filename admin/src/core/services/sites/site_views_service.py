@@ -26,20 +26,25 @@ def mark_viewed_site(site_id: int, fingerprint: str):
 
         # Si ya existe, retornar sin hacer nada
         if existing_view:
-            logger.info(f"Vista ya registrada - Fingerprint: {fingerprint[:10]}..., Sitio ID: {site_id}")
+            logger.info(
+                f"Vista ya registrada - Fingerprint: {fingerprint[:10]}..., Sitio ID: {site_id}"
+            )
             return existing_view
 
         # Si no existe, crear un nuevo registro
-        logger.info(f"Registrando nueva vista - Fingerprint: {fingerprint[:10]}..., Sitio ID: {site_id}")
-        new_view = SiteView(
-            fingerprint=fingerprint,
-            site_id=site_id
+        logger.info(
+            f"Registrando nueva vista - Fingerprint: {fingerprint[:10]}..., Sitio ID: {site_id}"
         )
+        new_view = SiteView(fingerprint=fingerprint, site_id=site_id)
         db.session.add(new_view)
         db.session.commit()
-        logger.info(f"Vista registrada exitosamente - Fingerprint: {fingerprint[:10]}..., Sitio ID: {site_id}")
+        logger.info(
+            f"Vista registrada exitosamente - Fingerprint: {fingerprint[:10]}..., Sitio ID: {site_id}"
+        )
         return new_view
     except Exception as e:
-        logger.error(f"Error al marcar sitio como visto - Fingerprint: {fingerprint[:10]}..., Sitio ID: {site_id}: {str(e)}")
+        logger.error(
+            f"Error al marcar sitio como visto - Fingerprint: {fingerprint[:10]}..., Sitio ID: {site_id}: {str(e)}"
+        )
         db.session.rollback()
         return None

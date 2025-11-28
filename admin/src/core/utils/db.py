@@ -15,7 +15,9 @@ class BaseModel(DeclarativeBase):
 
         # armar pares campo=valor
         values = ", ".join(
-            f"{col}={getattr(self, col)!r}" for col in columns if col not in hidden and hasattr(self, col)
+            f"{col}={getattr(self, col)!r}"
+            for col in columns
+            if col not in hidden and hasattr(self, col)
         )
 
         return f"<{self.__class__.__name__} {values}>"

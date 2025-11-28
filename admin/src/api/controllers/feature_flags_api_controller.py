@@ -40,4 +40,3 @@ def get_portal_maintenance_flag():
         "maintenance_message": flag.maintenance_message,
         "updated_at": flag.updated_at,
     }, HTTPStatus.OK
-

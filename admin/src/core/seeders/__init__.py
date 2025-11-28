@@ -29,8 +29,8 @@ def seed():
 
     print("🌱 Sembrando provincias...")
     provinces_seeder.run()
-    
+
     print("🌱 Sembrando feature flags...")
     feature_flags_seeders.run()
-    
+
     print("🌳 Base de datos sembrada con éxito.")

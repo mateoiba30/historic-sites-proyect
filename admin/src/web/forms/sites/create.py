@@ -132,7 +132,9 @@ class CreateSiteForm(FlaskForm):
             ("", "-- seleccione una opción --", {"disabled": True})
         ] + [(cat.id, cat.name) for cat in get_categories_name_asc()]
 
-        self.tags_ids.choices = [(tag.id, tag.name) for tag in get_active_tags_name_asc()]
+        self.tags_ids.choices = [
+            (tag.id, tag.name) for tag in get_active_tags_name_asc()
+        ]
 
         self.province_id.choices = [
             ("", "-- seleccione una opción --", {"disabled": True})
@@ -143,7 +145,6 @@ class CreateSiteForm(FlaskForm):
 
         for i, image_form in enumerate(self.images):
             image_form.order.data = i + 1
-
 
     def validate_inauguration_date(self, field):
         if field.data > datetime.now().year:
@@ -162,7 +163,7 @@ class CreateSiteForm(FlaskForm):
         cover_count = 0
         if field.data:  # field.data es una lista de los datos de cada SiteImageForm
             for image_data in field.data:
-                if image_data.get('is_cover'):
+                if image_data.get("is_cover"):
                     cover_count += 1
 
         if cover_count == 0:

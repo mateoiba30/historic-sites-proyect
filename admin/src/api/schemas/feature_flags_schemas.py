@@ -8,4 +8,3 @@ class FeatureFlagStatusSchema(ma.Schema):
     is_active = ma.fields.Boolean(required=True)
     maintenance_message = ma.fields.String(allow_none=True, required=True)
     updated_at = ma.fields.DateTime(allow_none=True)
-

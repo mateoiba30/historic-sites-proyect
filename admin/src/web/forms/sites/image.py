@@ -12,7 +12,7 @@ class SiteImageForm(FlaskForm):
     """
 
     class Meta:
-        csrf = False # Deshabilitar CSRF para sub-formularios
+        csrf = False  # Deshabilitar CSRF para sub-formularios
 
     image_file = FileField(
         "Archivo de Imagen",
@@ -22,7 +22,9 @@ class SiteImageForm(FlaskForm):
                 ["jpg", "jpeg", "png", "webp"],
                 "Solo se permiten imágenes (JPG, PNG o WEBP)",
             ),
-            FileSize(max_size=5*1024*1024, message="El archivo no puede superar los 5MB"),
+            FileSize(
+                max_size=5 * 1024 * 1024, message="El archivo no puede superar los 5MB"
+            ),
         ],
     )
 
@@ -41,7 +43,9 @@ class SiteImageForm(FlaskForm):
         filters=[strip_or_none],
         validators=[
             Optional(),
-            Length(max=255, message="La descripción no puede superar los 255 caracteres"),
+            Length(
+                max=255, message="La descripción no puede superar los 255 caracteres"
+            ),
         ],
     )
 

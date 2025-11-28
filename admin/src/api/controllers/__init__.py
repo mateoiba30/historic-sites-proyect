@@ -7,7 +7,6 @@ from src.api.controllers.feature_flags_api_controller import feature_flags_api_b
 
 
 def register_api_blueprints(api):
-
     api_blueprints = [
         auth_api_bp,
         sites_api_bp,

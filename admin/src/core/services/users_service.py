@@ -59,7 +59,9 @@ def get_users_filtered(
     elif order_by == "created_at:asc":
         query = query.order_by(User.created_at.asc())
 
-    users = query.paginate(page=page, per_page=current_app.config.get("PAGINATION_SIZE", 24))
+    users = query.paginate(
+        page=page, per_page=current_app.config.get("PAGINATION_SIZE", 24)
+    )
     return users
 
 
@@ -191,7 +193,7 @@ def create_public_user(email: str, first_name: str, last_name: str):
         email=email,
         first_name=first_name,
         last_name=last_name,
-        role= db.session.query(Role).filter_by(name="public_user").first()
+        role=db.session.query(Role).filter_by(name="public_user").first(),
     )
     db.session.add(new_user)
     db.session.commit()

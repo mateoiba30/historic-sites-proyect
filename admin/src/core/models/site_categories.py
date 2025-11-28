@@ -6,6 +6,7 @@ from src.core.utils.db import BaseModel
 if TYPE_CHECKING:
     from .sites import Site
 
+
 class SiteCategory(BaseModel):
     __tablename__ = "site_categories"
 

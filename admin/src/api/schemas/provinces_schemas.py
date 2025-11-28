@@ -3,6 +3,7 @@ from marshmallow_sqlalchemy import SQLAlchemyAutoSchema
 from src.core.models.provinces import Province
 from src.api.schemas.common_schemas import PaginationMetaSchema
 
+
 class FullProvinceSchema(SQLAlchemyAutoSchema):
     class Meta:
         model = Province
@@ -19,5 +20,6 @@ class FullProvinceSchema(SQLAlchemyAutoSchema):
 
 class ProvincesListResponseSchema(ma.Schema):
     """Esquema para la lista de provincias"""
+
     data = ma.fields.List(ma.fields.Nested(FullProvinceSchema), required=True)
     meta = ma.fields.Nested(PaginationMetaSchema, required=True)

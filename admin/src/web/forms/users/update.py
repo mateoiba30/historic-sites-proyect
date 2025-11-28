@@ -1,6 +1,13 @@
 from flask_wtf import FlaskForm
 from wtforms import EmailField, StringField, PasswordField, SelectField
-from wtforms.validators import DataRequired, Email, Length, EqualTo, ValidationError, Optional
+from wtforms.validators import (
+    DataRequired,
+    Email,
+    Length,
+    EqualTo,
+    ValidationError,
+    Optional,
+)
 from src.core.utils.db import db
 from src.core.models.roles import Role
 from src.core.services.users_service import get_user_by_email
@@ -48,7 +55,7 @@ class UpdateUserForm(FlaskForm):
                 message="La contraseña debe tener entre 8 y 128 caracteres",
             ),
         ],
-        description="Dejar vacío para mantener la contraseña actual"
+        description="Dejar vacío para mantener la contraseña actual",
     )
 
     confirm_password = PasswordField(
@@ -82,7 +89,7 @@ class UpdateUserForm(FlaskForm):
         """Verifica que el email no exista ya en la base de datos (excepto para el usuario actual)"""
         if self.user and field.data == self.user.email:
             return  # El email no cambió, no hay problema
-        
+
         existing = get_user_by_email(field.data)
         if existing:
             raise ValidationError("El email ya está registrado")

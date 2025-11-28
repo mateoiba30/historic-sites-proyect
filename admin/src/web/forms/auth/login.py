@@ -21,6 +21,8 @@ class LoginForm(FlaskForm):
         filters=[strip_or_none],
         validators=[
             DataRequired(message="La contraseña es obligatoria"),
-            Length(max=128, message="La contraseña no puede superar los 128 caracteres"),
+            Length(
+                max=128, message="La contraseña no puede superar los 128 caracteres"
+            ),
         ],
     )

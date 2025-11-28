@@ -21,16 +21,10 @@ class TagFactory(factory.alchemy.SQLAlchemyModelFactory):
 
     slug = factory.LazyAttribute(lambda o: generate_slug(o.name))
 
+    created_at = factory.Faker("date_time_between", start_date="-7d", end_date="now")
 
-    created_at = factory.Faker(
-        'date_time_between',
-        start_date="-7d",
-        end_date="now"
+    updated_at = factory.LazyAttribute(
+        lambda o: fake.date_time_between(start_date=o.created_at, end_date="now")
     )
-
-    updated_at = factory.LazyAttribute(lambda o: fake.date_time_between(
-        start_date= o.created_at,
-        end_date="now"
-    ))
 
     is_active = factory.Faker("boolean", chance_of_getting_true=80)

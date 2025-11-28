@@ -5,10 +5,13 @@ from wtforms.validators import Length, NumberRange, Optional
 
 
 class FilterTagsForm(FlaskForm):
-    name = StringField("Nombre", validators=[
-        Optional(),
-        Length(max=50, message="El nombre no puede tener más de 50 caracteres"),
-    ])
+    name = StringField(
+        "Nombre",
+        validators=[
+            Optional(),
+            Length(max=50, message="El nombre no puede tener más de 50 caracteres"),
+        ],
+    )
 
     order_by = SelectField(
         "Ordenar por",
@@ -18,5 +21,5 @@ class FilterTagsForm(FlaskForm):
             ("name:asc", "Alfabético (A-Z)"),
             ("name:desc", "Alfabético inverso (Z-A)"),
         ],
-        default="name:asc"
+        default="name:asc",
     )

@@ -3,6 +3,7 @@ from flask_cors import CORS
 
 api = Api()
 
+
 def api_init(app):
     app.config["API_TITLE"] = "histori.ar"
     app.config["API_VERSION"] = "v1"
@@ -26,7 +27,7 @@ def api_init(app):
         "cookieAuth": {
             "type": "apiKey",
             "in": "cookie",
-            "name": "access_token_cookie"  # Nombre de la cookie de acceso de JWT
+            "name": "access_token_cookie",  # Nombre de la cookie de acceso de JWT
         }
     }
 
@@ -40,7 +41,7 @@ def api_init(app):
                 ]
             }
         },
-        supports_credentials=True
+        supports_credentials=True,
     )
 
     api.init_app(app)

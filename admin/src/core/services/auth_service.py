@@ -18,9 +18,11 @@ def is_authenticated():
 def current_user():
     return get_user_by_id(session.get("user_id") if is_authenticated() else None)
 
+
 def load_session_user():
     g.user = current_user()
-    
+
+
 def verify_password(password: str, hashed_password: str) -> bool:
     """Verifica que la contraseña ingresada coincida con el hash guardado."""
     return bcrypt.check_password_hash(hashed_password, password)
@@ -33,15 +35,15 @@ def login(email: str, password: str):
     if user is None:
         logger.warning(f"Intento de login con email inexistente: {email}")
         return False, "Usuario o contraseña incorrectos"
-    
+
     if not user.is_active:
         logger.warning(f"Intento de login con usuario inactivo: {email}")
         return False, "Usuario o contraseña incorrectos"
-    
+
     if user.is_blocked:
         logger.warning(f"Intento de login con usuario bloqueado: {email}")
         return False, "Usuario o contraseña incorrectos"
-    
+
     if not verify_password(password, user.password):
         logger.warning(f"Intento de login con contraseña incorrecta: {email}")
         return False, "Usuario o contraseña incorrectos"
@@ -55,7 +57,7 @@ def login(email: str, password: str):
         session["user_id"] = user.id
         session["user_email"] = user.email  # Para logging
         g.user = user
-        
+
         logger.info(f"Login exitoso para usuario: {email}")
         return True, "Sesión iniciada con éxito"
     except Exception as e:
@@ -64,7 +66,7 @@ def login(email: str, password: str):
 
 
 def logout():
-    user_email = session.get('user_email', 'Usuario desconocido')
+    user_email = session.get("user_email", "Usuario desconocido")
     logger.info(f"Logout para usuario: {user_email}")
     session.clear()
 
@@ -86,12 +88,13 @@ def can(user: User, permission: str) -> bool:
             permissions_roles.c.role_id == user.role_id,
             Permission.name == permission,
         )
-        .first() is not None
+        .first()
+        is not None
     )
-    
+
     if has_permission:
         logger.debug(f"Permiso {permission} concedido para usuario: {user.email}")
     else:
         logger.debug(f"Permiso {permission} denegado para usuario: {user.email}")
-    
+
     return has_permission

@@ -82,7 +82,7 @@ def google_callback():
         abort(HTTPStatus.FORBIDDEN, message="La cuenta está bloqueada o inactiva")
 
     access_token = create_access_token(identity=user)
-    
+
     # Log para debug: verificar el formato del token generado
     logger.info(f"Token generado (primeros 50 chars): {access_token[:50]}...")
     logger.info(f"Token tiene puntos: {'.' in access_token}")

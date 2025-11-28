@@ -7,7 +7,7 @@ from src.core.utils.logging_config import get_logger
 
 auth_bp = Blueprint("auth", __name__, url_prefix="/auth")
 
-TEMPLATE_FOLDER = '/pages/auth/'
+TEMPLATE_FOLDER = "/pages/auth/"
 
 logger = get_logger(__name__)
 
@@ -32,16 +32,18 @@ def login_post():
 
     if ok:
         logger.info(f"Login exitoso para usuario: {form.email.data}")
-        return redirect('/')
+        return redirect("/")
     else:
         logger.warning(f"Login fallido para usuario: {form.email.data} - Razón: {msg}")
-        return render_template(TEMPLATE_FOLDER + "login.html.jinja", form=form, error=msg)
+        return render_template(
+            TEMPLATE_FOLDER + "login.html.jinja", form=form, error=msg
+        )
 
 
 @auth_bp.post("/logout")
 @protected_route
 def logout():
-    user_email = session.get('user_email', 'Usuario desconocido')
+    user_email = session.get("user_email", "Usuario desconocido")
     logger.info(f"Usuario {user_email} cerrando sesión")
     auth_service.logout()
     flash("Has cerrado sesión exitosamente.", "success")

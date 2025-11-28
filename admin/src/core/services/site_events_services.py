@@ -45,7 +45,7 @@ def get_site_events_filtered(
     return query.paginate(
         page=page,
         per_page=current_app.config.get("PAGINATION_SIZE", 24),
-        error_out=False
+        error_out=False,
     )
 
 

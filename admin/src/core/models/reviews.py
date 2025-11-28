@@ -17,7 +17,7 @@ class ReviewStatus(enum.Enum):
 
 
 class Review(BaseModel):
-    __tablename__ = 'reviews'
+    __tablename__ = "reviews"
 
     id: Mapped[int] = mapped_column(db.BigInteger, primary_key=True, autoincrement=True)
 
@@ -40,7 +40,7 @@ class Review(BaseModel):
     status: Mapped[ReviewStatus] = mapped_column(
         db.Enum(ReviewStatus, name="review_status"),
         default=ReviewStatus.PENDING,
-        nullable=False
+        nullable=False,
     )
 
     rejection_reason: Mapped[str | None] = mapped_column(db.String(200), nullable=True)

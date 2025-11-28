@@ -35,23 +35,33 @@ def toggle(name):
     # Validar que maintenance_message sea obligatorio al activar portal_maintenance_mode
     if flag.name == "portal_maintenance_mode" and not flag.is_active:
         if not maintenance_message or not maintenance_message.strip():
-            flash("El motivo del mantenimiento es obligatorio al activar el modo de mantenimiento del portal.", "danger")
+            flash(
+                "El motivo del mantenimiento es obligatorio al activar el modo de mantenimiento del portal.",
+                "danger",
+            )
             return redirect(url_for("feature_flags.index"))
-        
+
         # Validar longitud máxima del mensaje (255 caracteres)
         if len(maintenance_message.strip()) > 255:
-            flash("El mensaje de mantenimiento no puede exceder 255 caracteres.", "danger")
+            flash(
+                "El mensaje de mantenimiento no puede exceder 255 caracteres.", "danger"
+            )
             return redirect(url_for("feature_flags.index"))
-    
+
     # Validar que maintenance_message sea obligatorio al activar admin_maintenance_mode
     if flag.name == "admin_maintenance_mode" and not flag.is_active:
         if not maintenance_message or not maintenance_message.strip():
-            flash("El motivo del mantenimiento es obligatorio al activar el modo de mantenimiento del sistema de administración.", "danger")
+            flash(
+                "El motivo del mantenimiento es obligatorio al activar el modo de mantenimiento del sistema de administración.",
+                "danger",
+            )
             return redirect(url_for("feature_flags.index"))
-        
+
         # Validar longitud máxima del mensaje (255 caracteres)
         if len(maintenance_message.strip()) > 255:
-            flash("El mensaje de mantenimiento no puede exceder 255 caracteres.", "danger")
+            flash(
+                "El mensaje de mantenimiento no puede exceder 255 caracteres.", "danger"
+            )
             return redirect(url_for("feature_flags.index"))
 
     try:

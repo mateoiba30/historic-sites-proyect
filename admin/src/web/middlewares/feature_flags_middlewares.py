@@ -4,16 +4,15 @@ from src.core.services.auth_service import is_authenticated
 
 
 def feature_flag_middlewares(app):
-   
     @app.before_request
     def check_admin_maintenance():
         EXCEPTIONS_PATHS = ["/static/", "/auth/", "/api"]
         flag = get_flag("admin_maintenance_mode")
         if (
-            not (flag and flag.is_active) or
-            (is_authenticated() and g.user.is_sysadmin) or
-            (any(request.path.startswith(p) for p in EXCEPTIONS_PATHS)) or
-            (request.path == "/")
+            not (flag and flag.is_active)
+            or (is_authenticated() and g.user.is_sysadmin)
+            or (any(request.path.startswith(p) for p in EXCEPTIONS_PATHS))
+            or (request.path == "/")
         ):
             return
-        return abort(503, description= flag.maintenance_message)
+        return abort(503, description=flag.maintenance_message)

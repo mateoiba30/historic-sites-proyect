@@ -151,7 +151,9 @@ def store():
     )
 
     if site:
-        logger.info(f"Sitio histórico creado exitosamente - ID: {site.id}, Nombre: {site.name}")
+        logger.info(
+            f"Sitio histórico creado exitosamente - ID: {site.id}, Nombre: {site.name}"
+        )
         flash("Sitio histórico creado con éxito", "success")
         return redirect(url_for("sites.create"))
     else:
@@ -170,7 +172,9 @@ def update(site_id: int):
 
     form = EditSiteForm()
     if not form.validate_on_submit():
-        return render_template(TEMPLATE_FOLDER + "edit.html.jinja", form=form, site=site)
+        return render_template(
+            TEMPLATE_FOLDER + "edit.html.jinja", form=form, site=site
+        )
 
     logger.info(f"Usuario {g.user.email} actualizando sitio ID: {site_id}")
 

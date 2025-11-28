@@ -7,7 +7,7 @@ class Config:
     TESTING = False
 
     SECRET_KEY = getenv("SECRET_KEY")
-    PAGINATION_SIZE=int(getenv("PAGINATION_SIZE", "24"))
+    PAGINATION_SIZE = int(getenv("PAGINATION_SIZE", "24"))
 
     # OAuth Google:
     GOOGLE_CLIENT_ID = getenv("GOOGLE_CLIENT_ID")
@@ -15,9 +15,9 @@ class Config:
 
     # JWT:
     JWT_TOKEN_LOCATION = ["cookies"]
-    JWT_COOKIE_SECURE = True         # HTTPS required in production
+    JWT_COOKIE_SECURE = True  # HTTPS required in production
     JWT_COOKIE_HTTPONLY = True
-    JWT_COOKIE_SAMESITE = "Lax"      # CSRF protection
+    JWT_COOKIE_SAMESITE = "Lax"  # CSRF protection
     JWT_COOKIE_CSRF_PROTECT = False  # Disabled: cookies don't need CSRF protection
     JWT_ACCESS_TOKEN_EXPIRES = timedelta(hours=1)
     JWT_SECRET_KEY = getenv("JWT_SECRET_KEY")
@@ -49,13 +49,15 @@ class Config:
 
     PORTAL_BASE_URL = None
 
+
 class ProductionConfig(Config):
     DEBUG = False
-   
+
     # OAuth security flag
     OAUTHLIB_INSECURE_TRANSPORT = False
 
     PORTAL_BASE_URL = "https://grupo27.proyecto2025.linti.unlp.edu.ar/"
+
 
 class DevelopmentConfig(Config):
     DEBUG = True
