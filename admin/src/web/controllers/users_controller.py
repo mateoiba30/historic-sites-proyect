@@ -1,27 +1,27 @@
 from flask import (
     Blueprint,
+    flash,
+    g,
+    redirect,
     render_template,
     request,
-    flash,
-    redirect,
     url_for,
-    session,
-    g,
 )
+
 from src.core.services.users_service import (
+    block_user,
     create_user,
-    get_user_by_id,
-    update_user,
     delete_user,
     get_user_by_email,
+    get_user_by_id,
     get_users_filtered,
-    block_user,
     restore_user,
+    update_user,
 )
-from src.web.forms.users.create import CreateUserForm
-from src.web.forms.users.update import UpdateUserForm
-from src.web.forms.users.index import FilterUsersForm
 from src.web.decorators.auth_decorators import can, protected_route
+from src.web.forms.users.create import CreateUserForm
+from src.web.forms.users.index import FilterUsersForm
+from src.web.forms.users.update import UpdateUserForm
 
 users_bp = Blueprint("users", __name__, url_prefix="/users")
 
@@ -31,8 +31,7 @@ TEMPLATE_FOLDER = "/pages/users/"
 @users_bp.get("/")
 @can("users_index")
 def index():
-    """Listar todos los usuarios"""
-
+    """Listar todos los usuarios."""
     users_pagination = get_users_filtered(
         email=request.args.get("email"),
         is_blocked=request.args.get("is_blocked", "all"),
@@ -56,7 +55,7 @@ def index():
 @users_bp.get("/<int:user_id>")
 @can("users_show")
 def show(user_id):
-    """Mostrar vista del usuario con id"""
+    """Mostrar vista del usuario con id."""
     user = get_user_by_id(user_id)
 
     if user and (user.is_sysadmin and not g.user.is_sysadmin):
@@ -77,23 +76,21 @@ def show(user_id):
 @users_bp.get("/profile")
 @protected_route
 def show_profile():
-    """Mostrar perfil del usuario actual"""
-
+    """Mostrar perfil del usuario actual."""
     return render_template(TEMPLATE_FOLDER + "show.html.jinja", user=g.user)
 
 
 @users_bp.get("/create")
 @can("users_create")
 def create():
-    """Mostrar vista para crear un usuario"""
-
+    """Mostrar vista para crear un usuario."""
     return render_template(TEMPLATE_FOLDER + "create.html.jinja", form=CreateUserForm())
 
 
 @users_bp.get("/edit/<int:user_id>")
 @can("users_edit")
 def edit(user_id):
-    """Mostrar vista para editar usuario con id"""
+    """Mostrar vista para editar usuario con id."""
     user = get_user_by_id(user_id)
 
     if not user or (not user.is_active and not g.user.is_sysadmin):
@@ -115,8 +112,7 @@ def edit(user_id):
 @users_bp.get("/edit/profile")
 @protected_route
 def edit_profile():
-    """Editar perfil del usuario actual"""
-
+    """Editar perfil del usuario actual."""
     # Crear formulario con datos del usuario
     form = UpdateUserForm(
         user=g.user,
@@ -132,7 +128,7 @@ def edit_profile():
 @users_bp.post("/store")
 @can("users_create")
 def store():
-    """Crear un nuevo usuario"""
+    """Crear un nuevo usuario."""
     form = CreateUserForm()
 
     if not form.validate_on_submit():
@@ -158,7 +154,7 @@ def store():
 @users_bp.post("/update/<int:user_id>")
 @can("users_edit")
 def update(user_id):
-    """Actualizar un usuario existente"""
+    """Actualizar un usuario existente."""
     user = get_user_by_id(user_id)
 
     if not user or (not user.is_active and not g.user.is_sysadmin):
@@ -191,16 +187,14 @@ def update(user_id):
     if result["success"]:
         flash(result["message"], "success")
         return redirect(url_for("users.show", user_id=user_id))
-    else:
-        flash(result["message"], "danger")
-        return redirect(url_for("users.edit", user_id=user_id))
+    flash(result["message"], "danger")
+    return redirect(url_for("users.edit", user_id=user_id))
 
 
 @users_bp.post("/update/profile")
 @protected_route
 def update_profile():
-    """Actualizar un usuario existente"""
-
+    """Actualizar un usuario existente."""
     form = UpdateUserForm(user=g.user)
 
     if not form.validate_on_submit():
@@ -227,16 +221,14 @@ def update_profile():
     if result["success"]:
         flash(result["message"], "success")
         return redirect(url_for("users.show_profile"))
-    else:
-        flash(result["message"], "danger")
-        return redirect(url_for("users.edit_profile"))
+    flash(result["message"], "danger")
+    return redirect(url_for("users.edit_profile"))
 
 
 @users_bp.post("/destroy/<int:user_id>")
 @can("users_destroy")
 def destroy(user_id):
-    """Eliminar usuario (baja lógica)"""
-
+    """Eliminar usuario (baja lógica)."""
     result = delete_user(user_id)
 
     if "eliminado correctamente" in result:

@@ -1,15 +1,16 @@
-from typing import List, TYPE_CHECKING
-from sqlalchemy.orm import relationship
-from src.core.utils.bcrypt import bcrypt
-from src.core.utils.db import db, BaseModel
-from sqlalchemy.orm import mapped_column, Mapped
 from datetime import datetime
+from typing import TYPE_CHECKING
+
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from src.core.utils.bcrypt import bcrypt
+from src.core.utils.db import BaseModel, db
 
 if TYPE_CHECKING:
+    from .reviews import Review
     from .roles import Role
     from .site_events import SiteEvent
     from .users_favourite_sites import UserFavouriteSite
-    from .reviews import Review
 
 
 class User(BaseModel):
@@ -37,15 +38,15 @@ class User(BaseModel):
 
     # Relaciones:
     role: Mapped["Role"] = relationship("Role", back_populates="users")
-    events: Mapped[List["SiteEvent"]] = relationship(back_populates="user")
-    favourite_sites: Mapped[List["UserFavouriteSite"]] = relationship(
+    events: Mapped[list["SiteEvent"]] = relationship(back_populates="user")
+    favourite_sites: Mapped[list["UserFavouriteSite"]] = relationship(
         "UserFavouriteSite", back_populates="user"
     )
-    reviews: Mapped[List["Review"]] = relationship(back_populates="user")
+    reviews: Mapped[list["Review"]] = relationship(back_populates="user")
 
     @property
     def is_admin(self):
-        """Devuelve true si el usuario es un administrador"""
+        """Devuelve true si el usuario es un administrador."""
         return self.role and self.role.name == "admin"
 
     def verify_password(self, password: str) -> bool:

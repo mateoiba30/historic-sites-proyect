@@ -1,9 +1,10 @@
 from flask_wtf import FlaskForm
-from wtforms import EmailField, StringField, PasswordField, SelectField
-from wtforms.validators import DataRequired, Email, Length, EqualTo, ValidationError
-from src.core.utils.db import db
+from wtforms import EmailField, PasswordField, SelectField, StringField
+from wtforms.validators import DataRequired, Email, EqualTo, Length, ValidationError
+
 from src.core.models.roles import Role
 from src.core.services.users_service import get_user_by_email
+from src.core.utils.db import db
 
 
 class CreateUserForm(FlaskForm):
@@ -74,15 +75,17 @@ class CreateUserForm(FlaskForm):
     )
 
     def validate_email(self, field):
-        """Verifica que el email no exista ya en la base de datos"""
+        """Verifica que el email no exista ya en la base de datos."""
         existing = get_user_by_email(field.data)
         if existing:
-            raise ValidationError("El email ya está registrado")
+            msg = "El email ya está registrado"
+            raise ValidationError(msg)
 
     def validate_role(self, field):
-        """Verifica que el rol exista realmente en la base de datos"""
+        """Verifica que el rol exista realmente en la base de datos."""
         role = db.session.query(Role).filter_by(name=field.data).first()
         if not role:
-            raise ValidationError("El rol seleccionado no es válido")
+            msg = "El rol seleccionado no es válido"
+            raise ValidationError(msg)
         # Guarda el objeto para usarlo desde la ruta
         field.role_obj = role

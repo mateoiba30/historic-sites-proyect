@@ -1,11 +1,11 @@
-from flask import Blueprint, render_template, request, g, redirect, url_for, flash
+from flask import Blueprint, flash, redirect, render_template, request, url_for
 
 from src.core.services.reviews_service import (
-    get_reviews_filtered,
-    get_review_by_id,
     approve_review,
-    reject_review,
     delete_review,
+    get_review_by_id,
+    get_reviews_filtered,
+    reject_review,
 )
 from src.web.decorators.auth_decorators import can
 from src.web.forms.reviews.index import FilterReviewsForm
@@ -18,8 +18,7 @@ TEMPLATE_FOLDER = "/pages/reviews/"
 @reviews_bp.get("/")
 @can("reviews_index")
 def index():
-    """Mostrar vista con un listado de reseñas"""
-
+    """Mostrar vista con un listado de reseñas."""
     # Crear el formulario con los argumentos de la request
     form = FilterReviewsForm(request.args)
 
@@ -50,7 +49,7 @@ def index():
 @reviews_bp.get("/<int:review_id>")
 @can("reviews_show")
 def show(review_id):
-    """Mostrar detalles de una reseña específica"""
+    """Mostrar detalles de una reseña específica."""
     review = get_review_by_id(review_id)
 
     if not review:
@@ -64,7 +63,7 @@ def show(review_id):
 @reviews_bp.post("/<int:review_id>/approve")
 @can("reviews_approve")
 def approve(review_id):
-    """Aprobar una reseña"""
+    """Aprobar una reseña."""
     success = approve_review(review_id)
 
     if success:
@@ -78,7 +77,7 @@ def approve(review_id):
 @reviews_bp.post("/<int:review_id>/reject")
 @can("reviews_reject")
 def reject(review_id):
-    """Rechazar una reseña"""
+    """Rechazar una reseña."""
     rejection_reason = request.form.get("rejection_reason", "").strip()
 
     if not rejection_reason:
@@ -102,12 +101,11 @@ def reject(review_id):
 @reviews_bp.post("/<int:review_id>/delete")
 @can("reviews_destroy")
 def destroy(review_id):
-    """Eliminar una reseña"""
+    """Eliminar una reseña."""
     success = delete_review(review_id)
 
     if success:
         flash("Reseña eliminada exitosamente", "success")
         return redirect(url_for("reviews.index"))
-    else:
-        flash("Error al eliminar la reseña", "error")
-        return redirect(url_for("reviews.show", review_id=review_id))
+    flash("Error al eliminar la reseña", "error")
+    return redirect(url_for("reviews.show", review_id=review_id))

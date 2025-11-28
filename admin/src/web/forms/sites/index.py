@@ -1,12 +1,12 @@
 from flask_wtf import FlaskForm
 from wtforms import (
-    StringField,
-    SelectField,
     DateField,
-    BooleanField,
+    SelectField,
     SelectMultipleField,
+    StringField,
 )
 from wtforms.validators import Length, Optional
+
 from core.services.provinces_service import get_provinces_name_asc
 from src.core.models.sites import ConservationStatus
 from src.core.services.tags_service import get_active_tags_name_asc
@@ -106,7 +106,7 @@ class FilterSitesForm(FlaskForm):
     )
 
     def __init__(self, *args, **kwargs):
-        super(FilterSitesForm, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
 
         # Populate tags choices
         self.tags.choices = [(tag.id, tag.name) for tag in get_active_tags_name_asc()]

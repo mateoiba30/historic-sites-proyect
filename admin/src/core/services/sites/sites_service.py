@@ -1,20 +1,19 @@
 from datetime import datetime
-from typing import List, Optional
+
 from flask import current_app
 from geoalchemy2 import WKTElement
 from sqlalchemy import func
 from sqlalchemy.orm import joinedload
 
-from src.core.utils.logging_config import get_logger
-from src.core.models.sites import ConservationStatus
-from src.core.models.sites import Site
-from src.core.services.tags_service import get_tags_by_ids
-from src.core.utils.db import db
-from src.core.models.tags import Tag
-from src.core.services.site_events_services import create_site_event, SiteEventTypes
-from src.core.models.users_favourite_sites import UserFavouriteSite
 from src.core.models.reviews import Review, ReviewStatus
 from src.core.models.site_views import SiteView
+from src.core.models.sites import ConservationStatus, Site
+from src.core.models.tags import Tag
+from src.core.models.users_favourite_sites import UserFavouriteSite
+from src.core.services.site_events_services import SiteEventTypes, create_site_event
+from src.core.services.tags_service import get_tags_by_ids
+from src.core.utils.db import db
+from src.core.utils.logging_config import get_logger
 
 logger = get_logger(__name__)
 
@@ -27,7 +26,7 @@ def create_site(
     inauguration_date: int,
     category_id: int,
     is_visible: bool,
-    tags_ids: List[int],
+    tags_ids: list[int],
     lat: str,
     lng: str,
     province_id: int,
@@ -38,8 +37,8 @@ def create_site(
 ):
     # Evitar importaciones circulares:
     from src.core.services.sites.site_images_service import (
-        store_image_v2,
         store_image_api,
+        store_image_v2,
     )
 
     try:
@@ -74,42 +73,40 @@ def create_site(
         logger.info(f"Sitio creado exitosamente - ID: {site.id}, Nombre: {name}")
         return site
     except Exception as e:
-        logger.error(f"Error al crear sitio {name}: {str(e)}")
+        logger.exception(f"Error al crear sitio {name}: {e!s}")
         db.session.rollback()
         return None
 
 
 def _build_sites_query(
-    city: Optional[str] = None,
-    province: Optional[int] = None,
-    tags: Optional[List[int]] = None,
-    state: Optional[str] = None,
-    registration_date_from: Optional[str] = None,
-    registration_date_to: Optional[str] = None,
-    name_or_description: Optional[str] = None,
-    order_by: Optional[str] = None,
-    order_type: Optional[str] = None,
-    visibility: Optional[str] = None,
-    lat: Optional[float] = None,
-    lon: Optional[float] = None,
-    radius: Optional[float] = None,
+    city: str | None = None,
+    province: int | None = None,
+    tags: list[int] | None = None,
+    state: str | None = None,
+    registration_date_from: str | None = None,
+    registration_date_to: str | None = None,
+    name_or_description: str | None = None,
+    order_by: str | None = None,
+    order_type: str | None = None,
+    visibility: str | None = None,
+    lat: float | None = None,
+    lon: float | None = None,
+    radius: float | None = None,
     is_sysadmin: bool = False,
-    only_visible_sites: Optional[bool] = None,
-    favorite: Optional[bool] = None,
-    user_id: Optional[int] = None,
+    only_visible_sites: bool | None = None,
+    favorite: bool | None = None,
+    user_id: int | None = None,
 ):
-    """
-    Función base para construir la query de sitios con todos los filtros aplicados
-    """
+    """Función base para construir la query de sitios con todos los filtros aplicados."""
     query = db.session.query(Site).options(
         joinedload(Site.reviews), joinedload(Site.images)
     )
 
     if only_visible_sites:
-        query = query.filter(Site.is_visible == True)
+        query = query.filter(Site.is_visible)
 
     if not is_sysadmin:
-        query = query.filter(Site.is_active == True)  # Solo activos
+        query = query.filter(Site.is_active)  # Solo activos
 
     # Filtro por ciudad (comentado hasta migración de BD)
     if city and city.strip():
@@ -164,9 +161,9 @@ def _build_sites_query(
         # Filtro por visibilidad
 
     if visibility == "true":
-        query = query.filter(Site.is_visible == True)
+        query = query.filter(Site.is_visible)
     elif visibility == "false":
-        query = query.filter(Site.is_visible == False)
+        query = query.filter(not Site.is_visible)
 
     # Filtro por radio (distancia desde un punto)
     if lat is not None and lon is not None and radius is not None:
@@ -218,7 +215,7 @@ def _build_sites_query(
             query = query.order_by(
                 views_count_subquery.c.view_count.desc().nulls_last()
             )
-        elif order_by == "rating-5-1" or order_by == "rating-1-5":
+        elif order_by in {"rating-5-1", "rating-1-5"}:
             # Crear subquery para calcular el promedio de rating por sitio
             avg_rating_subquery = (
                 db.session.query(
@@ -278,29 +275,27 @@ def _build_sites_query(
 
 
 def get_sites_filtered(
-    city: Optional[str] = None,
-    province: Optional[int] = None,
-    tags: Optional[List[int]] = None,
-    state: Optional[str] = None,
-    registration_date_from: Optional[str] = None,
-    registration_date_to: Optional[str] = None,
-    name_or_description: Optional[str] = None,
-    order_by: Optional[str] = None,
-    order_type: Optional[str] = None,
-    visibility: Optional[str] = None,
-    lat: Optional[float] = None,
-    lon: Optional[float] = None,
-    radius: Optional[float] = None,
+    city: str | None = None,
+    province: int | None = None,
+    tags: list[int] | None = None,
+    state: str | None = None,
+    registration_date_from: str | None = None,
+    registration_date_to: str | None = None,
+    name_or_description: str | None = None,
+    order_by: str | None = None,
+    order_type: str | None = None,
+    visibility: str | None = None,
+    lat: float | None = None,
+    lon: float | None = None,
+    radius: float | None = None,
     page: int = 1,
     is_sysadmin: bool = False,
-    per_page: Optional[int] = None,
-    only_visible_sites: Optional[bool] = None,
-    favorite: Optional[bool] = None,
-    user_id: Optional[int] = None,
+    per_page: int | None = None,
+    only_visible_sites: bool | None = None,
+    favorite: bool | None = None,
+    user_id: int | None = None,
 ):
-    """
-    Obtener un listado paginado dado los parámetros dados
-    """
+    """Obtener un listado paginado dado los parámetros dados."""
     query = _build_sites_query(
         city=city,
         province=province,
@@ -326,8 +321,8 @@ def get_sites_filtered(
     return query.paginate(page=page, per_page=per_page, error_out=False)
 
 
-def get_site_by_id(site_id: int) -> Optional[Site]:
-    """Obtener un sitio por su ID"""
+def get_site_by_id(site_id: int) -> Site | None:
+    """Obtener un sitio por su ID."""
     return db.session.query(Site).filter_by(id=site_id).first()
 
 
@@ -340,15 +335,14 @@ def update_site(
     inauguration_date: int,
     category_id: int,
     is_visible: bool,
-    tags_ids: List[int],
+    tags_ids: list[int],
     lat: float,
     lng: float,
     province_id: int,
     city: str,
     user_id: int,
 ):
-    """Actualizar un sitio existente"""
-
+    """Actualizar un sitio existente."""
     events = get_site_changes(
         site=site,
         name=name,
@@ -394,7 +388,7 @@ def update_site(
 
         return site
     except Exception as e:
-        logger.error(f"Error al actualizar sitio ID {site.id}: {str(e)}")
+        logger.exception(f"Error al actualizar sitio ID {site.id}: {e!s}")
         db.session.rollback()
         return None
 
@@ -408,13 +402,13 @@ def get_site_changes(
     inauguration_date: int,
     category_id: int,
     is_visible: bool,
-    tags_ids: List[int],
+    tags_ids: list[int],
     lat: float,
     lng: float,
     province_id: int,
     city: str,
 ):
-    events: List[SiteEventTypes] = []
+    events: list[SiteEventTypes] = []
 
     if site.name != name:
         events.append(SiteEventTypes.CHANGE_NAME)
@@ -445,26 +439,23 @@ def get_site_changes(
     if lng != site.lng and lat != site.lat:
         events.append(SiteEventTypes.CHANGE_COORDINATES)
 
-    print(len(events))
 
     return events
 
 
 def get_all_sites_filtered(
-    city: Optional[str] = None,
-    province: Optional[str] = None,
-    tags: Optional[List[str]] = None,
-    state: Optional[str] = None,
-    registration_date_from: Optional[str] = None,
-    registration_date_to: Optional[str] = None,
-    name_or_description: Optional[str] = None,
-    order_by: Optional[str] = None,
-    order_type: Optional[str] = None,
-    visibility: Optional[str] = None,
+    city: str | None = None,
+    province: str | None = None,
+    tags: list[str] | None = None,
+    state: str | None = None,
+    registration_date_from: str | None = None,
+    registration_date_to: str | None = None,
+    name_or_description: str | None = None,
+    order_by: str | None = None,
+    order_type: str | None = None,
+    visibility: str | None = None,
 ):
-    """
-    Obtener todos los sitios filtrados sin paginación (para exportar a CSV)
-    """
+    """Obtener todos los sitios filtrados sin paginación (para exportar a CSV)."""
     query = _build_sites_query(
         city=city,
         province=province,
@@ -483,13 +474,14 @@ def get_all_sites_filtered(
 
 def delete_site(site_id: int, user_id: int) -> bool:
     """
-    Eliminar un sitio y sus relaciones en la tabla pivote
+    Eliminar un sitio y sus relaciones en la tabla pivote.
 
     Args:
         site_id: ID del sitio a eliminar
 
     Returns:
         True si se eliminó correctamente, False si no existe
+
     """
     try:
         site = get_site_by_id(site_id)
@@ -508,20 +500,21 @@ def delete_site(site_id: int, user_id: int) -> bool:
         logger.info(f"Sitio eliminado exitosamente - ID: {site_id}")
         return True
     except Exception as e:
-        logger.error(f"Error al eliminar sitio ID {site_id}: {str(e)}")
+        logger.exception(f"Error al eliminar sitio ID {site_id}: {e!s}")
         db.session.rollback()
         return False
 
 
 def restore_site(site_id: int, user_id: int) -> bool:
     """
-    Restaurar un sitio eliminado (lógicamente)
+    Restaurar un sitio eliminado (lógicamente).
 
     Args:
         site_id: ID del sitio a restaurar
 
     Returns:
         True si se restauró correctamente, False si no existe
+
     """
     try:
         site = get_site_by_id(site_id)
@@ -540,17 +533,17 @@ def restore_site(site_id: int, user_id: int) -> bool:
         logger.info(f"Sitio restaurado exitosamente - ID: {site_id}")
         return True
     except Exception as e:
-        logger.error(f"Error al restaurar sitio ID {site_id}: {str(e)}")
+        logger.exception(f"Error al restaurar sitio ID {site_id}: {e!s}")
         db.session.rollback()
         return False
 
 
 def get_active_sites():
-    """Obtener todos los sitios activos para usar en formularios"""
+    """Obtener todos los sitios activos para usar en formularios."""
     try:
         sites = (
             db.session.query(Site)
-            .filter(Site.is_active == True, Site.is_visible == True)
+            .filter(Site.is_active, Site.is_visible)
             .order_by(Site.name.asc())
             .all()
         )
@@ -558,14 +551,12 @@ def get_active_sites():
         logger.info(f"Obtenidos {len(sites)} sitios activos")
         return sites
     except Exception as e:
-        logger.error(f"Error al obtener sitios activos: {str(e)}")
+        logger.exception(f"Error al obtener sitios activos: {e!s}")
         return []
 
 
 def add_site_to_favourites(site_id: int, user_id: int) -> bool:
-    """
-    Agregar un sitio a los favoritos de un usuario
-    """
+    """Agregar un sitio a los favoritos de un usuario."""
     try:
         # Verificar si el sitio ya está en los favoritos del usuario
         if (
@@ -583,14 +574,12 @@ def add_site_to_favourites(site_id: int, user_id: int) -> bool:
         db.session.commit()
         return True
     except Exception as e:
-        logger.error(f"Error al agregar sitio a favoritos: {str(e)}")
+        logger.exception(f"Error al agregar sitio a favoritos: {e!s}")
         return False
 
 
 def remove_site_from_favourites(site_id: int, user_id: int) -> bool:
-    """
-    Remueve un sitio de los favoritos de un usuario
-    """
+    """Remueve un sitio de los favoritos de un usuario."""
     try:
         user_favourite_site = (
             db.session.query(UserFavouriteSite)
@@ -607,7 +596,7 @@ def remove_site_from_favourites(site_id: int, user_id: int) -> bool:
         db.session.commit()
         return True
     except Exception as e:
-        logger.error(f"Error al agregar sitio a favoritos: {str(e)}")
+        logger.exception(f"Error al agregar sitio a favoritos: {e!s}")
         return False
 
 
@@ -615,12 +604,10 @@ def get_user_favourite_sites(
     user_id: int,
     page: int = 1,
     per_page: int = 24,
-    order_by: Optional[str] = None,
-    order_type: Optional[str] = None,
-) -> List[Site]:
-    """
-    Obtener los sitios favoritos de un usuario
-    """
+    order_by: str | None = None,
+    order_type: str | None = None,
+) -> list[Site]:
+    """Obtener los sitios favoritos de un usuario."""
     query = db.session.query(Site).filter(
         Site.favourite_users.any(UserFavouriteSite.user_id == user_id)
     )
@@ -628,9 +615,7 @@ def get_user_favourite_sites(
 
 
 def is_user_favourite_site(user_id: int, site_id: int) -> bool:
-    """
-    Verifica si un sitio es favorito de un usuario
-    """
+    """Verifica si un sitio es favorito de un usuario."""
     try:
         favourite = (
             db.session.query(UserFavouriteSite)
@@ -639,5 +624,5 @@ def is_user_favourite_site(user_id: int, site_id: int) -> bool:
         )
         return favourite is not None
     except Exception as e:
-        logger.error(f"Error al verificar sitio favorito: {str(e)}")
+        logger.exception(f"Error al verificar sitio favorito: {e!s}")
         return False

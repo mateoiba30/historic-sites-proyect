@@ -6,7 +6,7 @@ from marshmallow import validate
 
 
 class ErrorDetailSchema(ma.Schema):
-    """Esquema para los detalles del error"""
+    """Esquema para los detalles del error."""
 
     code = ma.fields.Str(required=True)
     message = ma.fields.Str(required=True)
@@ -14,7 +14,7 @@ class ErrorDetailSchema(ma.Schema):
 
 
 class ErrorResponseSchema(ma.Schema):
-    """Esquema para respuestas de error"""
+    """Esquema para respuestas de error."""
 
     error = ma.fields.Nested(ErrorDetailSchema, required=True)
 
@@ -30,7 +30,7 @@ class PaginationMetaSchema(ma.Schema):
 
 
 class PaginationRequestSchema(ma.Schema):
-    """Esquema para peticiones paginadas"""
+    """Esquema para peticiones paginadas."""
 
     page = ma.fields.Int(
         load_default=1,
@@ -49,6 +49,6 @@ class PaginationRequestSchema(ma.Schema):
 
 
 class MessageResponseSchema(ma.Schema):
-    """Esquema para respuestas con mensaje simple"""
+    """Esquema para respuestas con mensaje simple."""
 
     message = ma.fields.Str(required=True)

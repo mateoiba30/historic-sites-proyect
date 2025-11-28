@@ -1,19 +1,21 @@
 from flask import (
-    abort,
-    render_template,
-    g,
-    request,
-    flash,
-    redirect,
-    url_for,
     Blueprint,
+    abort,
+    flash,
+    g,
+    redirect,
+    render_template,
+    request,
+    url_for,
 )
 
 from src.core.services.sites.site_images_service import (
-    get_site_images_by_site_id,
-    store_image,
     destroy_image,
     get_site_image_by_id,
+    get_site_images_by_site_id,
+    store_image,
+)
+from src.core.services.sites.site_images_service import (
     update_site_image as update_site_image_service,
 )
 from src.core.services.sites.sites_service import get_site_by_id
@@ -33,7 +35,7 @@ logger = get_logger(__name__)
 @site_images_bp.get("/")
 @can("sites_index")
 def index(site_id: int):
-    """Mostrar vista para listar imágenes de un sitio histórico"""
+    """Mostrar vista para listar imágenes de un sitio histórico."""
     site = get_site_by_id(site_id)
     if not site:
         abort(404)
@@ -46,7 +48,7 @@ def index(site_id: int):
 @site_images_bp.get("/create")
 @can("sites_create")
 def create(site_id: int):
-    """Mostrar vista para crear imágenes de un sitio histórico"""
+    """Mostrar vista para crear imágenes de un sitio histórico."""
     site = get_site_by_id(site_id)
     if not site:
         abort(404)
@@ -58,7 +60,7 @@ def create(site_id: int):
 @site_images_bp.get("/update/<int:image_id>")
 @can("sites_edit")
 def edit(site_id: int, image_id: int):
-    """Actualizar una imagen de un sitio histórico"""
+    """Actualizar una imagen de un sitio histórico."""
     site_image = get_site_image_by_id(image_id)
     count_images = len(site_image.site.images)
     if not site_image:
@@ -75,7 +77,7 @@ def edit(site_id: int, image_id: int):
 @site_images_bp.post("/store")
 @can("sites_create")
 def store(site_id: int):
-    """Guardar imágenes de un sitio histórico"""
+    """Guardar imágenes de un sitio histórico."""
     logger.info(f"Usuario {g.user.email} subiendo imágenes para sitio {site_id}")
 
     # Obtener el sitio
@@ -113,20 +115,19 @@ def store(site_id: int):
     logger.info(f"Archivo: {image.filename}")
     logger.info(f"Descripción: {description}")
 
-    print(site_id, title, description)
     success = store_image(site_id, title, description, image)
     if not success:
-        flash(f"Error al guardar la imagen o Ya tiene 10 imágenes.", "warning")
+        flash("Error al guardar la imagen o Ya tiene 10 imágenes.", "warning")
         return redirect(url_for("sites.images.create", site_id=site_id))
 
-    flash(f"Se procesó la imagen correctamente.", "success")
+    flash("Se procesó la imagen correctamente.", "success")
     return redirect(url_for("sites.images.index", site_id=site_id))
 
 
 @site_images_bp.post("/update/<int:image_id>")
 @can("sites_edit")
 def update(site_id: int, image_id: int):
-    """Actualizar una imagen de un sitio histórico"""
+    """Actualizar una imagen de un sitio histórico."""
     site_image = get_site_image_by_id(image_id)
 
     if not site_image:
@@ -141,28 +142,28 @@ def update(site_id: int, image_id: int):
     )
 
     if not updated_image:
-        flash(f"Error al actualizar la imagen", "warning")
+        flash("Error al actualizar la imagen", "warning")
         return redirect(url_for("sites.images.index", site_id=site_image.site_id))
 
-    flash(f"Se actualizó la imagen correctamente.", "success")
+    flash("Se actualizó la imagen correctamente.", "success")
     return redirect(url_for("sites.images.index", site_id=site_image.site_id))
 
 
 @site_images_bp.post("/destroy/<int:image_id>")
 @can("sites_destroy")
 def destroy(site_id: int, image_id: int):
-    """Eliminar una imagen de un sitio histórico"""
+    """Eliminar una imagen de un sitio histórico."""
     success = destroy_image(image_id)
     if not success:
-        flash(f"Error al eliminar la imagen", "warning")
+        flash("Error al eliminar la imagen", "warning")
         return redirect(url_for("sites.images.index", site_id=site_id))
 
-    flash(f"Se eliminó la imagen correctamente.", "success")
+    flash("Se eliminó la imagen correctamente.", "success")
     return redirect(url_for("sites.images.index", site_id=site_id))
 
 
 def validate_single_image(image):
-    """Validar una sola imagen"""
+    """Validar una sola imagen."""
     MAX_SIZE = 5 * 1024 * 1024  # 5MB
 
     # Validar tipo de archivo

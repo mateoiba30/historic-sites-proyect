@@ -1,5 +1,6 @@
 from functools import wraps
-from flask import redirect, url_for, flash, g, abort
+
+from flask import abort, flash, g, redirect, url_for
 
 from src.core.services import auth_service
 

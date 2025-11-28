@@ -1,10 +1,11 @@
 import random
+
 import factory
 from faker import Faker
-from src.core.utils.db import db
+
 from src.core.models.tags import Tag
 from src.core.services.tags_service import generate_slug
-
+from src.core.utils.db import db
 
 fake = Faker()
 

@@ -1,8 +1,8 @@
 from flask_wtf import FlaskForm
 from wtforms.fields.simple import StringField
 from wtforms.validators import Length, ValidationError
-from src.core.services.tags_service import name_exists, generate_slug
-from src.core.models.tags import Tag
+
+from src.core.services.tags_service import generate_slug, name_exists
 
 
 class UpdateTagForm(FlaskForm):
@@ -26,4 +26,5 @@ class UpdateTagForm(FlaskForm):
             return
 
         if name_exists(field.data):
-            raise ValidationError("Ya existe un tag con ese nombre")
+            msg = "Ya existe un tag con ese nombre"
+            raise ValidationError(msg)

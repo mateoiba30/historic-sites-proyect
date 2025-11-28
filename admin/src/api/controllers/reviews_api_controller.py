@@ -1,30 +1,30 @@
-from flask_smorest import Blueprint
 from flask import abort, make_response
+from flask_jwt_extended import current_user
+from flask_smorest import Blueprint
 
+from src.api.decorators.jwt_decorators import jwt_protected
+from src.api.schemas.common_schemas import ErrorResponseSchema
 from src.api.schemas.reviews_schemas import (
     CreateReviewSchema,
-    UpdateReviewSchema,
-    ReviewsListResponseSchema,
-    ReviewRequestSchema,
     FullReviewSchema,
+    ReviewRequestSchema,
+    ReviewsListResponseSchema,
+    UpdateReviewSchema,
     UserReviewsListResponseSchema,
 )
+from src.core.models.reviews import ReviewStatus
+from src.core.services import feature_flags_services
+from src.core.services.auth_service import can
 from src.core.services.reviews_service import (
-    get_review_by_id,
-    delete_review,
     create_review,
-    update_review,
+    delete_review,
+    get_review_by_id,
     get_reviews_filtered,
     get_user_review_for_site,
+    update_review,
 )
 from src.core.services.sites.sites_service import get_site_by_id
-from src.core.services.auth_service import can
-from src.core.services import feature_flags_services
 from src.core.utils.logging_config import get_logger
-from src.api.decorators.jwt_decorators import jwt_protected
-from flask_jwt_extended import current_user
-from src.api.schemas.common_schemas import ErrorResponseSchema
-from src.core.models.reviews import ReviewStatus
 
 logger = get_logger(__name__)
 
@@ -38,7 +38,7 @@ reviews_api_bp = Blueprint(
 
 @reviews_api_bp.errorhandler(422)
 def handle_validation_error(error):
-    """Maneja errores de validación de Marshmallow (422) y los convierte a 400"""
+    """Maneja errores de validación de Marshmallow (422) y los convierte a 400."""
     # Extraer los mensajes, eliminando el nivel "json" si existe
     messages = error.data.get("messages", {})
     if "json" in messages:
@@ -68,7 +68,7 @@ def handle_validation_error(error):
 
 @reviews_api_bp.errorhandler(400)
 def handle_bad_request(error):
-    """Maneja errores 400 y devuelve formato JSON"""
+    """Maneja errores 400 y devuelve formato JSON."""
     # Si error.description es un diccionario con details, usarlo
     if isinstance(error.description, dict) and "details" in error.description:
         return {
@@ -91,11 +91,8 @@ def handle_bad_request(error):
 @reviews_api_bp.response(500, ErrorResponseSchema)
 @reviews_api_bp.response(200, ReviewsListResponseSchema)
 def get_all(args, site_id):
-    """
-    Obtiene una lista paginada de reseñas aprobadas para un sitio histórico específico.
-    """
+    """Obtiene una lista paginada de reseñas aprobadas para un sitio histórico específico."""
     # Validar que el sitio exista
-    print(site_id)
     site = get_site_by_id(site_id=site_id)
     if not site:
         abort(404, description="Site not found")
@@ -125,9 +122,7 @@ def get_all(args, site_id):
 @reviews_api_bp.response(500, ErrorResponseSchema)
 @reviews_api_bp.response(201, FullReviewSchema)
 def create(args, site_id):
-    """
-    Crear una nueva reseña para un sitio histórico.
-    """
+    """Crear una nueva reseña para un sitio histórico."""
     # Validar que las reseñas estén habilitadas
     reviews_enabled_flag = feature_flags_services.get_flag("reviews_enabled")
     if not reviews_enabled_flag or not reviews_enabled_flag.is_active:
@@ -165,7 +160,8 @@ def update_review_with_id(args, site_id, review_id):
     try:
         review_id_int = int(review_id)
         if review_id_int <= 0:
-            raise ValueError("Must be a positive integer")
+            msg = "Must be a positive integer"
+            raise ValueError(msg)
     except (ValueError, TypeError):
         abort(
             400,
@@ -211,10 +207,7 @@ def update_review_with_id(args, site_id, review_id):
 @jwt_protected(reviews_api_bp)
 @reviews_api_bp.response(204)
 def delete_review_with_id(site_id, review_id):
-    """
-    Eliminar una reseña por su ID y el ID del sitio.
-    """
-
+    """Eliminar una reseña por su ID y el ID del sitio."""
     # Verificar que la reseña exista y pertenezca al sitio
     review = get_review_by_id(review_id)
     if not review:
@@ -238,7 +231,8 @@ def delete_review_with_id(site_id, review_id):
     try:
         review_id_int = int(review_id)
         if review_id_int <= 0:
-            raise ValueError("Must be a positive integer")
+            msg = "Must be a positive integer"
+            raise ValueError(msg)
     except (ValueError, TypeError):
         abort(
             400,
@@ -264,10 +258,7 @@ def delete_review_with_id(site_id, review_id):
 @reviews_api_bp.response(500, ErrorResponseSchema)
 @reviews_api_bp.response(200, UserReviewsListResponseSchema)
 def get_my_reviews(args):
-    """
-    Obtiene una lista de reseñas creadas por el usuario autenticado.
-    """
-
+    """Obtiene una lista de reseñas creadas por el usuario autenticado."""
     # Obtener reseñas del usuario autenticado
     reviews = get_reviews_filtered(**args, user_email=current_user.email)
 
@@ -288,10 +279,7 @@ def get_my_reviews(args):
 @reviews_api_bp.response(404, ErrorResponseSchema)
 @reviews_api_bp.response(200, FullReviewSchema)
 def get_user_review(site_id):
-    """
-    Devuelve la reseña del usuario para el sitio.
-    """
-
+    """Devuelve la reseña del usuario para el sitio."""
     review = get_user_review_for_site(site_id, current_user)
 
     if not review:

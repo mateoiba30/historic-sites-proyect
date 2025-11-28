@@ -1,21 +1,23 @@
+from datetime import datetime
+
 from flask_wtf import FlaskForm
 from wtforms import (
-    SelectField,
-    StringField,
-    IntegerField,
     BooleanField,
-    SelectMultipleField,
-    TextAreaField,
     HiddenField,
+    IntegerField,
+    SelectField,
+    SelectMultipleField,
+    StringField,
+    TextAreaField,
+    ValidationError,
 )
 from wtforms.validators import DataRequired, Length, Optional
-from wtforms import ValidationError
-from datetime import datetime
+
 from src.core.models.sites import ConservationStatus
-from src.core.services.tags_service import get_active_tags_name_asc
-from src.core.services.site_categories_service import get_categories_name_asc
 from src.core.services.provinces_service import get_provinces_name_asc
-from src.web.utils.form_filters import strip_or_none, converter_builder, convert_or_none
+from src.core.services.site_categories_service import get_categories_name_asc
+from src.core.services.tags_service import get_active_tags_name_asc
+from src.web.utils.form_filters import converter_builder, strip_or_none
 
 
 class EditSiteForm(FlaskForm):
@@ -116,7 +118,7 @@ class EditSiteForm(FlaskForm):
     )
 
     def __init__(self, *args, **kwargs):
-        super(EditSiteForm, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
 
         self.category_id.choices = [
             ("", "-- seleccione una opción --", {"disabled": True})
@@ -132,6 +134,7 @@ class EditSiteForm(FlaskForm):
 
     def validate_inauguration_date(self, field):
         if field.data > datetime.now().year:
+            msg = "El año de inauguración no puede ser mayor al año actual."
             raise ValidationError(
-                f"El año de inauguración no puede ser mayor al año actual."
+                msg
             )

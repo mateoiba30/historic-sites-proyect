@@ -1,16 +1,17 @@
 from flask_wtf import FlaskForm
-from wtforms import EmailField, StringField, PasswordField, SelectField
+from wtforms import EmailField, PasswordField, SelectField, StringField
 from wtforms.validators import (
     DataRequired,
     Email,
-    Length,
     EqualTo,
-    ValidationError,
+    Length,
     Optional,
+    ValidationError,
 )
-from src.core.utils.db import db
+
 from src.core.models.roles import Role
 from src.core.services.users_service import get_user_by_email
+from src.core.utils.db import db
 
 
 class UpdateUserForm(FlaskForm):
@@ -86,23 +87,26 @@ class UpdateUserForm(FlaskForm):
         self.user = user
 
     def validate_email(self, field):
-        """Verifica que el email no exista ya en la base de datos (excepto para el usuario actual)"""
+        """Verifica que el email no exista ya en la base de datos (excepto para el usuario actual)."""
         if self.user and field.data == self.user.email:
             return  # El email no cambió, no hay problema
 
         existing = get_user_by_email(field.data)
         if existing:
-            raise ValidationError("El email ya está registrado")
+            msg = "El email ya está registrado"
+            raise ValidationError(msg)
 
     def validate_role(self, field):
-        """Verifica que el rol exista realmente en la base de datos"""
+        """Verifica que el rol exista realmente en la base de datos."""
         role = db.session.query(Role).filter_by(name=field.data).first()
         if not role:
-            raise ValidationError("El rol seleccionado no es válido")
+            msg = "El rol seleccionado no es válido"
+            raise ValidationError(msg)
         # Guarda el objeto para usarlo desde la ruta
         field.role_obj = role
 
     def validate_password(self, field):
-        """Valida que si se proporciona una contraseña, también se proporcione la confirmación"""
+        """Valida que si se proporciona una contraseña, también se proporcione la confirmación."""
         if field.data and not self.confirm_password.data:
-            raise ValidationError("Debe confirmar la nueva contraseña")
+            msg = "Debe confirmar la nueva contraseña"
+            raise ValidationError(msg)

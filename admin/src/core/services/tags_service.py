@@ -1,11 +1,12 @@
-from typing import Sequence
+from collections.abc import Sequence
+
 from flask import current_app
 from slugify import slugify
-from sqlalchemy import func, case
+from sqlalchemy import case, func
 
+from src.core.models.sites import Site
 from src.core.models.tags import Tag
 from src.core.models.users import User
-from src.core.models.sites import Site
 from src.core.utils.db import db
 
 
@@ -25,12 +26,12 @@ def slug_exists(slug: str) -> bool:
 
 
 def name_exists(name: str) -> bool:
-    """Devuelve `true` si existe un tag con el nombre recibido como parámetro (slugificado)"""
+    """Devuelve `true` si existe un tag con el nombre recibido como parámetro (slugificado)."""
     return slug_exists(generate_slug(name))
 
 
 def create_tag(name: str):
-    """Crea un tag y su slug a partir del nombre recibido como parámetro"""
+    """Crea un tag y su slug a partir del nombre recibido como parámetro."""
     slug = generate_slug(name)
 
     if slug_exists(slug):
@@ -67,12 +68,12 @@ def delete_tag(tag: Tag):
         return False, "El tag no existe o fue eliminado"
 
     has_active_sites = db.session.query(
-        (
+
             db.session.query(Site)
             .with_parent(tag, Tag.sites)
-            .filter(Site.is_active == True)
+            .filter(Site.is_active)
             .exists()
-        )
+
     ).scalar()
 
     if has_active_sites:
@@ -102,7 +103,7 @@ def get_tags_filtered(
     - name: nombre del tag
     - order_by: un string con la forma 'campo:dirección'
         - campo: puede ser cualquier campo válido del modelo o 'active_sites_count' (default a name si no existe). Es el campo que se usará como criterio de orden
-        - dirección: puede ser asc o desc (default a asc). Es la dirección en la que se ordenaran los campos
+        - dirección: puede ser asc o desc (default a asc). Es la dirección en la que se ordenaran los campos.
     """
     active_sites_count = func.count(case((Site.is_active, Site.id))).label(
         "active_sites_count"
@@ -111,7 +112,7 @@ def get_tags_filtered(
     query = db.session.query(Tag, active_sites_count).outerjoin(Tag.sites).group_by(Tag)
 
     if not current_user.is_sysadmin:
-        query = query.filter(Tag.is_active == True)
+        query = query.filter(Tag.is_active)
 
     if name:
         query = query.filter(Tag.name.ilike(f"%{name}%"))
@@ -132,7 +133,7 @@ def get_tags_filtered(
 
 
 def find_by_id(tag_id: int):
-    """Devuelve un tag por su id (no verifica si está activo o no)"""
+    """Devuelve un tag por su id (no verifica si está activo o no)."""
     return db.session.query(Tag).filter_by(id=tag_id).first()
 
 

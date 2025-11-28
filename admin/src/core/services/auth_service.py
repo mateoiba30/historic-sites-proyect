@@ -1,9 +1,10 @@
-from flask import session, g, current_app
-from src.core.services.users_service import get_user_by_email, get_user_by_id
-from src.core.utils.bcrypt import bcrypt
-from src.core.models.users import User
+from flask import current_app, g, session
+
 from src.core.models.permissions import Permission
 from src.core.models.permissions_roles import permissions_roles
+from src.core.models.users import User
+from src.core.services.users_service import get_user_by_email, get_user_by_id
+from src.core.utils.bcrypt import bcrypt
 from src.core.utils.db import db
 from src.core.utils.logging_config import get_logger
 
@@ -11,7 +12,7 @@ logger = get_logger(__name__)
 
 
 def is_authenticated():
-    """Devuelve si el usuario está autenticado o no"""
+    """Devuelve si el usuario está autenticado o no."""
     return session.get("user_id") is not None
 
 
@@ -61,7 +62,7 @@ def login(email: str, password: str):
         logger.info(f"Login exitoso para usuario: {email}")
         return True, "Sesión iniciada con éxito"
     except Exception as e:
-        logger.error(f"Error durante el login para {email}: {str(e)}")
+        logger.exception(f"Error durante el login para {email}: {e!s}")
         return False, "Error interno del servidor"
 
 
@@ -72,7 +73,7 @@ def logout():
 
 
 def can(user: User, permission: str) -> bool:
-    """Función para verificar si un usuario posee cierto permiso"""
+    """Función para verificar si un usuario posee cierto permiso."""
     if not user.is_active:
         logger.debug(f"Permiso {permission} denegado - usuario inactivo: {user.email}")
         return False

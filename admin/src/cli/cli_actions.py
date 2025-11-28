@@ -1,4 +1,5 @@
 import click
+
 from src.core.seeders import seed
 from src.core.utils.db import reset_db
 
@@ -23,5 +24,4 @@ def register_cli_commands(app):
         """Comando para reiniciar la base de datos."""
         reset_db()
         if run_seed:
-            print("\n---\n")
             seed()

@@ -1,12 +1,9 @@
 import logging
-import os
 from logging.handlers import RotatingFileHandler
 
 
 def setup_logging(app):
-    """
-    Configura el sistema de logging para la aplicación Flask
-    """
+    """Configura el sistema de logging para la aplicación Flask."""
     # Obtener configuración desde la app
     log_level = app.config.get("LOG_LEVEL", logging.INFO)
     log_format = app.config.get(
@@ -53,7 +50,5 @@ def setup_logging(app):
 
 
 def get_logger(name):
-    """
-    Obtiene un logger configurado para un módulo específico
-    """
+    """Obtiene un logger configurado para un módulo específico."""
     return logging.getLogger(name)

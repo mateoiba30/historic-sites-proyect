@@ -1,10 +1,10 @@
 import marshmallow as ma
-from marshmallow_sqlalchemy import SQLAlchemyAutoSchema, auto_field
 from marshmallow import validate
+from marshmallow_sqlalchemy import SQLAlchemyAutoSchema, auto_field
 
 from src.api.schemas.common_schemas import PaginationMetaSchema
-from src.core.models.sites import Site, ConservationStatus
 from src.core.models.site_images import SiteImage
+from src.core.models.sites import Site
 from src.core.models.tags import Tag
 
 
@@ -135,7 +135,7 @@ class SitesListResponseSchema(ma.Schema):
 
 
 class SiteViewRequestSchema(ma.Schema):
-    """Esquema para la petición de marcar un sitio como visto"""
+    """Esquema para la petición de marcar un sitio como visto."""
 
     fingerprint = ma.fields.Str(
         required=True,
@@ -146,6 +146,6 @@ class SiteViewRequestSchema(ma.Schema):
 
 
 class CheckIfSiteIsFavoriteSchema(ma.Schema):
-    """Esquema para la petición que indica si un sitio es favorito o no"""
+    """Esquema para la petición que indica si un sitio es favorito o no."""
 
     is_favorite = ma.fields.Bool(required=True, dump_only=True)

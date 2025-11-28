@@ -1,4 +1,5 @@
-from flask import request, g
+from flask import g, request
+
 from src.core.services.auth_service import load_session_user
 from src.core.utils.logging_config import get_logger
 

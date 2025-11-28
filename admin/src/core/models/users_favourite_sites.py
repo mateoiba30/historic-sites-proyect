@@ -1,10 +1,12 @@
 from typing import TYPE_CHECKING
+
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from src.core.utils.db import db, BaseModel
+
+from src.core.utils.db import BaseModel, db
 
 if TYPE_CHECKING:
-    from .users import User
     from .sites import Site
+    from .users import User
 
 
 class UserFavouriteSite(BaseModel):

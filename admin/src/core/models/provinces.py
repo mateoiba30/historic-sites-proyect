@@ -1,9 +1,12 @@
-from typing import List, TYPE_CHECKING
+from datetime import UTC, datetime
+from typing import TYPE_CHECKING
+
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from src.core.utils.db import db
-from src.core.utils.db import BaseModel
-from datetime import datetime, UTC
-from src.core.models.sites import Site
+
+from src.core.utils.db import BaseModel, db
+
+if TYPE_CHECKING:
+    from src.core.models.sites import Site
 
 
 class Province(BaseModel):
@@ -23,4 +26,4 @@ class Province(BaseModel):
         nullable=False,
     )
 
-    sites: Mapped[List["Site"]] = relationship(back_populates="province")
+    sites: Mapped[list["Site"]] = relationship(back_populates="province")

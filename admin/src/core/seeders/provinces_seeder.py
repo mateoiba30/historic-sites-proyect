@@ -1,5 +1,5 @@
-from src.core.utils.db import db
 from src.core.models.provinces import Province
+from src.core.utils.db import db
 
 
 def run():

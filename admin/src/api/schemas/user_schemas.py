@@ -5,7 +5,7 @@ from src.core.models.users import User
 
 
 class CurrentUserSchema(SQLAlchemyAutoSchema):
-    """Schema para representar al usuario actual"""
+    """Schema para representar al usuario actual."""
 
     class Meta:
         model = User
@@ -28,4 +28,5 @@ class NextURLQuerySchema(ma.Schema):
     def validate_next_url(self, value, **_kwargs):
         """Valida que la URL de redirección sea relativa para prevenir Open Redirect."""
         if not value.startswith("/"):
-            raise ma.ValidationError("La ruta 'next' debe empezar con /")
+            msg = "La ruta 'next' debe empezar con /"
+            raise ma.ValidationError(msg)

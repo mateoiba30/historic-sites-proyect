@@ -1,5 +1,5 @@
-from src.core.utils.db import db
 from src.core.models.site_categories import SiteCategory
+from src.core.utils.db import db
 
 
 def run():

@@ -1,9 +1,10 @@
-from typing import List, TYPE_CHECKING
+from datetime import UTC, datetime
+from typing import TYPE_CHECKING
+
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from src.core.utils.db import db
-from src.core.utils.db import BaseModel
-from datetime import datetime, UTC
+
 from src.core.models.sites_tags import sites_tags
+from src.core.utils.db import BaseModel, db
 
 if TYPE_CHECKING:
     from .sites import Site
@@ -28,6 +29,6 @@ class Tag(BaseModel):
     is_active: Mapped[bool] = mapped_column(db.Boolean, nullable=False, default=True)
 
     # Relaciones:
-    sites: Mapped[List["Site"]] = relationship(
+    sites: Mapped[list["Site"]] = relationship(
         "Site", secondary=sites_tags, back_populates="tags"
     )

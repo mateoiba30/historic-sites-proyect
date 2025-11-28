@@ -1,6 +1,8 @@
+from datetime import UTC, datetime
 from typing import TYPE_CHECKING
-from datetime import datetime, UTC
+
 from sqlalchemy.orm import Mapped, mapped_column, relationship
+
 from src.core.utils.db import BaseModel, db
 from src.core.utils.upload import get_presigned_image_url
 

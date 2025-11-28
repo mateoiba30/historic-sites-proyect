@@ -1,4 +1,4 @@
-from src.core.utils.db import db, BaseModel
+from src.core.utils.db import BaseModel, db
 
 sites_tags = db.Table(
     "sites_tags",

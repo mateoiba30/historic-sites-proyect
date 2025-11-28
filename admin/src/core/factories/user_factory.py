@@ -1,10 +1,11 @@
-import factory
-from faker import Faker
 import random
 
-from src.core.utils.bcrypt import bcrypt
-from src.core.models.users import User
+import factory
+from faker import Faker
+
 from src.core.models.roles import Role
+from src.core.models.users import User
+from src.core.utils.bcrypt import bcrypt
 from src.core.utils.db import db
 
 fake = Faker()

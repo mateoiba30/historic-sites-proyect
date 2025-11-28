@@ -1,4 +1,4 @@
-from src.core.utils.db import db, BaseModel
+from src.core.utils.db import BaseModel, db
 
 permissions_roles = db.Table(
     "permissions_roles",

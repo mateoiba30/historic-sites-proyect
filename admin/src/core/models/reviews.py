@@ -1,9 +1,10 @@
-from datetime import datetime, UTC
 import enum
+from datetime import UTC, datetime
 from typing import TYPE_CHECKING
-from sqlalchemy.orm import relationship, Mapped, mapped_column
 
-from src.core.utils.db import db, BaseModel
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from src.core.utils.db import BaseModel, db
 
 if TYPE_CHECKING:
     from .sites import Site

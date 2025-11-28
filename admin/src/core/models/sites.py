@@ -1,23 +1,23 @@
-from typing import List
-from sqlalchemy.orm import Mapped, mapped_column, relationship
-from src.core.utils.db import db, BaseModel
 import enum
+from datetime import UTC, datetime
 from typing import TYPE_CHECKING
-from datetime import datetime, UTC
-from src.core.models.sites_tags import sites_tags
+
 from geoalchemy2 import Geometry, WKTElement
 from geoalchemy2.shape import to_shape
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
+from src.core.models.sites_tags import sites_tags
+from src.core.utils.db import BaseModel, db
 
 if TYPE_CHECKING:
-    from .site_events import SiteEvent
-    from .site_categories import SiteCategory
-    from .tags import Tag
     from .provinces import Province
-    from .site_images import SiteImage
     from .reviews import Review
-    from .users_favourite_sites import UserFavouriteSite
+    from .site_categories import SiteCategory
+    from .site_events import SiteEvent
+    from .site_images import SiteImage
     from .site_views import SiteView
+    from .tags import Tag
+    from .users_favourite_sites import UserFavouriteSite
 
 
 class ConservationStatus(enum.Enum):
@@ -67,43 +67,43 @@ class Site(BaseModel):
 
     # Relaciones:
     province: Mapped["Province"] = relationship("Province", back_populates="sites")
-    events: Mapped[List["SiteEvent"]] = relationship(back_populates="site")
+    events: Mapped[list["SiteEvent"]] = relationship(back_populates="site")
     category: Mapped["SiteCategory"] = relationship(
         "SiteCategory", back_populates="sites"
     )
-    tags: Mapped[List["Tag"]] = relationship(
+    tags: Mapped[list["Tag"]] = relationship(
         "Tag", secondary=sites_tags, back_populates="sites"
     )
-    images: Mapped[List["SiteImage"]] = relationship("SiteImage", back_populates="site")
-    reviews: Mapped[List["Review"]] = relationship("Review", back_populates="site")
-    favourite_users: Mapped[List["UserFavouriteSite"]] = relationship(
+    images: Mapped[list["SiteImage"]] = relationship("SiteImage", back_populates="site")
+    reviews: Mapped[list["Review"]] = relationship("Review", back_populates="site")
+    favourite_users: Mapped[list["UserFavouriteSite"]] = relationship(
         "UserFavouriteSite", back_populates="site"
     )
-    views: Mapped[List["SiteView"]] = relationship("SiteView", back_populates="site")
+    views: Mapped[list["SiteView"]] = relationship("SiteView", back_populates="site")
 
     @property
     def lat(self) -> float:
-        """Retorna la latitud del sitio histórico"""
+        """Retorna la latitud del sitio histórico."""
         return to_shape(self.location).y
 
     @property
     def lng(self) -> float:
-        """Retorna la longitud del sitio histórico"""
+        """Retorna la longitud del sitio histórico."""
         return to_shape(self.location).x
 
     @property
     def cover_image(self) -> "SiteImage":
         """Retorna la imagen de portada del sitio."""
-        return next((img for img in self.images if img.is_cover))
+        return next(img for img in self.images if img.is_cover)
 
     @property
     def cover_image_url(self) -> str:
-        """Retorna la URL de la portada"""
+        """Retorna la URL de la portada."""
         return self.cover_image.presigned_image_url
 
     @property
     def rating_amount(self) -> int:
-        """Retorna la cantidad de reseñas aprobadas del sitio"""
+        """Retorna la cantidad de reseñas aprobadas del sitio."""
         from .reviews import ReviewStatus
 
         return sum(
@@ -112,7 +112,7 @@ class Site(BaseModel):
 
     @property
     def rating_avg(self) -> float:
-        """Retorna el promedio de rating de las reseñas aprobadas del sitio"""
+        """Retorna el promedio de rating de las reseñas aprobadas del sitio."""
         from .reviews import ReviewStatus
 
         approved_reviews = [

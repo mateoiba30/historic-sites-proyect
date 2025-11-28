@@ -1,7 +1,7 @@
-from src.core.utils.db import db
-from src.core.models.users import User
+from src.core.factories.user_factory import HASHED_PASSWORD, UserFactory
 from src.core.models.roles import Role
-from src.core.factories.user_factory import UserFactory, HASHED_PASSWORD
+from src.core.models.users import User
+from src.core.utils.db import db
 
 
 def run():

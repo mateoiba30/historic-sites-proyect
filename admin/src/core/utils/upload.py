@@ -1,13 +1,14 @@
-import uuid
 import os
+import uuid
 from datetime import datetime
-from flask import current_app
 from os import fstat
 
+from flask import current_app
 
-def upload_image(image, folder: str = "sites_photos", site_id: int = None) -> str:
+
+def upload_image(image, folder: str = "sites_photos", site_id: int | None = None) -> str:
     """
-    Subir una imagen a Minio con un UID aleatorio
+    Subir una imagen a Minio con un UID aleatorio.
 
     Args:
         image: Archivo de imagen a subir
@@ -15,9 +16,11 @@ def upload_image(image, folder: str = "sites_photos", site_id: int = None) -> st
 
     Returns:
         str: URL de la imagen subida
+
     """
     if not image or not image.filename:
-        raise ValueError("No se proporcionó una imagen válida")
+        msg = "No se proporcionó una imagen válida"
+        raise ValueError(msg)
 
     # Generar UID único
     uid = str(uuid.uuid4())
@@ -52,19 +55,21 @@ def upload_image(image, folder: str = "sites_photos", site_id: int = None) -> st
         return object_name
 
     except Exception as e:
-        current_app.logger.error(f"Error al subir imagen: {str(e)}")
-        raise Exception(f"Error al subir la imagen: {str(e)}")
+        current_app.logger.exception(f"Error al subir imagen: {e!s}")
+        msg = f"Error al subir la imagen: {e!s}"
+        raise Exception(msg)
 
 
 def delete_image(image_url: str) -> bool:
     """
-    Eliminar una imagen de Minio
+    Eliminar una imagen de Minio.
 
     Args:
         image_url: URL de la imagen a eliminar
 
     Returns:
         bool: True si se eliminó correctamente, False en caso contrario
+
     """
     try:
         # Extraer el nombre del objeto de la URL
@@ -82,7 +87,7 @@ def delete_image(image_url: str) -> bool:
         return True
 
     except Exception as e:
-        current_app.logger.error(f"Error al eliminar imagen {image_url}: {str(e)}")
+        current_app.logger.exception(f"Error al eliminar imagen {image_url}: {e!s}")
         return False
 
 

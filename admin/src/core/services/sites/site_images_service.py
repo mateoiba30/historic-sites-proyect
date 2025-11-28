@@ -1,15 +1,13 @@
-from typing import Optional, List
 
-from src.core.models.sites import Site
 from src.core.models.site_images import SiteImage
+from src.core.models.sites import Site
 from src.core.services.sites.sites_service import get_site_by_id, logger
 from src.core.utils.db import db
-from src.core.utils.upload import upload_image, delete_image
+from src.core.utils.upload import delete_image, upload_image
 
 
 def store_image_v2(site: Site, image):
-    """Guardar la imagen para un sitio histórico"""
-
+    """Guardar la imagen para un sitio histórico."""
     # Si tenemos más de 10 imágenes, no se puede agregar.
     if len(site.images) >= 10:
         return False
@@ -30,8 +28,7 @@ def store_image_v2(site: Site, image):
 
 
 def store_image_api(site: Site, image):
-    """Guardar la imagen para un sitio histórico (API)"""
-
+    """Guardar la imagen para un sitio histórico (API)."""
     # Si tenemos más de 10 imágenes, no se puede agregar.
     if len(site.images) >= 10:
         return False
@@ -51,7 +48,7 @@ def store_image_api(site: Site, image):
 
 # TODO: borrar?
 def store_image(site_id: int, title: str, description: str, image):
-    """Guardar imágenes de un sitio histórico"""
+    """Guardar imágenes de un sitio histórico."""
     image_url = upload_image(image, site_id=site_id)
     site = get_site_by_id(site_id)
     if not site:
@@ -75,7 +72,7 @@ def store_image(site_id: int, title: str, description: str, image):
 
 
 def destroy_image(image_id: int) -> bool:
-    """Eliminar una imagen de un sitio histórico"""
+    """Eliminar una imagen de un sitio histórico."""
     image = db.session.query(SiteImage).filter_by(id=image_id).first()
     if not image:
         return False
@@ -88,13 +85,13 @@ def destroy_image(image_id: int) -> bool:
     return True
 
 
-def get_site_image_by_id(image_id: int) -> Optional[SiteImage]:
-    """Obtener una imagen por su ID"""
+def get_site_image_by_id(image_id: int) -> SiteImage | None:
+    """Obtener una imagen por su ID."""
     return db.session.query(SiteImage).filter_by(id=image_id).first()
 
 
-def get_site_images_by_site_id(site_id: int) -> List[SiteImage]:
-    """Obtener todas las imágenes de un sitio"""
+def get_site_images_by_site_id(site_id: int) -> list[SiteImage]:
+    """Obtener todas las imágenes de un sitio."""
     return (
         db.session.query(SiteImage)
         .filter_by(site_id=site_id)
@@ -109,9 +106,8 @@ def update_site_image(
     is_cover: bool,
     order: int,
     image_id: int,
-) -> Optional[SiteImage]:
-    """Actualizar una imagen de un sitio histórico"""
-
+) -> SiteImage | None:
+    """Actualizar una imagen de un sitio histórico."""
     logger.info(f"Actualizando imagen ID: {image_id}")
 
     # Actualizar los campos de la imagen

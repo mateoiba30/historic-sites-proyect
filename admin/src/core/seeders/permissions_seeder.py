@@ -1,6 +1,6 @@
-from src.core.utils.db import db
 from src.core.models.permissions import Permission
 from src.core.models.roles import Role
+from src.core.utils.db import db
 
 
 def run():

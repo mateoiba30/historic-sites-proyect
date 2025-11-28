@@ -1,15 +1,13 @@
 from flask_wtf import FlaskForm
 from flask_wtf.file import FileAllowed, FileRequired, FileSize
-from wtforms import StringField, TextAreaField, BooleanField, HiddenField, FileField
+from wtforms import BooleanField, FileField, HiddenField, StringField, TextAreaField
 from wtforms.validators import DataRequired, Length, Optional
 
-from src.web.utils.form_filters import strip_or_none, converter_builder
+from src.web.utils.form_filters import converter_builder, strip_or_none
 
 
 class SiteImageForm(FlaskForm):
-    """
-    Formulario anidado para una imagen del sitio.
-    """
+    """Formulario anidado para una imagen del sitio."""
 
     class Meta:
         csrf = False  # Deshabilitar CSRF para sub-formularios

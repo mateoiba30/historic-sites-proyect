@@ -1,22 +1,23 @@
-from typing import Optional, List
-from flask import g, current_app
-from src.core.utils.bcrypt import bcrypt
-from src.core.utils.db import db
-from src.core.models.users import User
+
+from flask import current_app, g
+
 from src.core.models.roles import Role
 from src.core.models.site_events import SiteEvent
+from src.core.models.users import User
+from src.core.utils.bcrypt import bcrypt
+from src.core.utils.db import db
 
 
-def get_user_by_email(email: str) -> Optional[User]:
+def get_user_by_email(email: str) -> User | None:
     return db.session.query(User).filter_by(email=email).first()
 
 
-def get_user_by_id(user_id: int) -> Optional[User]:
-    """Obtener un usuario por su ID"""
+def get_user_by_id(user_id: int) -> User | None:
+    """Obtener un usuario por su ID."""
     return db.session.query(User).filter_by(id=user_id).first()
 
 
-def get_id_by_email(email: str) -> Optional[int]:
+def get_id_by_email(email: str) -> int | None:
     return get_user_by_email(email).id
 
 
@@ -37,9 +38,8 @@ def get_users_filtered(
     role_id: str = "",
     order_by: str = "",
     page: int = 1,
-) -> List[User]:
-    """Obtener usuarios filtrados por parámetros dados"""
-
+) -> list[User]:
+    """Obtener usuarios filtrados por parámetros dados."""
     query = None
     if current_user.is_sysadmin:
         query = db.session.query(User)
@@ -59,15 +59,14 @@ def get_users_filtered(
     elif order_by == "created_at:asc":
         query = query.order_by(User.created_at.asc())
 
-    users = query.paginate(
+    return query.paginate(
         page=page, per_page=current_app.config.get("PAGINATION_SIZE", 24)
     )
-    return users
 
 
 # TODO: Poner current user después
 def create_user(data):
-    """Función para crear usuario"""
+    """Función para crear usuario."""
     if get_user_by_email(data["email"]):
         return {
             "success": False,
@@ -88,7 +87,7 @@ def create_user(data):
 
 
 def update_user(user, data):
-    """Actualizar un usuario existente"""
+    """Actualizar un usuario existente."""
     from src.core.services.auth_service import can
 
     # Verificar unicidad del email solo si cambió
@@ -142,7 +141,6 @@ def delete_user(user_id):
 def block_user(user_id, current_user):
     user = get_user_by_id(user_id)
 
-    print("el user que quiere bloquear ES SYSADMIN", current_user.is_sysadmin)
     # verificamos existencia del usuario:
     if not user:
         return False
@@ -153,13 +151,10 @@ def block_user(user_id, current_user):
     if not current_user.is_sysadmin:
         # si no soy sysadmin (es decir, soy admin o menos)
         if user.role.name == "admin":
-            print("----------------------- ENTRO")
             return None
         # Continúa la ejecución si no es admin
-        pass
-    #
     is_blocked = user.is_blocked
-    if is_blocked == True:
+    if is_blocked:
         user.is_blocked = False
     else:
         user.is_blocked = True

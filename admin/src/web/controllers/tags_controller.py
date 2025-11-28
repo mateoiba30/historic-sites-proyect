@@ -1,26 +1,26 @@
 from flask import (
     Blueprint,
+    abort,
+    flash,
+    g,
+    redirect,
     render_template,
     request,
-    flash,
-    redirect,
     url_for,
-    abort,
-    g,
 )
 
 from src.core.services.tags_service import (
-    get_tags_filtered,
     create_tag,
-    find_by_id,
-    update_tag,
     delete_tag,
+    find_by_id,
+    get_tags_filtered,
     restore_tag,
+    update_tag,
 )
-from src.web.forms.tags.create import CreateTagForm
-from src.web.forms.tags.update import UpdateTagForm
-from src.web.forms.tags.index import FilterTagsForm
 from src.web.decorators.auth_decorators import can
+from src.web.forms.tags.create import CreateTagForm
+from src.web.forms.tags.index import FilterTagsForm
+from src.web.forms.tags.update import UpdateTagForm
 
 tags_bp = Blueprint("tags", __name__, url_prefix="/tags")
 
@@ -30,8 +30,7 @@ TEMPLATE_FOLDER = "/pages/tags/"
 @tags_bp.get("/")
 @can("tags_index")
 def index():
-    """Mostrar vista con un listado de tags"""
-
+    """Mostrar vista con un listado de tags."""
     tags_pagination = get_tags_filtered(
         current_user=g.user,
         name=request.args.get("name"),
@@ -53,14 +52,14 @@ def index():
 @tags_bp.get("/create")
 @can("tags_create")
 def create():
-    """Mostrar vista para crear un tag"""
+    """Mostrar vista para crear un tag."""
     return render_template(TEMPLATE_FOLDER + "create.html.jinja", form=CreateTagForm())
 
 
 @tags_bp.get("/edit/<int:tag_id>")
 @can("tags_edit")
 def edit(tag_id: int):
-    """Mostrar vista para editar un tag"""
+    """Mostrar vista para editar un tag."""
     tag = find_by_id(tag_id)
 
     if not tag:
@@ -73,7 +72,7 @@ def edit(tag_id: int):
 @tags_bp.post("/store")
 @can("tags_create")
 def store():
-    """Crear un tag"""
+    """Crear un tag."""
     form = CreateTagForm()
 
     if not form.validate_on_submit():
@@ -92,7 +91,7 @@ def store():
 @tags_bp.post("/update/<int:tag_id>")
 @can("tags_edit")
 def update(tag_id: int):
-    """Editar un tag"""
+    """Editar un tag."""
     tag = find_by_id(tag_id)
     if not tag or (not tag.is_active and not g.user.is_sysadmin):
         abort(404)
@@ -114,7 +113,7 @@ def update(tag_id: int):
 @tags_bp.post("/destroy/<int:tag_id>")
 @can("tags_destroy")
 def destroy(tag_id: int):
-    """Eliminar un tag"""
+    """Eliminar un tag."""
     tag = find_by_id(tag_id)
     if not tag or not tag.is_active:
         abort(404)
@@ -128,7 +127,7 @@ def destroy(tag_id: int):
 @tags_bp.post("/restore/<int:tag_id>")
 @can("tags_restore")
 def restore(tag_id: int):
-    """Restaurar un tag eliminado"""
+    """Restaurar un tag eliminado."""
     tag = find_by_id(tag_id)
     if not tag:
         abort(404)

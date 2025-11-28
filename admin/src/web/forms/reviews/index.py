@@ -1,18 +1,18 @@
 from flask_wtf import FlaskForm
 from wtforms import (
-    StringField,
-    SelectField,
     DateField,
+    SelectField,
+    StringField,
 )
 from wtforms.validators import Length, Optional
-from src.web.utils.form_filters import converter_builder
 
 from src.core.models.reviews import ReviewStatus
 from src.core.services.sites.sites_service import get_active_sites
+from src.web.utils.form_filters import converter_builder
 
 
 class FilterReviewsForm(FlaskForm):
-    """Formulario de filtros para reseñas"""
+    """Formulario de filtros para reseñas."""
 
     # Estado (Pendiente/Aprobada/Rechazada)
     status = SelectField(
@@ -87,7 +87,7 @@ class FilterReviewsForm(FlaskForm):
     )
 
     def __init__(self, *args, **kwargs):
-        super(FilterReviewsForm, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
 
         self.site_id.choices = [(0, "Todos los sitios")] + [
             (site.id, site.name) for site in get_active_sites()

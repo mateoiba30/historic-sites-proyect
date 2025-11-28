@@ -14,7 +14,7 @@ class FullTagSchema(SQLAlchemyAutoSchema):
 
 
 class TagsListResponseSchema(ma.Schema):
-    """Esquema para la lista de tags"""
+    """Esquema para la lista de tags."""
 
     data = ma.fields.List(ma.fields.Nested(FullTagSchema), required=True)
     meta = ma.fields.Nested(PaginationMetaSchema, required=True)

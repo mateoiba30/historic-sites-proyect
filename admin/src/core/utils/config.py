@@ -1,6 +1,6 @@
-from os import getenv
 import logging
 from datetime import timedelta
+from os import getenv
 
 
 class Config:

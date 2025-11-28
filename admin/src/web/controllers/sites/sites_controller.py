@@ -2,31 +2,32 @@ from datetime import datetime
 
 from flask import (
     Blueprint,
+    abort,
     flash,
+    g,
+    make_response,
+    redirect,
     render_template,
     request,
-    redirect,
     url_for,
-    abort,
-    make_response,
-    g,
+)
+
+from src.core.services.site_events_services import get_site_events_filtered
+from src.core.services.sites.sites_service import (
+    create_site,
+    delete_site,
+    get_site_by_id,
+    get_sites_filtered,
+    restore_site,
+    update_site,
 )
 from src.core.services.sites.sites_to_csv_service import create_csv
 from src.core.utils.logging_config import get_logger
-from src.core.services.sites.sites_service import (
-    create_site,
-    get_sites_filtered,
-    get_site_by_id,
-    update_site,
-    delete_site,
-    restore_site,
-)
-from src.core.services.site_events_services import get_site_events_filtered
+from src.web.decorators.auth_decorators import can
+from src.web.forms.site_events.index import FilterSiteEventsForm
 from src.web.forms.sites.create import CreateSiteForm
 from src.web.forms.sites.edit import EditSiteForm
 from src.web.forms.sites.index import FilterSitesForm
-from src.web.forms.site_events.index import FilterSiteEventsForm
-from src.web.decorators.auth_decorators import can
 
 sites_bp = Blueprint("sites", __name__, url_prefix="/sites")
 
@@ -39,7 +40,7 @@ logger = get_logger(__name__)
 @sites_bp.get("/")
 @can("sites_index")
 def index():
-    """Mostrar vista con un listado de sitios históricos"""
+    """Mostrar vista con un listado de sitios históricos."""
     logger.info(f"Usuario {g.user.email} accedió al listado de sitios")
 
     # Crear el formulario con los argumentos de la request
@@ -81,7 +82,7 @@ def index():
 @sites_bp.get("/<int:site_id>")
 @can("sites_show")
 def show(site_id: int):
-    """Mostrar vista del sitio histórico con id"""
+    """Mostrar vista del sitio histórico con id."""
     site = get_site_by_id(site_id)
     if not site:
         abort(404)
@@ -92,14 +93,14 @@ def show(site_id: int):
 @sites_bp.get("/create")
 @can("sites_create")
 def create():
-    """Mostrar vista para crear un sitio histórico"""
+    """Mostrar vista para crear un sitio histórico."""
     return render_template(TEMPLATE_FOLDER + "create.html.jinja", form=CreateSiteForm())
 
 
 @sites_bp.get("/edit/<int:site_id>")
 @can("sites_edit")
 def edit(site_id: int):
-    """Mostrar vista para editar un sitio histórico"""
+    """Mostrar vista para editar un sitio histórico."""
     site = get_site_by_id(site_id)
     if not site:
         abort(404)
@@ -126,7 +127,7 @@ def edit(site_id: int):
 @sites_bp.post("/store")
 @can("sites_create")
 def store():
-    """Crear un sitio histórico"""
+    """Crear un sitio histórico."""
     form = CreateSiteForm()
     if not form.validate_on_submit():
         return render_template(TEMPLATE_FOLDER + "create.html.jinja", form=form)
@@ -156,16 +157,15 @@ def store():
         )
         flash("Sitio histórico creado con éxito", "success")
         return redirect(url_for("sites.create"))
-    else:
-        logger.error(f"Error al crear sitio histórico para usuario {g.user.email}")
-        flash("Error al crear el sitio histórico", "danger")
-        return render_template(TEMPLATE_FOLDER + "create.html.jinja", form=form)
+    logger.error(f"Error al crear sitio histórico para usuario {g.user.email}")
+    flash("Error al crear el sitio histórico", "danger")
+    return render_template(TEMPLATE_FOLDER + "create.html.jinja", form=form)
 
 
 @sites_bp.post("/update/<int:site_id>")
 @can("sites_edit")
 def update(site_id: int):
-    """Editar un sitio histórico"""
+    """Editar un sitio histórico."""
     site = get_site_by_id(site_id)
     if not site:
         abort(404)
@@ -199,16 +199,15 @@ def update(site_id: int):
         logger.info(f"Sitio histórico actualizado exitosamente - ID: {site_id}")
         flash("Sitio histórico actualizado con éxito", "success")
         return redirect(url_for("sites.show", site_id=site_id))
-    else:
-        logger.error(f"Error al actualizar sitio histórico ID: {site_id}")
-        flash("Error al actualizar el sitio histórico", "error")
-        return redirect(url_for("sites.edit", site_id=site_id))
+    logger.error(f"Error al actualizar sitio histórico ID: {site_id}")
+    flash("Error al actualizar el sitio histórico", "error")
+    return redirect(url_for("sites.edit", site_id=site_id))
 
 
 @sites_bp.post("/destroy/<int:site_id>")
 @can("sites_destroy")
 def destroy(site_id: int):
-    """Eliminar un sitio histórico"""
+    """Eliminar un sitio histórico."""
     logger.info(f"Usuario {g.user.email} eliminando sitio ID: {site_id}")
 
     deleted = delete_site(site_id, user_id=g.user.id)
@@ -224,7 +223,7 @@ def destroy(site_id: int):
 @sites_bp.post("/restore/<int:site_id>")
 @can("sites_restore")
 def restore(site_id: int):
-    """Eliminar un sitio histórico"""
+    """Eliminar un sitio histórico."""
     logger.info(f"Usuario {g.user.email} restaurando sitio ID: {site_id}")
 
     restored = restore_site(site_id, user_id=g.user.id)
@@ -243,7 +242,7 @@ def restore(site_id: int):
 @sites_bp.get("/csv")
 @can("sites_csv")
 def export_to_csv():
-    """Exportar sitios filtrados a CSV"""
+    """Exportar sitios filtrados a CSV."""
     logger.info(f"Usuario {g.user.email} exportando sitios a CSV")
 
     # Crear el formulario con los argumentos de la request (igual que en index)
@@ -279,8 +278,7 @@ def export_to_csv():
 @sites_bp.get("/<int:site_id>/events")
 @can("site_events_index")
 def events_index(site_id: int):
-    """Historial de modificaciones de un sitio histórico"""
-
+    """Historial de modificaciones de un sitio histórico."""
     form = FilterSiteEventsForm(request.args)
 
     site = get_site_by_id(site_id)

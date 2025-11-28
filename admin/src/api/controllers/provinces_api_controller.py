@@ -1,11 +1,13 @@
-from flask_smorest import Blueprint
 from http import HTTPStatus
+
+from flask_smorest import Blueprint
+
+from src.api.schemas.common_schemas import ErrorResponseSchema, PaginationRequestSchema
 from src.api.schemas.provinces_schemas import (
     ProvincesListResponseSchema,
 )
-from src.api.schemas.common_schemas import PaginationRequestSchema, ErrorResponseSchema
-from src.core.utils.logging_config import get_logger
 from src.core.services.provinces_service import get_provinces_name_asc_paginated
+from src.core.utils.logging_config import get_logger
 
 logger = get_logger(__name__)
 
@@ -24,10 +26,7 @@ provinces_api_bp = Blueprint(
 @provinces_api_bp.response(HTTPStatus.NOT_FOUND, ErrorResponseSchema)
 @provinces_api_bp.response(HTTPStatus.OK, ProvincesListResponseSchema)
 def get_all_provinces(args):
-    """
-    Obtener todas las provincias disponibles con paginación.
-    """
-
+    """Obtener todas las provincias disponibles con paginación."""
     provinces = get_provinces_name_asc_paginated(**args)
     return {
         "data": provinces.items,

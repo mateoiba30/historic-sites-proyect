@@ -1,7 +1,8 @@
-from flask_smorest import Blueprint
 from http import HTTPStatus
 
-from src.api.schemas.common_schemas import PaginationRequestSchema, ErrorResponseSchema
+from flask_smorest import Blueprint
+
+from src.api.schemas.common_schemas import ErrorResponseSchema, PaginationRequestSchema
 from src.api.schemas.tags_schemas import (
     TagsListResponseSchema,
 )
@@ -25,10 +26,7 @@ tags_api_bp = Blueprint(
 @tags_api_bp.response(HTTPStatus.NOT_FOUND, ErrorResponseSchema)
 @tags_api_bp.response(HTTPStatus.OK, TagsListResponseSchema)
 def get_all_tags(args):
-    """
-    Obtener todos los tags activos disponibles con paginación.
-    """
-
+    """Obtener todos los tags activos disponibles con paginación."""
     tags = get_active_tags_name_asc_paginated(**args)
     return {
         "data": tags.items,

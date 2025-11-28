@@ -1,28 +1,28 @@
-from flask_smorest import Blueprint
 from http import HTTPStatus
 
 from flask import abort
+from flask_jwt_extended import current_user, get_jwt_identity, verify_jwt_in_request
+from flask_smorest import Blueprint
 
+from src.api.decorators.jwt_decorators import jwt_protected
+from src.api.schemas.common_schemas import ErrorResponseSchema
 from src.api.schemas.sites_schemas import (
-    SitesRequestSchema,
+    CheckIfSiteIsFavoriteSchema,
+    SiteFavouriteRequestSchema,
     SiteSchema,
     SitesListResponseSchema,
-    SiteFavouriteRequestSchema,
+    SitesRequestSchema,
     SiteViewRequestSchema,
-    CheckIfSiteIsFavoriteSchema,
-)
-from src.api.schemas.common_schemas import ErrorResponseSchema
-from src.core.services.sites.sites_service import (
-    get_sites_filtered,
-    get_site_by_id,
-    add_site_to_favourites,
-    remove_site_from_favourites,
-    get_user_favourite_sites,
-    is_user_favourite_site,
 )
 from src.core.services.sites.site_views_service import mark_viewed_site
-from src.api.decorators.jwt_decorators import jwt_protected
-from flask_jwt_extended import verify_jwt_in_request, get_jwt_identity, current_user
+from src.core.services.sites.sites_service import (
+    add_site_to_favourites,
+    get_site_by_id,
+    get_sites_filtered,
+    get_user_favourite_sites,
+    is_user_favourite_site,
+    remove_site_from_favourites,
+)
 from src.core.utils.logging_config import get_logger
 
 logger = get_logger(__name__)
@@ -37,8 +37,7 @@ sites_api_bp = Blueprint(
 
 @sites_api_bp.errorhandler(422)
 def handle_validation_error(error):
-    """Maneja errores de validación de Marshmallow"""
-
+    """Maneja errores de validación de Marshmallow."""
     # Extraer los mensajes, eliminando el nivel "json" si existe
     messages = error.data.get("messages", {})
     if "json" in messages:
@@ -64,10 +63,7 @@ def handle_validation_error(error):
 @sites_api_bp.response(HTTPStatus.INTERNAL_SERVER_ERROR, ErrorResponseSchema)
 @sites_api_bp.response(HTTPStatus.OK, SiteSchema)
 def get_by_id(args, site_id: int):
-    """
-    Obtener un sitio histórico por su ID.
-    """
-
+    """Obtener un sitio histórico por su ID."""
     site = get_site_by_id(site_id)
     if not site:
         abort(404, description="Site not found")
@@ -85,9 +81,7 @@ def get_by_id(args, site_id: int):
 @sites_api_bp.response(HTTPStatus.INTERNAL_SERVER_ERROR, ErrorResponseSchema)
 @sites_api_bp.response(HTTPStatus.OK, SitesListResponseSchema)
 def get_all(args):
-    """
-    Obtener un listado de sitios históricos filtrado y paginado.
-    """
+    """Obtener un listado de sitios históricos filtrado y paginado."""
     # Los args ya vienen con los tipos correctos gracias al esquema
 
     # Verificar si el usuario está autenticado (opcional - no lanza error si no hay token)
@@ -116,7 +110,7 @@ def get_all(args):
         )
     except Exception as e:
         # Si hay algún error al verificar el token o convertir el ID, asumimos que no está autenticado
-        logger.info(f"Error verificando JWT: {str(e)}")
+        logger.info(f"Error verificando JWT: {e!s}")
         is_authenticated = False
         user_id = None
     # Extraer favorite de args y pasarlo junto con is_authenticated
@@ -145,9 +139,7 @@ def get_all(args):
 @sites_api_bp.response(HTTPStatus.INTERNAL_SERVER_ERROR, ErrorResponseSchema)
 @sites_api_bp.response(HTTPStatus.NO_CONTENT)
 def add_to_favorites(site_id):
-    """
-    Marcar un sitio histórico como favorito.
-    """
+    """Marcar un sitio histórico como favorito."""
     site = get_site_by_id(site_id)
     if not site:
         abort(404, description="Site not found")
@@ -165,10 +157,7 @@ def add_to_favorites(site_id):
 @sites_api_bp.response(HTTPStatus.INTERNAL_SERVER_ERROR, ErrorResponseSchema)
 @sites_api_bp.response(HTTPStatus.NO_CONTENT)
 def remove_from_favorites(site_id):
-    """
-    Desmarcar un sitio histórico como favorito.
-    """
-
+    """Desmarcar un sitio histórico como favorito."""
     site = get_site_by_id(site_id)
     if not site:
         abort(404, description="Site not found")
@@ -187,10 +176,7 @@ def remove_from_favorites(site_id):
 @sites_api_bp.response(HTTPStatus.INTERNAL_SERVER_ERROR, ErrorResponseSchema)
 @sites_api_bp.response(HTTPStatus.OK, SitesListResponseSchema)
 def get_favorites(args):
-    """
-    Obtener los sitios favoritos de un usuario.
-    """
-
+    """Obtener los sitios favoritos de un usuario."""
     sites = get_user_favourite_sites(current_user.id, **args)
     return {
         "data": sites.items,
@@ -208,9 +194,7 @@ def get_favorites(args):
 @sites_api_bp.response(HTTPStatus.NOT_FOUND, ErrorResponseSchema)
 @sites_api_bp.response(HTTPStatus.OK, CheckIfSiteIsFavoriteSchema)
 def check_if_favourite(site_id):
-    """
-    Verificar si un sitio histórico es favorito del usuario autenticado.
-    """
+    """Verificar si un sitio histórico es favorito del usuario autenticado."""
     site = get_site_by_id(site_id)
     if not site:
         abort(404, description="Site not found")

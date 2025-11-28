@@ -22,10 +22,7 @@ feature_flags_api_bp = Blueprint(
 @feature_flags_api_bp.response(HTTPStatus.NOT_FOUND, ErrorResponseSchema)
 @feature_flags_api_bp.response(HTTPStatus.OK, FeatureFlagStatusSchema)
 def get_portal_maintenance_flag():
-    """
-    Devuelve el estado del flag portal_maintenance_mode para el portal público.
-    """
-
+    """Devuelve el estado del flag portal_maintenance_mode para el portal público."""
     flag = feature_flags_services.get_flag("portal_maintenance_mode")
 
     if not flag:

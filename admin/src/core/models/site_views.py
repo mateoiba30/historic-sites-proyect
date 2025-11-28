@@ -1,7 +1,9 @@
+from datetime import UTC, datetime
 from typing import TYPE_CHECKING
-from datetime import datetime, UTC
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+
 from sqlalchemy import UniqueConstraint
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
 from src.core.utils.db import BaseModel, db
 
 if TYPE_CHECKING:

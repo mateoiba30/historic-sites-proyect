@@ -1,5 +1,5 @@
-from flask_wtf.csrf import CSRFProtect
 from flask import request
+from flask_wtf.csrf import CSRFProtect
 
 csrf = CSRFProtect()
 

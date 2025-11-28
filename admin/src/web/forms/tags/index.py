@@ -1,7 +1,7 @@
 from flask_wtf import FlaskForm
 from wtforms.fields.choices import SelectField
-from wtforms.fields.simple import StringField, HiddenField
-from wtforms.validators import Length, NumberRange, Optional
+from wtforms.fields.simple import StringField
+from wtforms.validators import Length, Optional
 
 
 class FilterTagsForm(FlaskForm):

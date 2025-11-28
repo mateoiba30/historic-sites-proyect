@@ -1,4 +1,5 @@
 from flask import current_app
+
 from src.core.models.provinces import Province
 from src.core.utils.db import db
 

@@ -1,4 +1,5 @@
-from flask import render_template, g, request, jsonify
+from flask import g, jsonify, render_template, request
+
 from src.core.services.auth_service import is_authenticated, load_session_user
 from src.core.utils.logging_config import get_logger
 
@@ -29,11 +30,11 @@ def get_error_code_for_api(code: int, message: str):
 
 
 def render_error(code: int, message: str, description: str, error: str):
-    """Renderiza un template de error con layout dinámico según autenticación.
+    """
+    Renderiza un template de error con layout dinámico según autenticación.
 
     Si la solicitud es para la API, devuelve JSON en lugar de HTML.
     """
-
     # Si es una solicitud de API, devolver JSON
     if is_api_request():
         return (
@@ -73,11 +74,11 @@ def register_error_handlers(app):
 
     @app.errorhandler(400)
     def bad_request(error):
-        """Controlador para el código de error HTTP 400 (Bad Request)"""
+        """Controlador para el código de error HTTP 400 (Bad Request)."""
         user_info = (
             f" - Usuario: {g.user.email}" if hasattr(g, "user") and g.user else ""
         )
-        logger.warning(f"Error 400 en {request.url}{user_info} - {str(error)}")
+        logger.warning(f"Error 400 en {request.url}{user_info} - {error!s}")
         return render_error(
             code=400,
             message="Petición incorrecta",
@@ -87,7 +88,7 @@ def register_error_handlers(app):
 
     @app.errorhandler(401)
     def unauthorized(error):
-        """Controlador para el código de error HTTP 401 (Unauthorized)"""
+        """Controlador para el código de error HTTP 401 (Unauthorized)."""
         logger.warning(f"Error 401 - Acceso no autorizado a {request.url}")
         return render_error(
             code=401,
@@ -98,7 +99,7 @@ def register_error_handlers(app):
 
     @app.errorhandler(403)
     def forbidden(error):
-        """Controlador para el código de error HTTP 403 (Forbidden)"""
+        """Controlador para el código de error HTTP 403 (Forbidden)."""
         user_info = (
             f" - Usuario: {g.user.email}" if hasattr(g, "user") and g.user else ""
         )
@@ -113,7 +114,7 @@ def register_error_handlers(app):
 
     @app.errorhandler(404)
     def not_found(error):
-        """Controlador para el código de error HTTP 404 (Not Found)"""
+        """Controlador para el código de error HTTP 404 (Not Found)."""
         logger.info(f"Error 404 - Página no encontrada: {request.url}")
         return render_error(
             code=404,
@@ -125,7 +126,7 @@ def register_error_handlers(app):
 
     @app.errorhandler(405)
     def method_not_allowed(error):
-        """Controlador para el código de error HTTP 405 (Method Not Allowed)"""
+        """Controlador para el código de error HTTP 405 (Method Not Allowed)."""
         return render_error(
             code=405,
             message="Método no permitido",
@@ -135,7 +136,7 @@ def register_error_handlers(app):
 
     @app.errorhandler(408)
     def request_timeout(error):
-        """Controlador para el código de error HTTP 408 (Request Timeout)"""
+        """Controlador para el código de error HTTP 408 (Request Timeout)."""
         return render_error(
             code=408,
             message="Tiempo de espera agotado",
@@ -145,7 +146,7 @@ def register_error_handlers(app):
 
     @app.errorhandler(429)
     def too_many_requests(error):
-        """Controlador para el código de error HTTP 429 (Too Many Requests)"""
+        """Controlador para el código de error HTTP 429 (Too Many Requests)."""
         return render_error(
             code=429,
             message="Demasiadas solicitudes",
@@ -155,12 +156,12 @@ def register_error_handlers(app):
 
     @app.errorhandler(500)
     def internal_server_error(error):
-        """Controlador para el código de error HTTP 500 (Internal Server Error)"""
+        """Controlador para el código de error HTTP 500 (Internal Server Error)."""
         user_info = (
             f" - Usuario: {g.user.email}" if hasattr(g, "user") and g.user else ""
         )
         logger.error(
-            f"Error 500 - Error interno del servidor en {request.url}{user_info} - {str(error)}"
+            f"Error 500 - Error interno del servidor en {request.url}{user_info} - {error!s}"
         )
         return render_error(
             code=500,
@@ -171,7 +172,7 @@ def register_error_handlers(app):
 
     @app.errorhandler(502)
     def bad_gateway(error):
-        """Controlador para el código de error HTTP 502 (Bad Gateway)"""
+        """Controlador para el código de error HTTP 502 (Bad Gateway)."""
         return render_error(
             code=502,
             message="Error de conexión",
@@ -181,7 +182,7 @@ def register_error_handlers(app):
 
     @app.errorhandler(503)
     def service_unavailable(error):
-        """Controlador para el código de error HTTP 503 (Service Unavailable)"""
+        """Controlador para el código de error HTTP 503 (Service Unavailable)."""
         return render_error(
             code=503,
             message="Servicio no disponible",
@@ -191,7 +192,7 @@ def register_error_handlers(app):
 
     @app.errorhandler(504)
     def gateway_timeout(error):
-        """Controlador para el código de error HTTP 504 (Gateway Timeout)"""
+        """Controlador para el código de error HTTP 504 (Gateway Timeout)."""
         return render_error(
             code=504,
             message="Tiempo de espera del servidor agotado",

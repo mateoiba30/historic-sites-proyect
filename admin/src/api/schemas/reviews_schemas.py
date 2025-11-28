@@ -1,11 +1,10 @@
 import marshmallow as ma
 from marshmallow import validate
 from marshmallow_sqlalchemy import SQLAlchemyAutoSchema, auto_field
-from numpy.lib.recfunctions import require_fields
 
+from src.api.schemas.common_schemas import PaginationMetaSchema
 from src.api.schemas.user_schemas import CurrentUserSchema
 from src.core.models.reviews import Review
-from src.api.schemas.common_schemas import PaginationMetaSchema
 
 
 class CreateReviewSchema(SQLAlchemyAutoSchema):

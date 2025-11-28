@@ -1,17 +1,18 @@
 from http import HTTPStatus
-from flask import redirect, request, make_response, Response, current_app
+
+from flask import Response, current_app, make_response, redirect, request
 from flask_jwt_extended import (
+    create_access_token,
     current_user,
     set_access_cookies,
-    create_access_token,
     unset_access_cookies,
 )
 from flask_smorest import Blueprint, abort
 
-from src.api.schemas.user_schemas import CurrentUserSchema, NextURLQuerySchema
 from src.api.decorators.jwt_decorators import jwt_protected
-from src.core.services.users_service import get_user_by_email, create_public_user
+from src.api.schemas.user_schemas import CurrentUserSchema, NextURLQuerySchema
 from src.core.services import oauth_google_service
+from src.core.services.users_service import create_public_user, get_user_by_email
 from src.core.utils.logging_config import get_logger
 
 logger = get_logger(__name__)
@@ -58,7 +59,6 @@ def google_callback():
     usuario en la BD (si no existe), establece las cookies HTTP only con el
     JWT access token y redirecciona al home del portal web.
     """
-
     userinfo = oauth_google_service.get_user_info_from_callback_code(
         request.args.get("code")
     )
@@ -94,10 +94,7 @@ def google_callback():
     next_url = request.cookies.get("auth_next_redirect")
     base_url = current_app.config.get("PORTAL_BASE_URL")
 
-    if next_url:
-        final_redirect = f"{base_url.rstrip('/')}{next_url}"
-    else:
-        final_redirect = base_url
+    final_redirect = f"{base_url.rstrip('/')}{next_url}" if next_url else base_url
 
     response = make_response(redirect(final_redirect))
     set_access_cookies(response, access_token)
@@ -128,10 +125,7 @@ def logout():
 @jwt_protected(auth_api_bp)
 @auth_api_bp.response(HTTPStatus.OK, CurrentUserSchema)
 def me():
-    """
-    Devuelve la información básica del usuario actual.
-    """
-
+    """Devuelve la información básica del usuario actual."""
     # Si el usuario está bloqueado o inactivo borra el token.
     if current_user.is_blocked or not current_user.is_active:
         response = make_response(

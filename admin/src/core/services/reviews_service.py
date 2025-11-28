@@ -1,28 +1,27 @@
-from typing import Optional, Union
-from datetime import datetime, date
+from datetime import date, datetime
+
 from flask import current_app
-from src.core.utils.logging_config import get_logger
+
 from src.core.models.reviews import Review, ReviewStatus
 from src.core.models.sites import Site
 from src.core.models.users import User
 from src.core.utils.db import db
+from src.core.utils.logging_config import get_logger
 
 logger = get_logger(__name__)
 
 
 def _build_reviews_query(
-    status: Optional[ReviewStatus] = None,
-    site_id: Optional[int] = None,
-    rating: Optional[int] = None,
-    created_at_from: Optional[Union[str, date]] = None,
-    created_at_to: Optional[Union[str, date]] = None,
-    user_email: Optional[str] = None,
-    order_by: Optional[str] = None,
-    order_type: Optional[str] = None,
+    status: ReviewStatus | None = None,
+    site_id: int | None = None,
+    rating: int | None = None,
+    created_at_from: str | date | None = None,
+    created_at_to: str | date | None = None,
+    user_email: str | None = None,
+    order_by: str | None = None,
+    order_type: str | None = None,
 ):
-    """
-    Función base para construir la query de reviews con todos los filtros aplicados
-    """
+    """Función base para construir la query de reviews con todos los filtros aplicados."""
     query = db.session.query(Review)
 
     # Filtro por estado
@@ -114,20 +113,18 @@ def _build_reviews_query(
 
 
 def get_reviews_filtered(
-    status: Optional[ReviewStatus] = None,
-    site_id: Optional[int] = None,
-    rating: Optional[int] = None,
-    created_at_from: Optional[Union[str, date]] = None,
-    created_at_to: Optional[Union[str, date]] = None,
-    user_email: Optional[str] = None,
-    order_by: Optional[str] = None,
-    order_type: Optional[str] = None,
+    status: ReviewStatus | None = None,
+    site_id: int | None = None,
+    rating: int | None = None,
+    created_at_from: str | date | None = None,
+    created_at_to: str | date | None = None,
+    user_email: str | None = None,
+    order_by: str | None = None,
+    order_type: str | None = None,
     page: int = 1,
-    per_page: Optional[int] = None,
+    per_page: int | None = None,
 ):
-    """
-    Obtener un listado paginado de reviews dado los parámetros dados
-    """
+    """Obtener un listado paginado de reviews dado los parámetros dados."""
     query = _build_reviews_query(
         status=status,
         site_id=site_id,
@@ -145,8 +142,8 @@ def get_reviews_filtered(
     return query.paginate(page=page, per_page=per_page, error_out=False)
 
 
-def get_review_by_id(review_id: int) -> Optional[Review]:
-    """Obtener una review por su ID"""
+def get_review_by_id(review_id: int) -> Review | None:
+    """Obtener una review por su ID."""
     return db.session.query(Review).filter_by(id=review_id).first()
 
 
@@ -156,7 +153,7 @@ def create_review(
     rating: int,
     content: str,
 ):
-    """Crear una nueva review"""
+    """Crear una nueva review."""
     try:
         logger.info(f"Creando nueva review para sitio {site.id} por {user.id}")
         review = Review(
@@ -171,7 +168,7 @@ def create_review(
         logger.info(f"Review creada exitosamente - ID: {review.id}")
         return review
     except Exception as e:
-        logger.error(f"Error al crear review: {str(e)}")
+        logger.exception(f"Error al crear review: {e!s}")
         db.session.rollback()
         return None
 
@@ -181,7 +178,7 @@ def update_review(
     rating: int,
     content: str,
 ):
-    """Actualizar una review (rating y content)"""
+    """Actualizar una review (rating y content)."""
     try:
         review = get_review_by_id(review_id)
         if not review:
@@ -200,7 +197,7 @@ def update_review(
         logger.info(f"Review actualizada exitosamente - ID: {review_id}")
         return review
     except Exception as e:
-        logger.error(f"Error al actualizar review ID {review_id}: {str(e)}")
+        logger.exception(f"Error al actualizar review ID {review_id}: {e!s}")
         db.session.rollback()
         return None
 
@@ -208,9 +205,9 @@ def update_review(
 def update_review_status(
     review_id: int,
     status: ReviewStatus,
-    rejection_reason: Optional[str] = None,
+    rejection_reason: str | None = None,
 ):
-    """Actualizar el estado de una review"""
+    """Actualizar el estado de una review."""
     try:
         review = get_review_by_id(review_id)
         if not review:
@@ -226,13 +223,13 @@ def update_review_status(
         logger.info(f"Review actualizada exitosamente - ID: {review_id}")
         return True
     except Exception as e:
-        logger.error(f"Error al actualizar review ID {review_id}: {str(e)}")
+        logger.exception(f"Error al actualizar review ID {review_id}: {e!s}")
         db.session.rollback()
         return False
 
 
 def approve_review(review_id: int) -> bool:
-    """Aprobar una review"""
+    """Aprobar una review."""
     try:
         review = get_review_by_id(review_id)
         if not review:
@@ -247,13 +244,13 @@ def approve_review(review_id: int) -> bool:
         logger.info(f"Review aprobada exitosamente - ID: {review_id}")
         return True
     except Exception as e:
-        logger.error(f"Error al aprobar review ID {review_id}: {str(e)}")
+        logger.exception(f"Error al aprobar review ID {review_id}: {e!s}")
         db.session.rollback()
         return False
 
 
 def reject_review(review_id: int, rejection_reason: str) -> bool:
-    """Rechazar una review con motivo"""
+    """Rechazar una review con motivo."""
     try:
         review = get_review_by_id(review_id)
         if not review:
@@ -268,13 +265,13 @@ def reject_review(review_id: int, rejection_reason: str) -> bool:
         logger.info(f"Review rechazada exitosamente - ID: {review_id}")
         return True
     except Exception as e:
-        logger.error(f"Error al rechazar review ID {review_id}: {str(e)}")
+        logger.exception(f"Error al rechazar review ID {review_id}: {e!s}")
         db.session.rollback()
         return False
 
 
 def delete_review(review_id: int) -> bool:
-    """Eliminar una review"""
+    """Eliminar una review."""
     try:
         review = get_review_by_id(review_id)
         if not review:
@@ -287,11 +284,11 @@ def delete_review(review_id: int) -> bool:
         logger.info(f"Review eliminada exitosamente - ID: {review_id}")
         return True
     except Exception as e:
-        logger.error(f"Error al eliminar review ID {review_id}: {str(e)}")
+        logger.exception(f"Error al eliminar review ID {review_id}: {e!s}")
         db.session.rollback()
         return False
 
 
 def get_user_review_for_site(site_id: int, user: User):
-    """Devuelve la review de un usuario para un sitio o null en caso que no exista"""
+    """Devuelve la review de un usuario para un sitio o null en caso que no exista."""
     return db.session().query(Review).filter_by(site_id=site_id, user=user).first()

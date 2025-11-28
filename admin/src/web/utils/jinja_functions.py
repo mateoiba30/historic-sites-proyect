@@ -1,4 +1,5 @@
-from flask import current_app, g
+from flask import g
+
 from src.core.services import auth_service
 from src.core.utils.upload import get_presigned_image_url
 

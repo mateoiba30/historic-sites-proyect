@@ -1,18 +1,18 @@
-from typing import List
 from datetime import datetime
+
 from flask import current_app
 
-from src.core.utils.db import db
 from src.core.models.site_events import SiteEvent, SiteEventTypes
+from src.core.utils.db import db
 
 
 def get_site_events_filtered(
     site_id: int,
     page: int = 1,
     event_type: str = "",
-    from_date: str = None,
-    to_date: str = None,
-    user_id: int = None,
+    from_date: str | None = None,
+    to_date: str | None = None,
+    user_id: int | None = None,
 ):
     query = db.session.query(SiteEvent).filter_by(site_id=site_id)
     query = query.order_by(SiteEvent.created_at.desc())
@@ -49,7 +49,7 @@ def get_site_events_filtered(
     )
 
 
-def create_site_event(site_id: int, user_id: int, events: List[SiteEventTypes]):
+def create_site_event(site_id: int, user_id: int, events: list[SiteEventTypes]):
     for event in events:
         site_event = SiteEvent(site_id=site_id, user_id=user_id, event_type=event)
         db.session.add(site_event)

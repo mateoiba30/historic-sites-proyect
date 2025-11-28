@@ -1,9 +1,9 @@
-from flask import Blueprint, render_template, redirect, url_for, flash, session
+from flask import Blueprint, flash, redirect, render_template, session, url_for
 
 from src.core.services import auth_service
-from src.web.forms.auth.login import LoginForm
-from src.web.decorators.auth_decorators import public_route, protected_route
 from src.core.utils.logging_config import get_logger
+from src.web.decorators.auth_decorators import protected_route, public_route
+from src.web.forms.auth.login import LoginForm
 
 auth_bp = Blueprint("auth", __name__, url_prefix="/auth")
 
@@ -33,11 +33,10 @@ def login_post():
     if ok:
         logger.info(f"Login exitoso para usuario: {form.email.data}")
         return redirect("/")
-    else:
-        logger.warning(f"Login fallido para usuario: {form.email.data} - Razón: {msg}")
-        return render_template(
-            TEMPLATE_FOLDER + "login.html.jinja", form=form, error=msg
-        )
+    logger.warning(f"Login fallido para usuario: {form.email.data} - Razón: {msg}")
+    return render_template(
+        TEMPLATE_FOLDER + "login.html.jinja", form=form, error=msg
+    )
 
 
 @auth_bp.post("/logout")
