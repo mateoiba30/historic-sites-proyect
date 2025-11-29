@@ -63,7 +63,6 @@ def get_users_filtered(
     )
 
 
-# TODO: Poner current user después
 def create_user(data):
     """Función para crear usuario."""
     if get_user_by_email(data["email"]):

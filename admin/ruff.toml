@@ -73,6 +73,10 @@ ignore = [
     "DJ",   # flake8-django
             # Reglas específicas de Django 
             # (no aplica en Flask/FastAPI)
+
+    "DTZ",  # flake8-datetimez
+            # Mejora el uso de datetmies.
+            # (debería estar activado, pero habría que cambiar muchas cosas)
            
     "EXE",  # flake8-executable
             # Chequea permisos de ejecución en scripts
@@ -174,6 +178,10 @@ ignore = [
     "G004",     # logging-f-string
                 # Logging usa f-string en lugar de lazy loading (%)
                 # (debería estar activado, pero habría que cambiar muchas cosas)
+
+    "EM101",    # raw-string-in-exception
+    "EM102",    # f-string-in-exception
+                # Evita el uso de strings literales en los constructores de excepciones
 
 
     # ---------------------------------
