@@ -24,8 +24,7 @@ const props = defineProps<{
 
 const emits = defineEmits(['cancel'])
 
-const { mutateAsync } = useCreateReviewMutation()
-const isPending = ref(false)
+const { mutateAsync, isPending } = useCreateReviewMutation()
 const ratingValue = ref(0)
 const reviewValue = ref('')
 
@@ -33,7 +32,10 @@ const ratingError = ref('')
 const reviewError = ref('')
 
 function handleSubmit() {
-  // if (isPending) return
+  if (isPending.value) return
+
+  ratingError.value = ''
+  reviewError.value = ''
 
   if (ratingValue.value < 1 || ratingValue.value > 5) {
     ratingError.value = 'La calificación es obligatoria'

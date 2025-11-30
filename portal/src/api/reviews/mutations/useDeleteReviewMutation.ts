@@ -1,8 +1,9 @@
 import { reviewsApi } from '@/api'
 import type { ApiReviewsApiDeleteReviewRequest } from '@/api/_generated'
 import { useMutation, useQueryClient } from '@tanstack/vue-query'
-import { getMyReviewsQueryKey } from '../queries/useGetMyReviewsQuery'
 import { toast } from 'vue-sonner'
+import { getUserReviewQueryKey } from '../queries/useGetUserReviewQuery'
+import { getMyReviewsQueryKey } from '../queries'
 
 export function useDeleteReviewMutation() {
   const queryClient = useQueryClient()
@@ -12,9 +13,13 @@ export function useDeleteReviewMutation() {
       await reviewsApi.deleteReview(deleteReviewRequest)
     },
 
-    onSuccess() {
+    onSuccess(_resp, deleteReviewRequest) {
       // Invalidar la query de mis reseñas para refrescar la lista
       queryClient.invalidateQueries({ queryKey: getMyReviewsQueryKey() })
+
+      // Actualizar también la query de la reseña del usuario para este sitio
+      queryClient.setQueryData(getUserReviewQueryKey(deleteReviewRequest.siteId), null)
+
       toast.success('Reseña eliminada con éxito')
     },
 

@@ -21,6 +21,7 @@ import {
 } from '@/components/ui/dialog'
 import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
+import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import RatingStarsInput from './RatingStarsInput.vue'
 import { Spinner } from '../ui/spinner'
 
@@ -222,11 +223,25 @@ const handleDeleteClick = () => {
           <div class="space-y-2">
             <Label for="edit-rating">Calificación</Label>
             <div class="flex items-center gap-2">
-              <RatingStarsInput
-                v-model="editRating"
-                :size="6"
-                :disabled="updateReviewMutation.isPending.value"
-              />
+              <div class="flex items-center gap-2">
+                <NativeSelect
+                  v-model="editRating"
+                  id="rating"
+                  :disabled="updateReviewMutation.isPending.value"
+                >
+                  <NativeSelectOption :value="0" disabled>0</NativeSelectOption>
+                  <NativeSelectOption :value="1">1</NativeSelectOption>
+                  <NativeSelectOption :value="2">2</NativeSelectOption>
+                  <NativeSelectOption :value="3">3</NativeSelectOption>
+                  <NativeSelectOption :value="4">4</NativeSelectOption>
+                  <NativeSelectOption :value="5">5</NativeSelectOption>
+                </NativeSelect>
+                <RatingStarsInput
+                  v-model="editRating"
+                  :size="6"
+                  :disabled="updateReviewMutation.isPending.value"
+                />
+              </div>
             </div>
             <Text variant="destructive-sm">{{ ratingError }}</Text>
           </div>
