@@ -1,6 +1,8 @@
-import { tagsApi } from '@/api'
 import type { ApiTagsApiGetAllTagsRequest } from '@/api/_generated'
+
 import { useQuery } from '@tanstack/vue-query'
+
+import { tagsApi } from '@/api'
 
 export function getAllTagsQueryKey(params: ApiTagsApiGetAllTagsRequest) {
   return ['tags', params] as const

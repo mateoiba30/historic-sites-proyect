@@ -1,6 +1,13 @@
 <script setup lang="ts">
-import Avatar from '../ui/avatar/Avatar.vue'
-import AvatarFallback from '../ui/avatar/AvatarFallback.vue'
+import { computed } from 'vue'
+
+import { useColorMode } from '@vueuse/core'
+import { RouterLink } from 'vue-router'
+
+import { ChevronDown, LogOut, Monitor, Moon, Sun, User } from 'lucide-vue-next'
+
+import Avatar from '@/components/ui/avatar/Avatar.vue'
+import AvatarFallback from '@/components/ui/avatar/AvatarFallback.vue'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -14,19 +21,17 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { ChevronDown, LogOut, User, Sun, Moon, Monitor } from 'lucide-vue-next'
-import Text from '../Text.vue'
-import { useColorMode } from '@vueuse/core'
-import { RouterLink } from 'vue-router'
+
 import { useAuthStore } from '@/stores'
-import { computed } from 'vue'
+import Text from '../Text.vue'
 
 const authStore = useAuthStore()
 
 const mode = useColorMode()
 
 const full_name = computed(
-  () => `${authStore.currentUser?.first_name} ${authStore.currentUser?.last_name}`,
+  () =>
+    `${authStore.currentUser?.first_name} ${authStore.currentUser?.last_name}`,
 )
 const initials = computed(
   () =>
@@ -47,7 +52,12 @@ const initials = computed(
         <ChevronDown class="ml-auto size-4" />
       </div>
     </DropdownMenuTrigger>
-    <DropdownMenuContent class="min-w-56 rounded-lg" side="bottom" align="end" :side-offset="4">
+    <DropdownMenuContent
+      class="min-w-56 rounded-lg"
+      side="bottom"
+      align="end"
+      :side-offset="4"
+    >
       <DropdownMenuLabel class="p-0 font-normal">
         <div class="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
           <Avatar class="h-8 w-8 rounded-lg">
@@ -55,7 +65,9 @@ const initials = computed(
           </Avatar>
           <div class="grid flex-1 text-left text-sm leading-tight">
             <span class="truncate font-semibold">{{ full_name }}</span>
-            <span class="truncate text-xs">{{ authStore.currentUser?.email }}</span>
+            <span class="truncate text-xs">{{
+              authStore.currentUser?.email
+            }}</span>
           </div>
         </div>
       </DropdownMenuLabel>
@@ -77,9 +89,15 @@ const initials = computed(
           </DropdownMenuSubTrigger>
           <DropdownMenuPortal>
             <DropdownMenuSubContent align="start">
-              <DropdownMenuItem @click="mode = 'light'"><Sun /> Claro</DropdownMenuItem>
-              <DropdownMenuItem @click="mode = 'dark'"><Moon /> Oscuro</DropdownMenuItem>
-              <DropdownMenuItem @click="mode = 'auto'"><Monitor /> Sistema</DropdownMenuItem>
+              <DropdownMenuItem @click="mode = 'light'"
+                ><Sun /> Claro</DropdownMenuItem
+              >
+              <DropdownMenuItem @click="mode = 'dark'"
+                ><Moon /> Oscuro</DropdownMenuItem
+              >
+              <DropdownMenuItem @click="mode = 'auto'"
+                ><Monitor /> Sistema</DropdownMenuItem
+              >
             </DropdownMenuSubContent>
           </DropdownMenuPortal>
         </DropdownMenuSub>

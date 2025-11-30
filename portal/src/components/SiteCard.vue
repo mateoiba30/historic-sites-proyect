@@ -1,10 +1,15 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import { RouterLink, useRoute } from 'vue-router'
-import { Star } from 'lucide-vue-next'
-import Text from './Text.vue'
-import { Card, CardContent, CardTitle } from '@/components/ui/card/index'
 import type { Site } from '@/api/_generated'
+
+import { computed } from 'vue'
+
+import { RouterLink, useRoute } from 'vue-router'
+
+import { Star } from 'lucide-vue-next'
+
+import { Card, CardContent, CardTitle } from '@/components/ui/card/index'
+
+import Text from './Text.vue'
 
 const route = useRoute()
 
@@ -87,12 +92,17 @@ const displayedTags = computed(() => props.site.tags.slice(0, 5))
           </span>
         </div>
 
-        <div v-if="site.rating_amount > 0" class="flex items-center text-sm text-primary">
+        <div
+          v-if="site.rating_amount > 0"
+          class="flex items-center text-sm text-primary"
+        >
           <Star class="w-4 h-4 fill-primary me-1" />
           <Text variant="p" class="font-medium">
             {{ site.rating_avg.toFixed(1) }}
           </Text>
-          <Text variant="muted-sm" class="ms-1">({{ site.rating_amount }})</Text>
+          <Text variant="muted-sm" class="ms-1"
+            >({{ site.rating_amount }})</Text
+          >
         </div>
 
         <Text v-else variant="muted-sm" class="italic">Sin reseñas</Text>

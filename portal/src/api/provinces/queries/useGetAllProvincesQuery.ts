@@ -1,8 +1,10 @@
-import type { MaybeRefOrGetter } from 'vue'
 import type { ApiProvincesApiGetAllProvincesRequest } from '@/api/_generated'
+import type { MaybeRefOrGetter } from 'vue'
 
 import { toValue } from 'vue'
+
 import { useQuery } from '@tanstack/vue-query'
+
 import { provincesApi } from '@/api'
 
 export function getAllProvincesQueryKey(
@@ -12,7 +14,10 @@ export function getAllProvincesQueryKey(
 }
 
 export function useGetAllProvincesQuery(
-  params: MaybeRefOrGetter<ApiProvincesApiGetAllProvincesRequest> = { page: 1, perPage: 24 },
+  params: MaybeRefOrGetter<ApiProvincesApiGetAllProvincesRequest> = {
+    page: 1,
+    perPage: 24,
+  },
 ) {
   return useQuery({
     queryKey: getAllProvincesQueryKey(params),

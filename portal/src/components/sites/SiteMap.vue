@@ -1,13 +1,15 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import L from 'leaflet'
-import Text from '@/components/Text.vue'
 import type { Site } from '@/api/_generated'
-import { useRouter } from 'vue-router'
 
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+
+import L from 'leaflet'
 import markerIcon2xUrl from 'leaflet/dist/images/marker-icon-2x.png'
 import markerIconUrl from 'leaflet/dist/images/marker-icon.png'
 import markerShadowUrl from 'leaflet/dist/images/marker-shadow.png'
+import { useRouter } from 'vue-router'
+
+import Text from '@/components/Text.vue'
 
 // ============================================================================
 // TYPES & INTERFACES
@@ -80,7 +82,13 @@ const hasCoordinates = computed(
 const nearbySitesKey = computed(() => {
   if (!props.nearbySites || props.nearbySites.length === 0) return ''
   return props.nearbySites
-    .filter((site) => site.lat != null && site.lon != null && !isNaN(site.lat) && !isNaN(site.lon))
+    .filter(
+      (site) =>
+        site.lat != null &&
+        site.lon != null &&
+        !isNaN(site.lat) &&
+        !isNaN(site.lon),
+    )
     .map((site) => `${site.id}:${site.lat}:${site.lon}`)
     .sort()
     .join('|')
@@ -178,7 +186,8 @@ const renderMarker = () => {
     markerInstance.value.setLatLng(coordinates)
   }
 
-  const tooltipText = props.shortDescription?.trim() || 'Ubicación del sitio histórico'
+  const tooltipText =
+    props.shortDescription?.trim() || 'Ubicación del sitio histórico'
 
   if (!props.interactive) {
     markerInstance.value
@@ -198,7 +207,12 @@ const renderRadiusCircle = () => {
   if (!mapInstance.value) return
 
   // Solo mostrar el círculo si es interactivo, hay coordenadas y hay un radio definido
-  if (!props.interactive || !hasCoordinates.value || !props.radius || props.radius <= 0) {
+  if (
+    !props.interactive ||
+    !hasCoordinates.value ||
+    !props.radius ||
+    props.radius <= 0
+  ) {
     removeRadiusCircle()
     return
   }
@@ -233,7 +247,11 @@ const renderNearbyMarkers = () => {
   const currentSiteIds = new Set(
     props.nearbySites
       .filter(
-        (site) => site.lat != null && site.lon != null && !isNaN(site.lat) && !isNaN(site.lon),
+        (site) =>
+          site.lat != null &&
+          site.lon != null &&
+          !isNaN(site.lat) &&
+          !isNaN(site.lon),
       )
       .map((site) => site.id),
   )
@@ -241,9 +259,11 @@ const renderNearbyMarkers = () => {
   // Si hay un cambio significativo en los sitios (muchos nuevos o eliminados), resetear el estado
   const existingSiteIds = new Set(markersBySiteId.value.keys())
   const addedSites =
-    currentSiteIds.size - Array.from(currentSiteIds).filter((id) => existingSiteIds.has(id)).length
+    currentSiteIds.size -
+    Array.from(currentSiteIds).filter((id) => existingSiteIds.has(id)).length
   const removedSites =
-    existingSiteIds.size - Array.from(existingSiteIds).filter((id) => currentSiteIds.has(id)).length
+    existingSiteIds.size -
+    Array.from(existingSiteIds).filter((id) => currentSiteIds.has(id)).length
 
   // Si hay muchos cambios, resetear el estado para permitir ajuste automático
   if (
@@ -268,7 +288,12 @@ const renderNearbyMarkers = () => {
 
   // Crear o actualizar marcadores para cada sitio
   props.nearbySites.forEach((site) => {
-    if (site.lat != null && site.lon != null && !isNaN(site.lat) && !isNaN(site.lon)) {
+    if (
+      site.lat != null &&
+      site.lon != null &&
+      !isNaN(site.lat) &&
+      !isNaN(site.lon)
+    ) {
       const existingMarker = markersBySiteId.value.get(site.id)
       const coordinates: L.LatLngTuple = [site.lat, site.lon]
 
@@ -354,7 +379,11 @@ const adjustMapBounds = () => {
   // Si hay marcadores, ajustar la vista para mostrarlos todos
   if (hasBounds) {
     // Si solo hay el marcador principal (sin círculo) y no hay sitios cercanos, usar zoom por defecto
-    if (markerInstance.value && nearbyMarkers.value.length === 0 && !radiusCircle.value) {
+    if (
+      markerInstance.value &&
+      nearbyMarkers.value.length === 0 &&
+      !radiusCircle.value
+    ) {
       const coordinates: L.LatLngTuple = [Number(props.lat), Number(props.lon)]
       mapInstance.value.setView(coordinates, DEFAULT_ZOOM)
     } else {
@@ -407,7 +436,8 @@ const initializeMap = () => {
     })
 
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+      attribution:
+        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
     }).addTo(mapInstance.value as L.Map)
 
     // Si es interactivo, permitir clicks en el mapa para crear/mover el marcador
@@ -554,7 +584,11 @@ watch(
   <section class="mb-8" aria-labelledby="site-map-title">
     <Text v-if="!interactive" variant="h2" as="h3" class="mb-3">Ubicación</Text>
 
-    <template v-if="interactive || hasCoordinates || (nearbySites && nearbySites.length > 0)">
+    <template
+      v-if="
+        interactive || hasCoordinates || (nearbySites && nearbySites.length > 0)
+      "
+    >
       <div
         ref="mapContainerRef"
         class="w-full rounded-md border border-border overflow-hidden"
@@ -565,15 +599,22 @@ watch(
       <Text variant="muted-sm" class="mt-1.5">
         <template v-if="interactive">
           <template v-if="hasCoordinates">
-            Haz clic en el mapa para mover el marcador. También puedes arrastrarlo.
+            Haz clic en el mapa para mover el marcador. También puedes
+            arrastrarlo.
           </template>
-          <template v-else> Haz clic en el mapa para seleccionar una ubicación. </template>
+          <template v-else>
+            Haz clic en el mapa para seleccionar una ubicación.
+          </template>
         </template>
-        <template v-else> Ubicación aproximada dentro de la localidad mostrada. </template>
+        <template v-else>
+          Ubicación aproximada dentro de la localidad mostrada.
+        </template>
       </Text>
     </template>
     <div v-else class="text-center py-8">
-      <Text variant="muted">Aún no hay coordenadas disponibles para este sitio.</Text>
+      <Text variant="muted"
+        >Aún no hay coordenadas disponibles para este sitio.</Text
+      >
     </div>
   </section>
 </template>

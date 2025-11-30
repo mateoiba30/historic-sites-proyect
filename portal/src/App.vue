@@ -1,17 +1,22 @@
 <script setup lang="ts">
 import './styles.css'
-import MainLayout from '@/layouts/MainLayout.vue'
+
+import { onMounted } from 'vue'
+
+import { Toaster } from '@/components/ui/sonner'
+
 import MaintenancePage from '@/components/MaintenancePage.vue'
 import { useFingerprint } from '@/composables/useFingerprint'
 import { useMaintenanceMode } from '@/composables/useMaintenanceMode'
-import { onMounted } from 'vue'
-import { Toaster } from '@/components/ui/sonner'
+import MainLayout from '@/layouts/MainLayout.vue'
 
 import 'vue-sonner/style.css'
+
 import { useColorMode } from '@vueuse/core'
 
 const { loadFingerprint } = useFingerprint()
-const { isMaintenanceMode, maintenanceMessage, isLoading } = useMaintenanceMode()
+const { isMaintenanceMode, maintenanceMessage, isLoading } =
+  useMaintenanceMode()
 const mode = useColorMode()
 
 onMounted(async () => {
@@ -26,10 +31,17 @@ onMounted(async () => {
 
 <template>
   <!-- Mostrar página de mantenimiento si el flag está activo -->
-  <MaintenancePage v-if="!isLoading && isMaintenanceMode" :message="maintenanceMessage" />
+  <MaintenancePage
+    v-if="!isLoading && isMaintenanceMode"
+    :message="maintenanceMessage"
+  />
   <!-- Mostrar la app normal si no está en mantenimiento -->
   <MainLayout v-else>
     <RouterView />
-    <Toaster position="top-center" rich-colors :theme="mode === 'dark' ? 'dark' : 'light'" />
+    <Toaster
+      position="top-center"
+      rich-colors
+      :theme="mode === 'dark' ? 'dark' : 'light'"
+    />
   </MainLayout>
 </template>

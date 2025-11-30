@@ -1,7 +1,8 @@
-import { sitesApi } from '@/api'
 import { useMutation, useQueryClient } from '@tanstack/vue-query'
-import { getCheckIfSiteIsFavoriteQueryKey } from '../queries'
 import { toast } from 'vue-sonner'
+
+import { sitesApi } from '@/api'
+import { getCheckIfSiteIsFavoriteQueryKey } from '../queries'
 
 export function useAddSiteToFavoritesMutation() {
   const queryClient = useQueryClient()

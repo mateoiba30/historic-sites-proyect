@@ -1,13 +1,14 @@
 <script setup lang="ts">
-import ColorMode from './ColorMode.vue'
-import Text from '../Text.vue'
 import { RouterLink } from 'vue-router'
 
-import NavigationLinks from './NavigationLinks.vue'
-import { Button } from '../ui/button'
-import NavUser from './NavUser.vue'
+import { Button } from '@/components/ui/button'
+
 import { useGoogleAuthWithRedirect } from '@/composables/useGoogleAuthWithRedirect'
 import { useAuthStore } from '@/stores'
+import Text from '../Text.vue'
+import ColorMode from './ColorMode.vue'
+import NavigationLinks from './NavigationLinks.vue'
+import NavUser from './NavUser.vue'
 
 const authStore = useAuthStore()
 
@@ -21,7 +22,9 @@ const { loginWithRedirectToCurrentPath } = useGoogleAuthWithRedirect()
 
     <template v-if="!authStore.isAuthenticated">
       <ColorMode />
-      <Button variant="secondary" @click="loginWithRedirectToCurrentPath">Iniciar sesión</Button>
+      <Button variant="secondary" @click="loginWithRedirectToCurrentPath"
+        >Iniciar sesión</Button
+      >
     </template>
     <NavUser v-else />
   </header>

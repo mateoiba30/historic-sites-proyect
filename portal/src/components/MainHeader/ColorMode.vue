@@ -1,6 +1,8 @@
 <script setup lang="ts">
-import { Sun, Moon, Monitor } from 'lucide-vue-next'
 import { useColorMode } from '@vueuse/core'
+
+import { Monitor, Moon, Sun } from 'lucide-vue-next'
+
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -27,8 +29,12 @@ const mode = useColorMode()
     </DropdownMenuTrigger>
     <DropdownMenuContent align="end">
       <DropdownMenuItem @click="mode = 'light'"><Sun /> Claro</DropdownMenuItem>
-      <DropdownMenuItem @click="mode = 'dark'"><Moon /> Oscuro</DropdownMenuItem>
-      <DropdownMenuItem @click="mode = 'auto'"><Monitor /> Sistema</DropdownMenuItem>
+      <DropdownMenuItem @click="mode = 'dark'"
+        ><Moon /> Oscuro</DropdownMenuItem
+      >
+      <DropdownMenuItem @click="mode = 'auto'"
+        ><Monitor /> Sistema</DropdownMenuItem
+      >
     </DropdownMenuContent>
   </DropdownMenu>
 </template>

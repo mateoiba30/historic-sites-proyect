@@ -1,8 +1,10 @@
 <!-- eslint-disable vue/multi-word-component-names -->
 <script setup lang="ts">
-import { cn } from '@/lib/utils'
 import type { Component, HTMLAttributes } from 'vue'
+
 import { defineProps, withDefaults } from 'vue'
+
+import { cn } from '@/lib/utils'
 
 type TextVariants =
   | 'h1'

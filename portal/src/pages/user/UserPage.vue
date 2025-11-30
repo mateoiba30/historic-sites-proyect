@@ -1,22 +1,27 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
-import { useGetFavoriteSitesQuery } from '@/api/sites'
-import { useGetMyReviewsQuery } from '@/api/reviews'
 import type { FullReview, Site } from '@/api/_generated'
+
+import { computed, ref } from 'vue'
+
+import { ArrowUpDown } from 'lucide-vue-next'
+
 import Avatar from '@/components/ui/avatar/Avatar.vue'
 import AvatarFallback from '@/components/ui/avatar/AvatarFallback.vue'
-import ContentSection from '@/components/ContentSection.vue'
-import Text from '@/components/Text.vue'
 import { Button } from '@/components/ui/button'
-import { ArrowUpDown } from 'lucide-vue-next'
+
+import { useGetMyReviewsQuery } from '@/api/reviews'
+import { useGetFavoriteSitesQuery } from '@/api/sites'
+import ContentSection from '@/components/ContentSection.vue'
 import Pagination from '@/components/Pagination.vue'
 import ReviewCard from '@/components/reviews/ReviewCard.vue'
-import { useAuthStore } from '@/stores'
 import SimpleLoader from '@/components/SimpleLoader.vue'
+import Text from '@/components/Text.vue'
+import { useAuthStore } from '@/stores'
 
 const authStore = useAuthStore()
 const favorites = useGetFavoriteSitesQuery({ perPage: 25, page: 1 })
-const { data: reviewsData, isLoading: isLoadingReviews } = useGetMyReviewsQuery()
+const { data: reviewsData, isLoading: isLoadingReviews } =
+  useGetMyReviewsQuery()
 
 // Ordenamiento de favoritos
 type FavoritesOrderType = 'asc' | 'desc'
@@ -79,7 +84,9 @@ const currentPage = ref(1)
 const reviewsPerPage = 3
 
 const totalReviews = computed(() => sortedReviews.value.length)
-const totalPages = computed(() => Math.ceil(totalReviews.value / reviewsPerPage))
+const totalPages = computed(() =>
+  Math.ceil(totalReviews.value / reviewsPerPage),
+)
 
 const paginatedReviews = computed(() => {
   const start = (currentPage.value - 1) * reviewsPerPage
@@ -150,12 +157,16 @@ const initials = computed(() => {
             </div>
 
             <div>
-              <h3 class="text-sm font-medium text-muted-foreground">Apellido</h3>
+              <h3 class="text-sm font-medium text-muted-foreground">
+                Apellido
+              </h3>
               <p class="text-base">{{ authStore.currentUser.last_name }}</p>
             </div>
 
             <div>
-              <h3 class="text-sm font-medium text-muted-foreground">ID de Usuario</h3>
+              <h3 class="text-sm font-medium text-muted-foreground">
+                ID de Usuario
+              </h3>
               <p class="text-base">#{{ authStore.currentUser.id }}</p>
             </div>
           </div>
@@ -165,7 +176,9 @@ const initials = computed(() => {
       <!-- Sección de favoritos -->
       <div class="max-w-6xl mb-12">
         <div class="flex items-center justify-between mb-4">
-          <Text variant="h3" class="text-2xl font-semibold">Mis Sitios Favoritos</Text>
+          <Text variant="h3" class="text-2xl font-semibold"
+            >Mis Sitios Favoritos</Text
+          >
           <Button
             variant="outline"
             size="sm"
@@ -173,13 +186,20 @@ const initials = computed(() => {
             class="flex items-center gap-2"
           >
             <ArrowUpDown class="h-4 w-4" />
-            {{ favoritesOrder === 'asc' ? 'Más antiguos primero' : 'Más recientes primero' }}
+            {{
+              favoritesOrder === 'asc'
+                ? 'Más antiguos primero'
+                : 'Más recientes primero'
+            }}
           </Button>
         </div>
         <ContentSection
           title=""
           :sites="sortedFavoritesQuery"
-          :view-all-route="{ name: 'sites.index', query: { filter: 'favorites' } }"
+          :view-all-route="{
+            name: 'sites.index',
+            query: { filter: 'favorites' },
+          }"
           empty-message="¡Aún no tienes sitios favoritos! Explora nuestros sitios históricos y marca tus favoritos con el ícono de corazón para verlos aquí."
         />
       </div>
@@ -196,12 +216,20 @@ const initials = computed(() => {
             class="flex items-center gap-2"
           >
             <ArrowUpDown class="h-4 w-4" />
-            {{ reviewsOrder === 'asc' ? 'Más antiguas primero' : 'Más recientes primero' }}
+            {{
+              reviewsOrder === 'asc'
+                ? 'Más antiguas primero'
+                : 'Más recientes primero'
+            }}
           </Button>
         </div>
 
         <div v-if="isLoadingReviews" class="space-y-4">
-          <div v-for="n in 3" :key="n" class="h-40 bg-muted/50 rounded-lg animate-pulse"></div>
+          <div
+            v-for="n in 3"
+            :key="n"
+            class="h-40 bg-muted/50 rounded-lg animate-pulse"
+          ></div>
         </div>
 
         <div v-else-if="reviewsData?.data && reviewsData.data.length > 0">
@@ -223,8 +251,9 @@ const initials = computed(() => {
 
         <div v-else class="border rounded-xl px-6 py-8 bg-card text-center">
           <Text variant="muted">
-            ¡Aún no has escrito ninguna reseña! Comparte tu experiencia visitando sitios históricos.
-            Tu opinión ayuda a otros exploradores a descubrir estos lugares increíbles.
+            ¡Aún no has escrito ninguna reseña! Comparte tu experiencia
+            visitando sitios históricos. Tu opinión ayuda a otros exploradores a
+            descubrir estos lugares increíbles.
           </Text>
         </div>
       </div>

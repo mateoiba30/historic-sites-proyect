@@ -1,4 +1,5 @@
 import { ref } from 'vue'
+
 import FingerprintJS from '@fingerprintjs/fingerprintjs'
 
 const fingerprint = ref<string | null>(null)
@@ -20,7 +21,8 @@ export function useFingerprint() {
 
       return result.visitorId
     } catch (err) {
-      error.value = err instanceof Error ? err : new Error('Error al obtener fingerprint')
+      error.value =
+        err instanceof Error ? err : new Error('Error al obtener fingerprint')
       throw error.value
     } finally {
       isLoading.value = false

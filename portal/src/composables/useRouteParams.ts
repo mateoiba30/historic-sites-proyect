@@ -6,9 +6,15 @@
  */
 
 import type { MaybeRef, MaybeRefOrGetter, Ref } from 'vue'
-import type { LocationAsRelativeRaw, RouteParamValueRaw, Router } from 'vue-router'
-import { tryOnScopeDispose } from '@vueuse/shared'
+import type {
+  LocationAsRelativeRaw,
+  RouteParamValueRaw,
+  Router,
+} from 'vue-router'
+
 import { customRef, nextTick, toValue, watch } from 'vue'
+
+import { tryOnScopeDispose } from '@vueuse/shared'
 import { useRoute, useRouter } from 'vue-router'
 
 export type RouteQueryValueRaw = RouteParamValueRaw | string[]
@@ -34,7 +40,8 @@ export interface ReactiveRouteOptions {
   router?: ReturnType<typeof useRouter>
 }
 
-export interface ReactiveRouteOptionsWithTransform<V, R> extends ReactiveRouteOptions {
+export interface ReactiveRouteOptionsWithTransform<V, R>
+  extends ReactiveRouteOptions {
   /**
    * Function to transform data before return, or an object with one or both functions:
    * `get` to transform data before returning, and `set` to transform data before setting
@@ -51,18 +58,29 @@ const _queue = new WeakMap<Router, Map<string, any>>()
 
 export function useRouteParams(name: string): Ref<null | string | string[]>
 
-export function useRouteParams<T extends RouteParamValueRaw = RouteParamValueRaw, K = T>(
+export function useRouteParams<
+  T extends RouteParamValueRaw = RouteParamValueRaw,
+  K = T,
+>(
   name: string,
   defaultValue?: MaybeRefOrGetter<T>,
   options?: ReactiveRouteOptionsWithTransform<T, K>,
 ): Ref<K>
 
-export function useRouteParams<T extends RouteParamValueRaw = RouteParamValueRaw, K = T>(
+export function useRouteParams<
+  T extends RouteParamValueRaw = RouteParamValueRaw,
+  K = T,
+>(
   name: string,
   defaultValue?: MaybeRefOrGetter<T>,
   options: ReactiveRouteOptionsWithTransform<T, K> = {},
 ): Ref<K> {
-  const { mode = 'replace', route = useRoute(), router = useRouter(), transform } = options
+  const {
+    mode = 'replace',
+    route = useRoute(),
+    router = useRouter(),
+    transform,
+  } = options
 
   let transformGet = (value: T) => value as unknown as K
   let transformSet = (value: K) => value as unknown as T
@@ -93,7 +111,9 @@ export function useRouteParams<T extends RouteParamValueRaw = RouteParamValueRaw
       get() {
         track()
 
-        return transformGet(param !== undefined && param !== '' ? param : toValue(defaultValue))
+        return transformGet(
+          param !== undefined && param !== '' ? param : toValue(defaultValue),
+        )
       },
       set(v) {
         v = transformSet(v)
@@ -101,7 +121,10 @@ export function useRouteParams<T extends RouteParamValueRaw = RouteParamValueRaw
         if (param === v) return
 
         param = v === toValue(defaultValue) || v === null ? undefined : v
-        _paramsQueue.set(name, v === toValue(defaultValue) || v === null ? undefined : v)
+        _paramsQueue.set(
+          name,
+          v === toValue(defaultValue) || v === null ? undefined : v,
+        )
 
         trigger()
 

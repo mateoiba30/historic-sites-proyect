@@ -12,26 +12,34 @@
  * Do not edit the class manually.
  */
 
+import type { AxiosInstance, AxiosPromise, RawAxiosRequestConfig } from 'axios'
+import type { RequestArgs } from './base'
 import type { Configuration } from './configuration'
-import type { AxiosPromise, AxiosInstance, RawAxiosRequestConfig } from 'axios'
+
 import globalAxios from 'axios'
+
+// @ts-ignore
+import {
+  BASE_PATH,
+  BaseAPI,
+  COLLECTION_FORMATS,
+  operationServerMap,
+  RequiredError,
+} from './base'
 // Some imports not used depending on template conditions
 // @ts-ignore
 import {
-  DUMMY_BASE_URL,
   assertParamExists,
+  createRequestFunction,
+  DUMMY_BASE_URL,
+  serializeDataIfNeeded,
   setApiKeyToObject,
   setBasicAuthToObject,
   setBearerAuthToObject,
   setOAuthToObject,
   setSearchParams,
-  serializeDataIfNeeded,
   toPathString,
-  createRequestFunction,
 } from './common'
-import type { RequestArgs } from './base'
-// @ts-ignore
-import { BASE_PATH, COLLECTION_FORMATS, BaseAPI, RequiredError, operationServerMap } from './base'
 
 export interface CheckIfSiteIsFavorite {
   is_favorite: boolean
@@ -83,7 +91,8 @@ export const FullReviewStatusEnum = {
   Rejected: 'REJECTED',
 } as const
 
-export type FullReviewStatusEnum = (typeof FullReviewStatusEnum)[keyof typeof FullReviewStatusEnum]
+export type FullReviewStatusEnum =
+  (typeof FullReviewStatusEnum)[keyof typeof FullReviewStatusEnum]
 
 export interface FullTag {
   id?: number
@@ -201,7 +210,9 @@ export interface UserReviewsListResponse {
 /**
  * ApiAuthApi - axios parameter creator
  */
-export const ApiAuthApiAxiosParamCreator = function (configuration?: Configuration) {
+export const ApiAuthApiAxiosParamCreator = function (
+  configuration?: Configuration,
+) {
   return {
     /**
      *
@@ -209,7 +220,9 @@ export const ApiAuthApiAxiosParamCreator = function (configuration?: Configurati
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    getCurrentUser: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+    getCurrentUser: async (
+      options: RawAxiosRequestConfig = {},
+    ): Promise<RequestArgs> => {
       const localVarPath = `/api/auth/me`
       // use dummy base URL string because the URL constructor only accepts absolute URLs.
       const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL)
@@ -218,12 +231,17 @@ export const ApiAuthApiAxiosParamCreator = function (configuration?: Configurati
         baseOptions = configuration.baseOptions
       }
 
-      const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options }
+      const localVarRequestOptions = {
+        method: 'GET',
+        ...baseOptions,
+        ...options,
+      }
       const localVarHeaderParameter = {} as any
       const localVarQueryParameter = {} as any
 
       setSearchParams(localVarUrlObj, localVarQueryParameter)
-      let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {}
+      let headersFromBaseOptions =
+        baseOptions && baseOptions.headers ? baseOptions.headers : {}
       localVarRequestOptions.headers = {
         ...localVarHeaderParameter,
         ...headersFromBaseOptions,
@@ -241,7 +259,9 @@ export const ApiAuthApiAxiosParamCreator = function (configuration?: Configurati
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    googleCallback: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+    googleCallback: async (
+      options: RawAxiosRequestConfig = {},
+    ): Promise<RequestArgs> => {
       const localVarPath = `/api/auth/google/callback`
       // use dummy base URL string because the URL constructor only accepts absolute URLs.
       const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL)
@@ -250,12 +270,17 @@ export const ApiAuthApiAxiosParamCreator = function (configuration?: Configurati
         baseOptions = configuration.baseOptions
       }
 
-      const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options }
+      const localVarRequestOptions = {
+        method: 'GET',
+        ...baseOptions,
+        ...options,
+      }
       const localVarHeaderParameter = {} as any
       const localVarQueryParameter = {} as any
 
       setSearchParams(localVarUrlObj, localVarQueryParameter)
-      let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {}
+      let headersFromBaseOptions =
+        baseOptions && baseOptions.headers ? baseOptions.headers : {}
       localVarRequestOptions.headers = {
         ...localVarHeaderParameter,
         ...headersFromBaseOptions,
@@ -286,7 +311,11 @@ export const ApiAuthApiAxiosParamCreator = function (configuration?: Configurati
         baseOptions = configuration.baseOptions
       }
 
-      const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options }
+      const localVarRequestOptions = {
+        method: 'GET',
+        ...baseOptions,
+        ...options,
+      }
       const localVarHeaderParameter = {} as any
       const localVarQueryParameter = {} as any
 
@@ -295,7 +324,8 @@ export const ApiAuthApiAxiosParamCreator = function (configuration?: Configurati
       }
 
       setSearchParams(localVarUrlObj, localVarQueryParameter)
-      let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {}
+      let headersFromBaseOptions =
+        baseOptions && baseOptions.headers ? baseOptions.headers : {}
       localVarRequestOptions.headers = {
         ...localVarHeaderParameter,
         ...headersFromBaseOptions,
@@ -313,7 +343,9 @@ export const ApiAuthApiAxiosParamCreator = function (configuration?: Configurati
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    logout: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+    logout: async (
+      options: RawAxiosRequestConfig = {},
+    ): Promise<RequestArgs> => {
       const localVarPath = `/api/auth/logout`
       // use dummy base URL string because the URL constructor only accepts absolute URLs.
       const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL)
@@ -322,12 +354,17 @@ export const ApiAuthApiAxiosParamCreator = function (configuration?: Configurati
         baseOptions = configuration.baseOptions
       }
 
-      const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options }
+      const localVarRequestOptions = {
+        method: 'GET',
+        ...baseOptions,
+        ...options,
+      }
       const localVarHeaderParameter = {} as any
       const localVarQueryParameter = {} as any
 
       setSearchParams(localVarUrlObj, localVarQueryParameter)
-      let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {}
+      let headersFromBaseOptions =
+        baseOptions && baseOptions.headers ? baseOptions.headers : {}
       localVarRequestOptions.headers = {
         ...localVarHeaderParameter,
         ...headersFromBaseOptions,
@@ -356,11 +393,16 @@ export const ApiAuthApiFp = function (configuration?: Configuration) {
      */
     async getCurrentUser(
       options?: RawAxiosRequestConfig,
-    ): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CurrentUser>> {
-      const localVarAxiosArgs = await localVarAxiosParamCreator.getCurrentUser(options)
+    ): Promise<
+      (axios?: AxiosInstance, basePath?: string) => AxiosPromise<CurrentUser>
+    > {
+      const localVarAxiosArgs =
+        await localVarAxiosParamCreator.getCurrentUser(options)
       const localVarOperationServerIndex = configuration?.serverIndex ?? 0
       const localVarOperationServerBasePath =
-        operationServerMap['ApiAuthApi.getCurrentUser']?.[localVarOperationServerIndex]?.url
+        operationServerMap['ApiAuthApi.getCurrentUser']?.[
+          localVarOperationServerIndex
+        ]?.url
       return (axios, basePath) =>
         createRequestFunction(
           localVarAxiosArgs,
@@ -377,11 +419,16 @@ export const ApiAuthApiFp = function (configuration?: Configuration) {
      */
     async googleCallback(
       options?: RawAxiosRequestConfig,
-    ): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Error>> {
-      const localVarAxiosArgs = await localVarAxiosParamCreator.googleCallback(options)
+    ): Promise<
+      (axios?: AxiosInstance, basePath?: string) => AxiosPromise<Error>
+    > {
+      const localVarAxiosArgs =
+        await localVarAxiosParamCreator.googleCallback(options)
       const localVarOperationServerIndex = configuration?.serverIndex ?? 0
       const localVarOperationServerBasePath =
-        operationServerMap['ApiAuthApi.googleCallback']?.[localVarOperationServerIndex]?.url
+        operationServerMap['ApiAuthApi.googleCallback']?.[
+          localVarOperationServerIndex
+        ]?.url
       return (axios, basePath) =>
         createRequestFunction(
           localVarAxiosArgs,
@@ -400,11 +447,18 @@ export const ApiAuthApiFp = function (configuration?: Configuration) {
     async googleLogin(
       next?: string,
       options?: RawAxiosRequestConfig,
-    ): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Error>> {
-      const localVarAxiosArgs = await localVarAxiosParamCreator.googleLogin(next, options)
+    ): Promise<
+      (axios?: AxiosInstance, basePath?: string) => AxiosPromise<Error>
+    > {
+      const localVarAxiosArgs = await localVarAxiosParamCreator.googleLogin(
+        next,
+        options,
+      )
       const localVarOperationServerIndex = configuration?.serverIndex ?? 0
       const localVarOperationServerBasePath =
-        operationServerMap['ApiAuthApi.googleLogin']?.[localVarOperationServerIndex]?.url
+        operationServerMap['ApiAuthApi.googleLogin']?.[
+          localVarOperationServerIndex
+        ]?.url
       return (axios, basePath) =>
         createRequestFunction(
           localVarAxiosArgs,
@@ -421,11 +475,14 @@ export const ApiAuthApiFp = function (configuration?: Configuration) {
      */
     async logout(
       options?: RawAxiosRequestConfig,
-    ): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+    ): Promise<
+      (axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>
+    > {
       const localVarAxiosArgs = await localVarAxiosParamCreator.logout(options)
       const localVarOperationServerIndex = configuration?.serverIndex ?? 0
       const localVarOperationServerBasePath =
-        operationServerMap['ApiAuthApi.logout']?.[localVarOperationServerIndex]?.url
+        operationServerMap['ApiAuthApi.logout']?.[localVarOperationServerIndex]
+          ?.url
       return (axios, basePath) =>
         createRequestFunction(
           localVarAxiosArgs,
@@ -454,7 +511,9 @@ export const ApiAuthApiFactory = function (
      * @throws {RequiredError}
      */
     getCurrentUser(options?: RawAxiosRequestConfig): AxiosPromise<CurrentUser> {
-      return localVarFp.getCurrentUser(options).then((request) => request(axios, basePath))
+      return localVarFp
+        .getCurrentUser(options)
+        .then((request) => request(axios, basePath))
     },
     /**
      * Obtiene la información del usuario desde OAuth, crea una entrada para el usuario en la BD (si no existe), establece las cookies HTTP only con el JWT access token y redirecciona al home del portal web.
@@ -463,7 +522,9 @@ export const ApiAuthApiFactory = function (
      * @throws {RequiredError}
      */
     googleCallback(options?: RawAxiosRequestConfig): AxiosPromise<Error> {
-      return localVarFp.googleCallback(options).then((request) => request(axios, basePath))
+      return localVarFp
+        .googleCallback(options)
+        .then((request) => request(axios, basePath))
     },
     /**
      * El parámetro next permite definir la ruta a la que se redirige el usuario cuando finaliza el proceso de autenticación.
@@ -487,7 +548,9 @@ export const ApiAuthApiFactory = function (
      * @throws {RequiredError}
      */
     logout(options?: RawAxiosRequestConfig): AxiosPromise<void> {
-      return localVarFp.logout(options).then((request) => request(axios, basePath))
+      return localVarFp
+        .logout(options)
+        .then((request) => request(axios, basePath))
     },
   }
 }
@@ -559,7 +622,9 @@ export class ApiAuthApi extends BaseAPI {
 /**
  * ApiFeatureFlagsApi - axios parameter creator
  */
-export const ApiFeatureFlagsApiAxiosParamCreator = function (configuration?: Configuration) {
+export const ApiFeatureFlagsApiAxiosParamCreator = function (
+  configuration?: Configuration,
+) {
   return {
     /**
      *
@@ -567,7 +632,9 @@ export const ApiFeatureFlagsApiAxiosParamCreator = function (configuration?: Con
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    getPortalMaintenanceFlag: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+    getPortalMaintenanceFlag: async (
+      options: RawAxiosRequestConfig = {},
+    ): Promise<RequestArgs> => {
       const localVarPath = `/api/feature-flags/portal-maintenance`
       // use dummy base URL string because the URL constructor only accepts absolute URLs.
       const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL)
@@ -576,12 +643,17 @@ export const ApiFeatureFlagsApiAxiosParamCreator = function (configuration?: Con
         baseOptions = configuration.baseOptions
       }
 
-      const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options }
+      const localVarRequestOptions = {
+        method: 'GET',
+        ...baseOptions,
+        ...options,
+      }
       const localVarHeaderParameter = {} as any
       const localVarQueryParameter = {} as any
 
       setSearchParams(localVarUrlObj, localVarQueryParameter)
-      let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {}
+      let headersFromBaseOptions =
+        baseOptions && baseOptions.headers ? baseOptions.headers : {}
       localVarRequestOptions.headers = {
         ...localVarHeaderParameter,
         ...headersFromBaseOptions,
@@ -600,7 +672,8 @@ export const ApiFeatureFlagsApiAxiosParamCreator = function (configuration?: Con
  * ApiFeatureFlagsApi - functional programming interface
  */
 export const ApiFeatureFlagsApiFp = function (configuration?: Configuration) {
-  const localVarAxiosParamCreator = ApiFeatureFlagsApiAxiosParamCreator(configuration)
+  const localVarAxiosParamCreator =
+    ApiFeatureFlagsApiAxiosParamCreator(configuration)
   return {
     /**
      *
@@ -610,8 +683,14 @@ export const ApiFeatureFlagsApiFp = function (configuration?: Configuration) {
      */
     async getPortalMaintenanceFlag(
       options?: RawAxiosRequestConfig,
-    ): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<FeatureFlagStatus>> {
-      const localVarAxiosArgs = await localVarAxiosParamCreator.getPortalMaintenanceFlag(options)
+    ): Promise<
+      (
+        axios?: AxiosInstance,
+        basePath?: string,
+      ) => AxiosPromise<FeatureFlagStatus>
+    > {
+      const localVarAxiosArgs =
+        await localVarAxiosParamCreator.getPortalMaintenanceFlag(options)
       const localVarOperationServerIndex = configuration?.serverIndex ?? 0
       const localVarOperationServerBasePath =
         operationServerMap['ApiFeatureFlagsApi.getPortalMaintenanceFlag']?.[
@@ -644,7 +723,9 @@ export const ApiFeatureFlagsApiFactory = function (
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    getPortalMaintenanceFlag(options?: RawAxiosRequestConfig): AxiosPromise<FeatureFlagStatus> {
+    getPortalMaintenanceFlag(
+      options?: RawAxiosRequestConfig,
+    ): AxiosPromise<FeatureFlagStatus> {
       return localVarFp
         .getPortalMaintenanceFlag(options)
         .then((request) => request(axios, basePath))
@@ -672,7 +753,9 @@ export class ApiFeatureFlagsApi extends BaseAPI {
 /**
  * ApiProvincesApi - axios parameter creator
  */
-export const ApiProvincesApiAxiosParamCreator = function (configuration?: Configuration) {
+export const ApiProvincesApiAxiosParamCreator = function (
+  configuration?: Configuration,
+) {
   return {
     /**
      *
@@ -695,7 +778,11 @@ export const ApiProvincesApiAxiosParamCreator = function (configuration?: Config
         baseOptions = configuration.baseOptions
       }
 
-      const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options }
+      const localVarRequestOptions = {
+        method: 'GET',
+        ...baseOptions,
+        ...options,
+      }
       const localVarHeaderParameter = {} as any
       const localVarQueryParameter = {} as any
 
@@ -708,7 +795,8 @@ export const ApiProvincesApiAxiosParamCreator = function (configuration?: Config
       }
 
       setSearchParams(localVarUrlObj, localVarQueryParameter)
-      let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {}
+      let headersFromBaseOptions =
+        baseOptions && baseOptions.headers ? baseOptions.headers : {}
       localVarRequestOptions.headers = {
         ...localVarHeaderParameter,
         ...headersFromBaseOptions,
@@ -727,7 +815,8 @@ export const ApiProvincesApiAxiosParamCreator = function (configuration?: Config
  * ApiProvincesApi - functional programming interface
  */
 export const ApiProvincesApiFp = function (configuration?: Configuration) {
-  const localVarAxiosParamCreator = ApiProvincesApiAxiosParamCreator(configuration)
+  const localVarAxiosParamCreator =
+    ApiProvincesApiAxiosParamCreator(configuration)
   return {
     /**
      *
@@ -741,7 +830,12 @@ export const ApiProvincesApiFp = function (configuration?: Configuration) {
       page?: number,
       perPage?: number,
       options?: RawAxiosRequestConfig,
-    ): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ProvincesListResponse>> {
+    ): Promise<
+      (
+        axios?: AxiosInstance,
+        basePath?: string,
+      ) => AxiosPromise<ProvincesListResponse>
+    > {
       const localVarAxiosArgs = await localVarAxiosParamCreator.getAllProvinces(
         page,
         perPage,
@@ -749,7 +843,9 @@ export const ApiProvincesApiFp = function (configuration?: Configuration) {
       )
       const localVarOperationServerIndex = configuration?.serverIndex ?? 0
       const localVarOperationServerBasePath =
-        operationServerMap['ApiProvincesApi.getAllProvinces']?.[localVarOperationServerIndex]?.url
+        operationServerMap['ApiProvincesApi.getAllProvinces']?.[
+          localVarOperationServerIndex
+        ]?.url
       return (axios, basePath) =>
         createRequestFunction(
           localVarAxiosArgs,
@@ -783,7 +879,11 @@ export const ApiProvincesApiFactory = function (
       options?: RawAxiosRequestConfig,
     ): AxiosPromise<ProvincesListResponse> {
       return localVarFp
-        .getAllProvinces(requestParameters.page, requestParameters.perPage, options)
+        .getAllProvinces(
+          requestParameters.page,
+          requestParameters.perPage,
+          options,
+        )
         .then((request) => request(axios, basePath))
     },
   }
@@ -814,7 +914,11 @@ export class ApiProvincesApi extends BaseAPI {
     options?: RawAxiosRequestConfig,
   ) {
     return ApiProvincesApiFp(this.configuration)
-      .getAllProvinces(requestParameters.page, requestParameters.perPage, options)
+      .getAllProvinces(
+        requestParameters.page,
+        requestParameters.perPage,
+        options,
+      )
       .then((request) => request(this.axios, this.basePath))
   }
 }
@@ -822,7 +926,9 @@ export class ApiProvincesApi extends BaseAPI {
 /**
  * ApiReviewsApi - axios parameter creator
  */
-export const ApiReviewsApiAxiosParamCreator = function (configuration?: Configuration) {
+export const ApiReviewsApiAxiosParamCreator = function (
+  configuration?: Configuration,
+) {
   return {
     /**
      *
@@ -852,14 +958,19 @@ export const ApiReviewsApiAxiosParamCreator = function (configuration?: Configur
         baseOptions = configuration.baseOptions
       }
 
-      const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options }
+      const localVarRequestOptions = {
+        method: 'POST',
+        ...baseOptions,
+        ...options,
+      }
       const localVarHeaderParameter = {} as any
       const localVarQueryParameter = {} as any
 
       localVarHeaderParameter['Content-Type'] = 'application/json'
 
       setSearchParams(localVarUrlObj, localVarQueryParameter)
-      let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {}
+      let headersFromBaseOptions =
+        baseOptions && baseOptions.headers ? baseOptions.headers : {}
       localVarRequestOptions.headers = {
         ...localVarHeaderParameter,
         ...headersFromBaseOptions,
@@ -903,12 +1014,17 @@ export const ApiReviewsApiAxiosParamCreator = function (configuration?: Configur
         baseOptions = configuration.baseOptions
       }
 
-      const localVarRequestOptions = { method: 'DELETE', ...baseOptions, ...options }
+      const localVarRequestOptions = {
+        method: 'DELETE',
+        ...baseOptions,
+        ...options,
+      }
       const localVarHeaderParameter = {} as any
       const localVarQueryParameter = {} as any
 
       setSearchParams(localVarUrlObj, localVarQueryParameter)
-      let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {}
+      let headersFromBaseOptions =
+        baseOptions && baseOptions.headers ? baseOptions.headers : {}
       localVarRequestOptions.headers = {
         ...localVarHeaderParameter,
         ...headersFromBaseOptions,
@@ -952,7 +1068,11 @@ export const ApiReviewsApiAxiosParamCreator = function (configuration?: Configur
         baseOptions = configuration.baseOptions
       }
 
-      const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options }
+      const localVarRequestOptions = {
+        method: 'GET',
+        ...baseOptions,
+        ...options,
+      }
       const localVarHeaderParameter = {} as any
       const localVarQueryParameter = {} as any
 
@@ -973,7 +1093,8 @@ export const ApiReviewsApiAxiosParamCreator = function (configuration?: Configur
       }
 
       setSearchParams(localVarUrlObj, localVarQueryParameter)
-      let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {}
+      let headersFromBaseOptions =
+        baseOptions && baseOptions.headers ? baseOptions.headers : {}
       localVarRequestOptions.headers = {
         ...localVarHeaderParameter,
         ...headersFromBaseOptions,
@@ -1009,12 +1130,17 @@ export const ApiReviewsApiAxiosParamCreator = function (configuration?: Configur
         baseOptions = configuration.baseOptions
       }
 
-      const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options }
+      const localVarRequestOptions = {
+        method: 'GET',
+        ...baseOptions,
+        ...options,
+      }
       const localVarHeaderParameter = {} as any
       const localVarQueryParameter = {} as any
 
       setSearchParams(localVarUrlObj, localVarQueryParameter)
-      let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {}
+      let headersFromBaseOptions =
+        baseOptions && baseOptions.headers ? baseOptions.headers : {}
       localVarRequestOptions.headers = {
         ...localVarHeaderParameter,
         ...headersFromBaseOptions,
@@ -1051,7 +1177,11 @@ export const ApiReviewsApiAxiosParamCreator = function (configuration?: Configur
         baseOptions = configuration.baseOptions
       }
 
-      const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options }
+      const localVarRequestOptions = {
+        method: 'GET',
+        ...baseOptions,
+        ...options,
+      }
       const localVarHeaderParameter = {} as any
       const localVarQueryParameter = {} as any
 
@@ -1072,7 +1202,8 @@ export const ApiReviewsApiAxiosParamCreator = function (configuration?: Configur
       }
 
       setSearchParams(localVarUrlObj, localVarQueryParameter)
-      let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {}
+      let headersFromBaseOptions =
+        baseOptions && baseOptions.headers ? baseOptions.headers : {}
       localVarRequestOptions.headers = {
         ...localVarHeaderParameter,
         ...headersFromBaseOptions,
@@ -1115,14 +1246,19 @@ export const ApiReviewsApiAxiosParamCreator = function (configuration?: Configur
         baseOptions = configuration.baseOptions
       }
 
-      const localVarRequestOptions = { method: 'PUT', ...baseOptions, ...options }
+      const localVarRequestOptions = {
+        method: 'PUT',
+        ...baseOptions,
+        ...options,
+      }
       const localVarHeaderParameter = {} as any
       const localVarQueryParameter = {} as any
 
       localVarHeaderParameter['Content-Type'] = 'application/json'
 
       setSearchParams(localVarUrlObj, localVarQueryParameter)
-      let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {}
+      let headersFromBaseOptions =
+        baseOptions && baseOptions.headers ? baseOptions.headers : {}
       localVarRequestOptions.headers = {
         ...localVarHeaderParameter,
         ...headersFromBaseOptions,
@@ -1146,7 +1282,8 @@ export const ApiReviewsApiAxiosParamCreator = function (configuration?: Configur
  * ApiReviewsApi - functional programming interface
  */
 export const ApiReviewsApiFp = function (configuration?: Configuration) {
-  const localVarAxiosParamCreator = ApiReviewsApiAxiosParamCreator(configuration)
+  const localVarAxiosParamCreator =
+    ApiReviewsApiAxiosParamCreator(configuration)
   return {
     /**
      *
@@ -1160,7 +1297,9 @@ export const ApiReviewsApiFp = function (configuration?: Configuration) {
       siteId: number,
       createReview: CreateReview,
       options?: RawAxiosRequestConfig,
-    ): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<FullReview>> {
+    ): Promise<
+      (axios?: AxiosInstance, basePath?: string) => AxiosPromise<FullReview>
+    > {
       const localVarAxiosArgs = await localVarAxiosParamCreator.createReview(
         siteId,
         createReview,
@@ -1168,7 +1307,9 @@ export const ApiReviewsApiFp = function (configuration?: Configuration) {
       )
       const localVarOperationServerIndex = configuration?.serverIndex ?? 0
       const localVarOperationServerBasePath =
-        operationServerMap['ApiReviewsApi.createReview']?.[localVarOperationServerIndex]?.url
+        operationServerMap['ApiReviewsApi.createReview']?.[
+          localVarOperationServerIndex
+        ]?.url
       return (axios, basePath) =>
         createRequestFunction(
           localVarAxiosArgs,
@@ -1189,7 +1330,9 @@ export const ApiReviewsApiFp = function (configuration?: Configuration) {
       siteId: number,
       reviewId: string,
       options?: RawAxiosRequestConfig,
-    ): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+    ): Promise<
+      (axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>
+    > {
       const localVarAxiosArgs = await localVarAxiosParamCreator.deleteReview(
         siteId,
         reviewId,
@@ -1197,7 +1340,9 @@ export const ApiReviewsApiFp = function (configuration?: Configuration) {
       )
       const localVarOperationServerIndex = configuration?.serverIndex ?? 0
       const localVarOperationServerBasePath =
-        operationServerMap['ApiReviewsApi.deleteReview']?.[localVarOperationServerIndex]?.url
+        operationServerMap['ApiReviewsApi.deleteReview']?.[
+          localVarOperationServerIndex
+        ]?.url
       return (axios, basePath) =>
         createRequestFunction(
           localVarAxiosArgs,
@@ -1224,7 +1369,12 @@ export const ApiReviewsApiFp = function (configuration?: Configuration) {
       orderBy?: string,
       orderType?: GetAllReviewsOrderTypeEnum,
       options?: RawAxiosRequestConfig,
-    ): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ReviewsListResponse>> {
+    ): Promise<
+      (
+        axios?: AxiosInstance,
+        basePath?: string,
+      ) => AxiosPromise<ReviewsListResponse>
+    > {
       const localVarAxiosArgs = await localVarAxiosParamCreator.getAllReviews(
         siteId,
         page,
@@ -1235,7 +1385,9 @@ export const ApiReviewsApiFp = function (configuration?: Configuration) {
       )
       const localVarOperationServerIndex = configuration?.serverIndex ?? 0
       const localVarOperationServerBasePath =
-        operationServerMap['ApiReviewsApi.getAllReviews']?.[localVarOperationServerIndex]?.url
+        operationServerMap['ApiReviewsApi.getAllReviews']?.[
+          localVarOperationServerIndex
+        ]?.url
       return (axios, basePath) =>
         createRequestFunction(
           localVarAxiosArgs,
@@ -1254,11 +1406,14 @@ export const ApiReviewsApiFp = function (configuration?: Configuration) {
     async getCurrentUserReviewForSite(
       siteId: number,
       options?: RawAxiosRequestConfig,
-    ): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<FullReview>> {
-      const localVarAxiosArgs = await localVarAxiosParamCreator.getCurrentUserReviewForSite(
-        siteId,
-        options,
-      )
+    ): Promise<
+      (axios?: AxiosInstance, basePath?: string) => AxiosPromise<FullReview>
+    > {
+      const localVarAxiosArgs =
+        await localVarAxiosParamCreator.getCurrentUserReviewForSite(
+          siteId,
+          options,
+        )
       const localVarOperationServerIndex = configuration?.serverIndex ?? 0
       const localVarOperationServerBasePath =
         operationServerMap['ApiReviewsApi.getCurrentUserReviewForSite']?.[
@@ -1289,7 +1444,10 @@ export const ApiReviewsApiFp = function (configuration?: Configuration) {
       orderType?: GetMyReviewsOrderTypeEnum,
       options?: RawAxiosRequestConfig,
     ): Promise<
-      (axios?: AxiosInstance, basePath?: string) => AxiosPromise<UserReviewsListResponse>
+      (
+        axios?: AxiosInstance,
+        basePath?: string,
+      ) => AxiosPromise<UserReviewsListResponse>
     > {
       const localVarAxiosArgs = await localVarAxiosParamCreator.getMyReviews(
         page,
@@ -1300,7 +1458,9 @@ export const ApiReviewsApiFp = function (configuration?: Configuration) {
       )
       const localVarOperationServerIndex = configuration?.serverIndex ?? 0
       const localVarOperationServerBasePath =
-        operationServerMap['ApiReviewsApi.getMyReviews']?.[localVarOperationServerIndex]?.url
+        operationServerMap['ApiReviewsApi.getMyReviews']?.[
+          localVarOperationServerIndex
+        ]?.url
       return (axios, basePath) =>
         createRequestFunction(
           localVarAxiosArgs,
@@ -1323,7 +1483,9 @@ export const ApiReviewsApiFp = function (configuration?: Configuration) {
       reviewId: string,
       updateReview: UpdateReview,
       options?: RawAxiosRequestConfig,
-    ): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<FullReview>> {
+    ): Promise<
+      (axios?: AxiosInstance, basePath?: string) => AxiosPromise<FullReview>
+    > {
       const localVarAxiosArgs = await localVarAxiosParamCreator.updateReview(
         siteId,
         reviewId,
@@ -1332,7 +1494,9 @@ export const ApiReviewsApiFp = function (configuration?: Configuration) {
       )
       const localVarOperationServerIndex = configuration?.serverIndex ?? 0
       const localVarOperationServerBasePath =
-        operationServerMap['ApiReviewsApi.updateReview']?.[localVarOperationServerIndex]?.url
+        operationServerMap['ApiReviewsApi.updateReview']?.[
+          localVarOperationServerIndex
+        ]?.url
       return (axios, basePath) =>
         createRequestFunction(
           localVarAxiosArgs,
@@ -1366,7 +1530,11 @@ export const ApiReviewsApiFactory = function (
       options?: RawAxiosRequestConfig,
     ): AxiosPromise<FullReview> {
       return localVarFp
-        .createReview(requestParameters.siteId, requestParameters.createReview, options)
+        .createReview(
+          requestParameters.siteId,
+          requestParameters.createReview,
+          options,
+        )
         .then((request) => request(axios, basePath))
     },
     /**
@@ -1381,7 +1549,11 @@ export const ApiReviewsApiFactory = function (
       options?: RawAxiosRequestConfig,
     ): AxiosPromise<void> {
       return localVarFp
-        .deleteReview(requestParameters.siteId, requestParameters.reviewId, options)
+        .deleteReview(
+          requestParameters.siteId,
+          requestParameters.reviewId,
+          options,
+        )
         .then((request) => request(axios, basePath))
     },
     /**
@@ -1545,7 +1717,11 @@ export class ApiReviewsApi extends BaseAPI {
     options?: RawAxiosRequestConfig,
   ) {
     return ApiReviewsApiFp(this.configuration)
-      .createReview(requestParameters.siteId, requestParameters.createReview, options)
+      .createReview(
+        requestParameters.siteId,
+        requestParameters.createReview,
+        options,
+      )
       .then((request) => request(this.axios, this.basePath))
   }
 
@@ -1561,7 +1737,11 @@ export class ApiReviewsApi extends BaseAPI {
     options?: RawAxiosRequestConfig,
   ) {
     return ApiReviewsApiFp(this.configuration)
-      .deleteReview(requestParameters.siteId, requestParameters.reviewId, options)
+      .deleteReview(
+        requestParameters.siteId,
+        requestParameters.reviewId,
+        options,
+      )
       .then((request) => request(this.axios, this.basePath))
   }
 
@@ -1664,7 +1844,9 @@ export type GetMyReviewsOrderTypeEnum =
 /**
  * ApiSitesApi - axios parameter creator
  */
-export const ApiSitesApiAxiosParamCreator = function (configuration?: Configuration) {
+export const ApiSitesApiAxiosParamCreator = function (
+  configuration?: Configuration,
+) {
   return {
     /**
      *
@@ -1690,12 +1872,17 @@ export const ApiSitesApiAxiosParamCreator = function (configuration?: Configurat
         baseOptions = configuration.baseOptions
       }
 
-      const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options }
+      const localVarRequestOptions = {
+        method: 'POST',
+        ...baseOptions,
+        ...options,
+      }
       const localVarHeaderParameter = {} as any
       const localVarQueryParameter = {} as any
 
       setSearchParams(localVarUrlObj, localVarQueryParameter)
-      let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {}
+      let headersFromBaseOptions =
+        baseOptions && baseOptions.headers ? baseOptions.headers : {}
       localVarRequestOptions.headers = {
         ...localVarHeaderParameter,
         ...headersFromBaseOptions,
@@ -1731,12 +1918,17 @@ export const ApiSitesApiAxiosParamCreator = function (configuration?: Configurat
         baseOptions = configuration.baseOptions
       }
 
-      const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options }
+      const localVarRequestOptions = {
+        method: 'GET',
+        ...baseOptions,
+        ...options,
+      }
       const localVarHeaderParameter = {} as any
       const localVarQueryParameter = {} as any
 
       setSearchParams(localVarUrlObj, localVarQueryParameter)
-      let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {}
+      let headersFromBaseOptions =
+        baseOptions && baseOptions.headers ? baseOptions.headers : {}
       localVarRequestOptions.headers = {
         ...localVarHeaderParameter,
         ...headersFromBaseOptions,
@@ -1787,7 +1979,11 @@ export const ApiSitesApiAxiosParamCreator = function (configuration?: Configurat
         baseOptions = configuration.baseOptions
       }
 
-      const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options }
+      const localVarRequestOptions = {
+        method: 'GET',
+        ...baseOptions,
+        ...options,
+      }
       const localVarHeaderParameter = {} as any
       const localVarQueryParameter = {} as any
 
@@ -1836,7 +2032,8 @@ export const ApiSitesApiAxiosParamCreator = function (configuration?: Configurat
       }
 
       setSearchParams(localVarUrlObj, localVarQueryParameter)
-      let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {}
+      let headersFromBaseOptions =
+        baseOptions && baseOptions.headers ? baseOptions.headers : {}
       localVarRequestOptions.headers = {
         ...localVarHeaderParameter,
         ...headersFromBaseOptions,
@@ -1873,7 +2070,11 @@ export const ApiSitesApiAxiosParamCreator = function (configuration?: Configurat
         baseOptions = configuration.baseOptions
       }
 
-      const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options }
+      const localVarRequestOptions = {
+        method: 'GET',
+        ...baseOptions,
+        ...options,
+      }
       const localVarHeaderParameter = {} as any
       const localVarQueryParameter = {} as any
 
@@ -1886,7 +2087,8 @@ export const ApiSitesApiAxiosParamCreator = function (configuration?: Configurat
       }
 
       setSearchParams(localVarUrlObj, localVarQueryParameter)
-      let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {}
+      let headersFromBaseOptions =
+        baseOptions && baseOptions.headers ? baseOptions.headers : {}
       localVarRequestOptions.headers = {
         ...localVarHeaderParameter,
         ...headersFromBaseOptions,
@@ -1926,7 +2128,11 @@ export const ApiSitesApiAxiosParamCreator = function (configuration?: Configurat
         baseOptions = configuration.baseOptions
       }
 
-      const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options }
+      const localVarRequestOptions = {
+        method: 'GET',
+        ...baseOptions,
+        ...options,
+      }
       const localVarHeaderParameter = {} as any
       const localVarQueryParameter = {} as any
 
@@ -1935,7 +2141,8 @@ export const ApiSitesApiAxiosParamCreator = function (configuration?: Configurat
       }
 
       setSearchParams(localVarUrlObj, localVarQueryParameter)
-      let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {}
+      let headersFromBaseOptions =
+        baseOptions && baseOptions.headers ? baseOptions.headers : {}
       localVarRequestOptions.headers = {
         ...localVarHeaderParameter,
         ...headersFromBaseOptions,
@@ -1971,12 +2178,17 @@ export const ApiSitesApiAxiosParamCreator = function (configuration?: Configurat
         baseOptions = configuration.baseOptions
       }
 
-      const localVarRequestOptions = { method: 'DELETE', ...baseOptions, ...options }
+      const localVarRequestOptions = {
+        method: 'DELETE',
+        ...baseOptions,
+        ...options,
+      }
       const localVarHeaderParameter = {} as any
       const localVarQueryParameter = {} as any
 
       setSearchParams(localVarUrlObj, localVarQueryParameter)
-      let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {}
+      let headersFromBaseOptions =
+        baseOptions && baseOptions.headers ? baseOptions.headers : {}
       localVarRequestOptions.headers = {
         ...localVarHeaderParameter,
         ...headersFromBaseOptions,
@@ -2007,11 +2219,16 @@ export const ApiSitesApiFp = function (configuration?: Configuration) {
     async addSiteToFavorites(
       siteId: number,
       options?: RawAxiosRequestConfig,
-    ): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
-      const localVarAxiosArgs = await localVarAxiosParamCreator.addSiteToFavorites(siteId, options)
+    ): Promise<
+      (axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>
+    > {
+      const localVarAxiosArgs =
+        await localVarAxiosParamCreator.addSiteToFavorites(siteId, options)
       const localVarOperationServerIndex = configuration?.serverIndex ?? 0
       const localVarOperationServerBasePath =
-        operationServerMap['ApiSitesApi.addSiteToFavorites']?.[localVarOperationServerIndex]?.url
+        operationServerMap['ApiSitesApi.addSiteToFavorites']?.[
+          localVarOperationServerIndex
+        ]?.url
       return (axios, basePath) =>
         createRequestFunction(
           localVarAxiosArgs,
@@ -2030,14 +2247,19 @@ export const ApiSitesApiFp = function (configuration?: Configuration) {
     async checkIfSiteIsFavorite(
       siteId: number,
       options?: RawAxiosRequestConfig,
-    ): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CheckIfSiteIsFavorite>> {
-      const localVarAxiosArgs = await localVarAxiosParamCreator.checkIfSiteIsFavorite(
-        siteId,
-        options,
-      )
+    ): Promise<
+      (
+        axios?: AxiosInstance,
+        basePath?: string,
+      ) => AxiosPromise<CheckIfSiteIsFavorite>
+    > {
+      const localVarAxiosArgs =
+        await localVarAxiosParamCreator.checkIfSiteIsFavorite(siteId, options)
       const localVarOperationServerIndex = configuration?.serverIndex ?? 0
       const localVarOperationServerBasePath =
-        operationServerMap['ApiSitesApi.checkIfSiteIsFavorite']?.[localVarOperationServerIndex]?.url
+        operationServerMap['ApiSitesApi.checkIfSiteIsFavorite']?.[
+          localVarOperationServerIndex
+        ]?.url
       return (axios, basePath) =>
         createRequestFunction(
           localVarAxiosArgs,
@@ -2076,7 +2298,12 @@ export const ApiSitesApiFp = function (configuration?: Configuration) {
       page?: number,
       perPage?: number,
       options?: RawAxiosRequestConfig,
-    ): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<SitesListResponse>> {
+    ): Promise<
+      (
+        axios?: AxiosInstance,
+        basePath?: string,
+      ) => AxiosPromise<SitesListResponse>
+    > {
       const localVarAxiosArgs = await localVarAxiosParamCreator.getAllSites(
         nameOrDescription,
         city,
@@ -2093,7 +2320,9 @@ export const ApiSitesApiFp = function (configuration?: Configuration) {
       )
       const localVarOperationServerIndex = configuration?.serverIndex ?? 0
       const localVarOperationServerBasePath =
-        operationServerMap['ApiSitesApi.getAllSites']?.[localVarOperationServerIndex]?.url
+        operationServerMap['ApiSitesApi.getAllSites']?.[
+          localVarOperationServerIndex
+        ]?.url
       return (axios, basePath) =>
         createRequestFunction(
           localVarAxiosArgs,
@@ -2114,15 +2343,19 @@ export const ApiSitesApiFp = function (configuration?: Configuration) {
       page: number,
       perPage: number,
       options?: RawAxiosRequestConfig,
-    ): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<SitesListResponse>> {
-      const localVarAxiosArgs = await localVarAxiosParamCreator.getFavoriteSites(
-        page,
-        perPage,
-        options,
-      )
+    ): Promise<
+      (
+        axios?: AxiosInstance,
+        basePath?: string,
+      ) => AxiosPromise<SitesListResponse>
+    > {
+      const localVarAxiosArgs =
+        await localVarAxiosParamCreator.getFavoriteSites(page, perPage, options)
       const localVarOperationServerIndex = configuration?.serverIndex ?? 0
       const localVarOperationServerBasePath =
-        operationServerMap['ApiSitesApi.getFavoriteSites']?.[localVarOperationServerIndex]?.url
+        operationServerMap['ApiSitesApi.getFavoriteSites']?.[
+          localVarOperationServerIndex
+        ]?.url
       return (axios, basePath) =>
         createRequestFunction(
           localVarAxiosArgs,
@@ -2143,7 +2376,9 @@ export const ApiSitesApiFp = function (configuration?: Configuration) {
       siteId: number,
       fingerprint: string,
       options?: RawAxiosRequestConfig,
-    ): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Site>> {
+    ): Promise<
+      (axios?: AxiosInstance, basePath?: string) => AxiosPromise<Site>
+    > {
       const localVarAxiosArgs = await localVarAxiosParamCreator.getSiteById(
         siteId,
         fingerprint,
@@ -2151,7 +2386,9 @@ export const ApiSitesApiFp = function (configuration?: Configuration) {
       )
       const localVarOperationServerIndex = configuration?.serverIndex ?? 0
       const localVarOperationServerBasePath =
-        operationServerMap['ApiSitesApi.getSiteById']?.[localVarOperationServerIndex]?.url
+        operationServerMap['ApiSitesApi.getSiteById']?.[
+          localVarOperationServerIndex
+        ]?.url
       return (axios, basePath) =>
         createRequestFunction(
           localVarAxiosArgs,
@@ -2170,15 +2407,16 @@ export const ApiSitesApiFp = function (configuration?: Configuration) {
     async removeSiteFromFavorites(
       siteId: number,
       options?: RawAxiosRequestConfig,
-    ): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
-      const localVarAxiosArgs = await localVarAxiosParamCreator.removeSiteFromFavorites(
-        siteId,
-        options,
-      )
+    ): Promise<
+      (axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>
+    > {
+      const localVarAxiosArgs =
+        await localVarAxiosParamCreator.removeSiteFromFavorites(siteId, options)
       const localVarOperationServerIndex = configuration?.serverIndex ?? 0
       const localVarOperationServerBasePath =
-        operationServerMap['ApiSitesApi.removeSiteFromFavorites']?.[localVarOperationServerIndex]
-          ?.url
+        operationServerMap['ApiSitesApi.removeSiteFromFavorites']?.[
+          localVarOperationServerIndex
+        ]?.url
       return (axios, basePath) =>
         createRequestFunction(
           localVarAxiosArgs,
@@ -2270,7 +2508,11 @@ export const ApiSitesApiFactory = function (
       options?: RawAxiosRequestConfig,
     ): AxiosPromise<SitesListResponse> {
       return localVarFp
-        .getFavoriteSites(requestParameters.page, requestParameters.perPage, options)
+        .getFavoriteSites(
+          requestParameters.page,
+          requestParameters.perPage,
+          options,
+        )
         .then((request) => request(axios, basePath))
     },
     /**
@@ -2285,7 +2527,11 @@ export const ApiSitesApiFactory = function (
       options?: RawAxiosRequestConfig,
     ): AxiosPromise<Site> {
       return localVarFp
-        .getSiteById(requestParameters.siteId, requestParameters.fingerprint, options)
+        .getSiteById(
+          requestParameters.siteId,
+          requestParameters.fingerprint,
+          options,
+        )
         .then((request) => request(axios, basePath))
     },
     /**
@@ -2449,7 +2695,11 @@ export class ApiSitesApi extends BaseAPI {
     options?: RawAxiosRequestConfig,
   ) {
     return ApiSitesApiFp(this.configuration)
-      .getFavoriteSites(requestParameters.page, requestParameters.perPage, options)
+      .getFavoriteSites(
+        requestParameters.page,
+        requestParameters.perPage,
+        options,
+      )
       .then((request) => request(this.axios, this.basePath))
   }
 
@@ -2465,7 +2715,11 @@ export class ApiSitesApi extends BaseAPI {
     options?: RawAxiosRequestConfig,
   ) {
     return ApiSitesApiFp(this.configuration)
-      .getSiteById(requestParameters.siteId, requestParameters.fingerprint, options)
+      .getSiteById(
+        requestParameters.siteId,
+        requestParameters.fingerprint,
+        options,
+      )
       .then((request) => request(this.axios, this.basePath))
   }
 
@@ -2501,7 +2755,9 @@ export type GetAllSitesOrderByEnum =
 /**
  * ApiTagsApi - axios parameter creator
  */
-export const ApiTagsApiAxiosParamCreator = function (configuration?: Configuration) {
+export const ApiTagsApiAxiosParamCreator = function (
+  configuration?: Configuration,
+) {
   return {
     /**
      *
@@ -2524,7 +2780,11 @@ export const ApiTagsApiAxiosParamCreator = function (configuration?: Configurati
         baseOptions = configuration.baseOptions
       }
 
-      const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options }
+      const localVarRequestOptions = {
+        method: 'GET',
+        ...baseOptions,
+        ...options,
+      }
       const localVarHeaderParameter = {} as any
       const localVarQueryParameter = {} as any
 
@@ -2537,7 +2797,8 @@ export const ApiTagsApiAxiosParamCreator = function (configuration?: Configurati
       }
 
       setSearchParams(localVarUrlObj, localVarQueryParameter)
-      let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {}
+      let headersFromBaseOptions =
+        baseOptions && baseOptions.headers ? baseOptions.headers : {}
       localVarRequestOptions.headers = {
         ...localVarHeaderParameter,
         ...headersFromBaseOptions,
@@ -2570,11 +2831,22 @@ export const ApiTagsApiFp = function (configuration?: Configuration) {
       page?: number,
       perPage?: number,
       options?: RawAxiosRequestConfig,
-    ): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<TagsListResponse>> {
-      const localVarAxiosArgs = await localVarAxiosParamCreator.getAllTags(page, perPage, options)
+    ): Promise<
+      (
+        axios?: AxiosInstance,
+        basePath?: string,
+      ) => AxiosPromise<TagsListResponse>
+    > {
+      const localVarAxiosArgs = await localVarAxiosParamCreator.getAllTags(
+        page,
+        perPage,
+        options,
+      )
       const localVarOperationServerIndex = configuration?.serverIndex ?? 0
       const localVarOperationServerBasePath =
-        operationServerMap['ApiTagsApi.getAllTags']?.[localVarOperationServerIndex]?.url
+        operationServerMap['ApiTagsApi.getAllTags']?.[
+          localVarOperationServerIndex
+        ]?.url
       return (axios, basePath) =>
         createRequestFunction(
           localVarAxiosArgs,

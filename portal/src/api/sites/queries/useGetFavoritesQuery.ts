@@ -1,8 +1,10 @@
-import type { MaybeRefOrGetter } from 'vue'
 import type { ApiSitesApiGetFavoriteSitesRequest } from '@/api/_generated'
+import type { MaybeRefOrGetter } from 'vue'
 
 import { toValue } from 'vue'
+
 import { useQuery } from '@tanstack/vue-query'
+
 import { sitesApi } from '@/api'
 import { getCurrentUserQueryKey } from '@/api/auth'
 import { useAuthStore } from '@/stores'

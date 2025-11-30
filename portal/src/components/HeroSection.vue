@@ -1,10 +1,14 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+
 import { useRouter } from 'vue-router'
-import { Search, ChevronDown } from 'lucide-vue-next' //para el CTA
-import Text from './Text.vue'
-import { Input } from '@/components/ui/input/index'
+
+import { ChevronDown, Search } from 'lucide-vue-next' //para el CTA
+
 import { Button } from '@/components/ui/button/index'
+import { Input } from '@/components/ui/input/index'
+
+import Text from './Text.vue'
 
 const router = useRouter()
 const searchTerm = ref('')
@@ -39,7 +43,9 @@ function scrollToHighlights() {
       ></div>
     </div>
 
-    <div class="relative z-10 flex flex-col items-center justify-center grow text-white">
+    <div
+      class="relative z-10 flex flex-col items-center justify-center grow text-white"
+    >
       <Text variant="h3" class="mb-2 text-primary/80">histori.ar</Text>
       <Text
         variant="h1"
@@ -47,8 +53,12 @@ function scrollToHighlights() {
       >
         conocé nuestra historia
       </Text>
-      <Text variant="h4" class="text-center mb-10 max-w-2xl text-gray-300 font-light text-balance">
-        Explora sitios históricos, y descubri las maravillas que guarda el pasado de nuestro país
+      <Text
+        variant="h4"
+        class="text-center mb-10 max-w-2xl text-gray-300 font-light text-balance"
+      >
+        Explora sitios históricos, y descubri las maravillas que guarda el
+        pasado de nuestro país
       </Text>
 
       <div class="flex items-center space-x-2 w-full max-w-xl">
@@ -59,7 +69,11 @@ function scrollToHighlights() {
           class="h-14 text-lg border-white/50 backdrop-blur-xs shadow-lg"
           @keyup.enter="handleSearch"
         />
-        <Button @click="handleSearch" class="h-14 w-14 bg-primary" aria-label="Buscar">
+        <Button
+          @click="handleSearch"
+          class="h-14 w-14 bg-primary"
+          aria-label="Buscar"
+        >
           <Search class="h-6 w-6" />
         </Button>
       </div>

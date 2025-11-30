@@ -1,5 +1,9 @@
-import { ref, watch, type Ref } from 'vue'
-import { useRoute, useRouter, type LocationQueryValue } from 'vue-router'
+import type { Ref } from 'vue'
+import type { LocationQueryValue } from 'vue-router'
+
+import { ref, watch } from 'vue'
+
+import { useRoute, useRouter } from 'vue-router'
 
 export type QueryParamParser<T> = {
   toQuery: (value: T) => string | string[] | undefined
@@ -42,7 +46,9 @@ export function useQueryParams<T extends Record<string, any>>(
   /**
    * Parsea los query params de la URL al estado
    */
-  function parseFromQuery(query: Record<string, LocationQueryValue | LocationQueryValue[]>): T {
+  function parseFromQuery(
+    query: Record<string, LocationQueryValue | LocationQueryValue[]>,
+  ): T {
     const parsed = {} as T
 
     for (const key in schema) {
@@ -56,7 +62,9 @@ export function useQueryParams<T extends Record<string, any>>(
   /**
    * Convierte el estado actual a query params
    */
-  function toQueryObject(values: T = state.value): Record<string, string | string[]> {
+  function toQueryObject(
+    values: T = state.value,
+  ): Record<string, string | string[]> {
     const query: Record<string, string | string[]> = {}
 
     for (const key in schema) {
@@ -163,7 +171,9 @@ export const queryParsers = {
   /**
    * Parser para números
    */
-  number: (defaultValue: number | null = null): QueryParamParser<number | null> => ({
+  number: (
+    defaultValue: number | null = null,
+  ): QueryParamParser<number | null> => ({
     toQuery: (value) => (value !== null ? value.toString() : undefined),
     fromQuery: (value) => {
       const str = Array.isArray(value) ? value[0] : value
@@ -176,7 +186,9 @@ export const queryParsers = {
   /**
    * Parser para números flotantes
    */
-  float: (defaultValue: number | null = null): QueryParamParser<number | null> => ({
+  float: (
+    defaultValue: number | null = null,
+  ): QueryParamParser<number | null> => ({
     toQuery: (value) => (value !== null ? value.toString() : undefined),
     fromQuery: (value) => {
       const str = Array.isArray(value) ? value[0] : value
@@ -201,7 +213,8 @@ export const queryParsers = {
    * Parser para arrays de números
    */
   numberArray: (defaultValue: number[] = []): QueryParamParser<number[]> => ({
-    toQuery: (value) => (value.length > 0 ? value.map((v) => v.toString()) : undefined),
+    toQuery: (value) =>
+      value.length > 0 ? value.map((v) => v.toString()) : undefined,
     fromQuery: (value) => {
       if (!value) return defaultValue
       const arr = Array.isArray(value) ? value : [value]
@@ -227,7 +240,10 @@ export const queryParsers = {
   /**
    * Parser para enums
    */
-  enum: <T extends string>(enumValues: readonly T[], defaultValue: T): QueryParamParser<T> => ({
+  enum: <T extends string>(
+    enumValues: readonly T[],
+    defaultValue: T,
+  ): QueryParamParser<T> => ({
     toQuery: (value) => (value !== defaultValue ? value : undefined),
     fromQuery: (value) => {
       const str = Array.isArray(value) ? value[0] : value
@@ -241,7 +257,9 @@ export const queryParsers = {
    */
   custom: <T>(
     serialize: (value: T) => string | string[] | undefined,
-    deserialize: (value: LocationQueryValue | LocationQueryValue[] | undefined) => T,
+    deserialize: (
+      value: LocationQueryValue | LocationQueryValue[] | undefined,
+    ) => T,
   ): QueryParamParser<T> => ({
     toQuery: serialize,
     fromQuery: deserialize,

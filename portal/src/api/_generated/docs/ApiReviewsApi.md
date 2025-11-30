@@ -131,7 +131,13 @@ let perPage: number // (optional) (default to 10)
 let orderBy: string // (optional) (default to 'created_at')
 let orderType: 'asc' | 'desc' // (optional) (default to 'desc')
 
-const { status, data } = await apiInstance.getAllReviews(siteId, page, perPage, orderBy, orderType)
+const { status, data } = await apiInstance.getAllReviews(
+  siteId,
+  page,
+  perPage,
+  orderBy,
+  orderType,
+)
 ```
 
 ### Parameters
@@ -236,7 +242,12 @@ let perPage: number // (optional) (default to 10)
 let orderBy: string // (optional) (default to 'created_at')
 let orderType: 'asc' | 'desc' // (optional) (default to 'desc')
 
-const { status, data } = await apiInstance.getMyReviews(page, perPage, orderBy, orderType)
+const { status, data } = await apiInstance.getMyReviews(
+  page,
+  perPage,
+  orderBy,
+  orderType,
+)
 ```
 
 ### Parameters
@@ -290,7 +301,11 @@ let siteId: number // (default to undefined)
 let reviewId: string // (default to undefined)
 let updateReview: UpdateReview //
 
-const { status, data } = await apiInstance.updateReview(siteId, reviewId, updateReview)
+const { status, data } = await apiInstance.updateReview(
+  siteId,
+  reviewId,
+  updateReview,
+)
 ```
 
 ### Parameters

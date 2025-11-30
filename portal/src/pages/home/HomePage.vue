@@ -1,8 +1,8 @@
 <script setup lang="ts">
+import { useGetAllSitesQuery, useGetFavoriteSitesQuery } from '@/api/sites'
+import ContentSection from '@/components/ContentSection.vue'
 import HeroSection from '@/components/HeroSection.vue'
 import Text from '@/components/Text.vue'
-import ContentSection from '@/components/ContentSection.vue'
-import { useGetAllSitesQuery, useGetFavoriteSitesQuery } from '@/api/sites'
 import { loginWithRedirectTo } from '@/composables/useGoogleAuthWithRedirect'
 import { useAuthStore } from '@/stores'
 
@@ -38,13 +38,19 @@ const favorites = useGetFavoriteSitesQuery({ perPage: 10, page: 1 })
     <ContentSection
       title="Más visitados"
       :sites="mostViewed"
-      :view-all-route="{ name: 'sites.index', query: { orderBy: 'most_viewed' } }"
+      :view-all-route="{
+        name: 'sites.index',
+        query: { orderBy: 'most_viewed' },
+      }"
     />
 
     <ContentSection
       title="Mejor puntuados"
       :sites="betterRating"
-      :view-all-route="{ name: 'sites.index', query: { orderBy: 'rating-5-1' } }"
+      :view-all-route="{
+        name: 'sites.index',
+        query: { orderBy: 'rating-5-1' },
+      }"
     />
 
     <div id="favorites">
@@ -55,7 +61,9 @@ const favorites = useGetFavoriteSitesQuery({ perPage: 10, page: 1 })
         :view-all-route="{ name: 'sites.index', query: { favorites: 'true' } }"
       />
       <section v-else-if="!authStore.isFetchingUser" class="mb-10">
-        <Text variant="h3" class="mb-4 text-2xl font-semibold"> Tus favoritos </Text>
+        <Text variant="h3" class="mb-4 text-2xl font-semibold">
+          Tus favoritos
+        </Text>
         <div class="border rounded-xl px-6 py-8 bg-card">
           <Text as="p" variant="h4" class="font-normal">
             <a

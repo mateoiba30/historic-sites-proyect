@@ -21,10 +21,14 @@
       </div>
 
       <!-- Título estilo /home -->
-      <h1 class="text-4xl font-semibold tracking-tight mb-4">Portal en Mantenimiento</h1>
+      <h1 class="text-4xl font-semibold tracking-tight mb-4">
+        Portal en Mantenimiento
+      </h1>
 
       <!-- Mensaje -->
-      <p class="text-muted-foreground text-lg leading-relaxed mb-10 whitespace-pre-wrap">
+      <p
+        class="text-muted-foreground text-lg leading-relaxed mb-10 whitespace-pre-wrap"
+      >
         {{ message }}
       </p>
 

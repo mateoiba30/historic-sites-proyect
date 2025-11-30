@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import type { Tag } from '@/api/_generated'
+
 import { useRouter } from 'vue-router'
+
 import Text from '../Text.vue'
 
 defineProps<{

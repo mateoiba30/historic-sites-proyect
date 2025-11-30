@@ -1,8 +1,10 @@
-import type { MaybeRefOrGetter } from 'vue'
 import type { ApiReviewsApiGetAllReviewsRequest } from '@/api/_generated'
+import type { MaybeRefOrGetter } from 'vue'
 
 import { toValue } from 'vue'
+
 import { useQuery } from '@tanstack/vue-query'
+
 import { reviewsApi } from '@/api'
 import { getSiteByIdQueryKey } from '@/api/sites/queries/useGetSiteByIdQuery'
 

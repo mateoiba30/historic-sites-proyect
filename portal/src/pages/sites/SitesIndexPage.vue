@@ -1,7 +1,9 @@
 <template>
   <div class="w-full">
     <div class="flex justify-center w-full">
-      <div class="flex flex-col items-center space-y-4 w-full max-w-6xl mt-4 px-4">
+      <div
+        class="flex flex-col items-center space-y-4 w-full max-w-6xl mt-4 px-4"
+      >
         <!-- FILTROS -->
         <SitesFilters :sites="mapSites" />
 
@@ -19,12 +21,12 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch } from 'vue'
-import { useSitesFilters } from '@/composables/useSitesFilters'
-import { useGetAllSitesQuery } from '@/api/sites/queries'
+import { computed, ref, watch } from 'vue'
 
+import { useGetAllSitesQuery } from '@/api/sites/queries'
 import SitesFilters from '@/components/sites/SitesFilters.vue'
 import SitesGrid from '@/components/sites/SitesGrid.vue'
+import { useSitesFilters } from '@/composables/useSitesFilters'
 
 // FILTROS
 const filters = useSitesFilters()
@@ -53,10 +55,14 @@ watch(
   { deep: true },
 )
 
-const totalItems = computed(() => (sitesQuery.data)?.value?.meta?.total ?? 0)
-const perPageValue = computed(() => (sitesQuery.data)?.value?.meta?.per_page ?? perPage)
+const totalItems = computed(() => sitesQuery.data?.value?.meta?.total ?? 0)
+const perPageValue = computed(
+  () => sitesQuery.data?.value?.meta?.per_page ?? perPage,
+)
 const totalPages = computed(() =>
-  perPageValue.value > 0 ? Math.max(1, Math.ceil(totalItems.value / perPageValue.value)) : 1,
+  perPageValue.value > 0
+    ? Math.max(1, Math.ceil(totalItems.value / perPageValue.value))
+    : 1,
 )
 
 // Sitios para el mapa: solo los 24 sitios de la página actual (paginados)

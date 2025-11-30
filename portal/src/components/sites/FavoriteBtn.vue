@@ -1,14 +1,18 @@
 <script setup lang="ts">
 import type { Site } from '@/api/_generated'
+
+import { computed } from 'vue'
+
+import { Heart } from 'lucide-vue-next'
+
+import { Button } from '@/components/ui/button'
+import { Spinner } from '@/components/ui/spinner'
+
 import {
   useAddSiteToFavoritesMutation,
   useCheckIfSiteIsFavoriteQuery,
   useRemoveSiteFromFavoritesMutation,
 } from '@/api/sites'
-import { Button } from '@/components/ui/button'
-import { Heart } from 'lucide-vue-next'
-import { Spinner } from '../ui/spinner'
-import { computed } from 'vue'
 import { useGoogleAuthWithRedirect } from '@/composables/useGoogleAuthWithRedirect'
 import { useAuthStore } from '@/stores'
 
@@ -17,13 +21,17 @@ const props = defineProps<{
 }>()
 
 const authStore = useAuthStore()
-const { data, isLoading, isEnabled } = useCheckIfSiteIsFavoriteQuery(() => props.site.id)
+const { data, isLoading, isEnabled } = useCheckIfSiteIsFavoriteQuery(
+  () => props.site.id,
+)
 const addStiteToFavoritesMutation = useAddSiteToFavoritesMutation()
 const removeSiteFromFavoritesMutation = useRemoveSiteFromFavoritesMutation()
 
 const { loginWithRedirectToCurrentPath } = useGoogleAuthWithRedirect()
 
-const isFavorite = computed(() => isEnabled.value && !isLoading.value && data.value === true)
+const isFavorite = computed(
+  () => isEnabled.value && !isLoading.value && data.value === true,
+)
 
 function handleClick() {
   if (authStore.isFetchingUser) return

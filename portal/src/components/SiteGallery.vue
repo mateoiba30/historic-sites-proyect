@@ -1,20 +1,29 @@
 <script setup lang="ts">
+import type { SiteImage } from '@/api/_generated'
+import type { CarouselApi } from '@/components/ui/carousel'
+
 import { computed, ref, watch } from 'vue'
-import { Carousel, CarouselContent, CarouselItem, type CarouselApi } from '@/components/ui/carousel'
+
+import { Info, Maximize } from 'lucide-vue-next'
+
 import { Button } from '@/components/ui/button'
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+} from '@/components/ui/carousel'
 import {
   Dialog,
   DialogClose,
   DialogContent,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-  DialogFooter,
 } from '@/components/ui/dialog'
+
 import { cn } from '@/lib/utils'
-import type { SiteImage } from '@/api/_generated'
 import Text from './Text.vue'
-import { Info, Maximize } from 'lucide-vue-next'
 
 const props = defineProps<{
   images: SiteImage[]
@@ -85,7 +94,9 @@ const sortedImages = computed(() => {
     >
       <CarouselContent>
         <CarouselItem v-for="(image, i) in sortedImages" :key="i">
-          <div class="relative w-full aspect-video overflow-hidden rounded-lg bg-muted">
+          <div
+            class="relative w-full aspect-video overflow-hidden rounded-lg bg-muted"
+          >
             <img
               :src="image.image_url"
               :alt="image.title || `Imagen ${i + 1} del sitio`"
@@ -105,7 +116,9 @@ const sortedImages = computed(() => {
                   </DialogHeader>
 
                   <Text v-if="image.description">{{ image.description }}</Text>
-                  <Text v-else variant="muted">Esta imagen no tiene descripción</Text>
+                  <Text v-else variant="muted"
+                    >Esta imagen no tiene descripción</Text
+                  >
 
                   <DialogFooter>
                     <DialogClose as-child>

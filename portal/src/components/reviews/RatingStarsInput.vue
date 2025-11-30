@@ -1,6 +1,7 @@
 <script setup lang="ts">
+import { computed, ref } from 'vue'
+
 import { Star } from 'lucide-vue-next'
-import { ref, computed } from 'vue'
 
 const props = withDefaults(
   defineProps<{
@@ -44,12 +45,18 @@ function handleStarClick(i: number) {
 </script>
 
 <template>
-  <div class="relative max-w-fit cursor-pointer" @mouseleave="!disabled && (hoverRating = 0)">
+  <div
+    class="relative max-w-fit cursor-pointer"
+    @mouseleave="!disabled && (hoverRating = 0)"
+  >
     <div class="flex space-x-0.5">
       <Star
         v-for="i in 5"
         :key="i"
-        :class="[starSizeClass, 'text-primary/20 transition-colors duration-200']"
+        :class="[
+          starSizeClass,
+          'text-primary/20 transition-colors duration-200',
+        ]"
         @mouseenter="!disabled && (hoverRating = i)"
         @click="handleStarClick(i)"
       />
@@ -60,7 +67,11 @@ function handleStarClick(i: number) {
       :style="{ width: `${(displayRating * 100) / 5}%` }"
     >
       <div class="flex space-x-0.5 w-max">
-        <Star v-for="i in 5" :key="i" :class="[starSizeClass, 'fill-amber-500 text-amber-500']" />
+        <Star
+          v-for="i in 5"
+          :key="i"
+          :class="[starSizeClass, 'fill-amber-500 text-amber-500']"
+        />
       </div>
     </div>
   </div>

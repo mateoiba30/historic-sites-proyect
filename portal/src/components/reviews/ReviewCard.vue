@@ -1,16 +1,14 @@
 <script setup lang="ts">
+import type { FullReview, PartialReview } from '@/api/_generated'
+
 import { computed, ref } from 'vue'
-import { FullReviewStatusEnum, type FullReview, type PartialReview } from '@/api/_generated'
-import { Card, CardContent } from '@/components/ui/card'
-import Text from '../Text.vue'
-import RatingStars from './RatingStars.vue'
-import SimpleLoader from '../SimpleLoader.vue'
-import ReviewStatusBadge from './ReviewStatusBadge.vue'
-import { useAuthStore } from '@/stores'
-import { Button } from '@/components/ui/button'
-import { Trash2, Pencil } from 'lucide-vue-next'
-import { useDeleteReviewMutation, useUpdateReviewMutation } from '@/api/reviews'
+
 import { toast } from 'vue-sonner'
+
+import { Pencil, Trash2 } from 'lucide-vue-next'
+
+import { Button } from '@/components/ui/button'
+import { Card, CardContent } from '@/components/ui/card'
 import {
   Dialog,
   DialogContent,
@@ -19,11 +17,19 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
+import { Spinner } from '@/components/ui/spinner'
+import { Textarea } from '@/components/ui/textarea'
+
+import { FullReviewStatusEnum } from '@/api/_generated'
+import { useDeleteReviewMutation, useUpdateReviewMutation } from '@/api/reviews'
+import { useAuthStore } from '@/stores'
+import SimpleLoader from '../SimpleLoader.vue'
+import Text from '../Text.vue'
+import RatingStars from './RatingStars.vue'
 import RatingStarsInput from './RatingStarsInput.vue'
-import { Spinner } from '../ui/spinner'
+import ReviewStatusBadge from './ReviewStatusBadge.vue'
 
 interface UserReviewCard {
   variant: 'current-user'
@@ -60,10 +66,15 @@ const formattedDate = computed(() => {
 
 const isMe = computed(() => {
   if (props.variant === 'current-user') return true
-  return authStore.currentUser?.id && author.value?.id === authStore.currentUser.id
+  return (
+    authStore.currentUser?.id && author.value?.id === authStore.currentUser.id
+  )
 })
 
-function isFullReview(review: Props['review'], variant: string): review is FullReview {
+function isFullReview(
+  review: Props['review'],
+  variant: string,
+): review is FullReview {
   return variant === 'current-user'
 }
 
@@ -77,7 +88,10 @@ const ratingError = ref('')
 const contentError = ref('')
 
 const handleEditClick = () => {
-  if (props.variant === 'current-user' && isFullReview(props.review, props.variant)) {
+  if (
+    props.variant === 'current-user' &&
+    isFullReview(props.review, props.variant)
+  ) {
     editRating.value = props.review.rating
     editContent.value = props.review.content
     ratingError.value = ''
@@ -87,7 +101,11 @@ const handleEditClick = () => {
 }
 
 const handleSaveEdit = () => {
-  if (props.variant !== 'current-user' || !isFullReview(props.review, props.variant)) return
+  if (
+    props.variant !== 'current-user' ||
+    !isFullReview(props.review, props.variant)
+  )
+    return
 
   // Validaciones
   ratingError.value = ''
@@ -120,7 +138,10 @@ const handleSaveEdit = () => {
 }
 
 const handleDeleteClick = () => {
-  if (props.variant === 'current-user' && isFullReview(props.review, props.variant)) {
+  if (
+    props.variant === 'current-user' &&
+    isFullReview(props.review, props.variant)
+  ) {
     toast('¿Estás seguro de eliminar esta reseña?', {
       description: 'Esta acción no se puede deshacer.',
       action: {
@@ -152,21 +173,27 @@ const handleDeleteClick = () => {
 
             <template v-else-if="author">
               {{ author.first_name }} {{ author.last_name }}
-              <Text v-if="isMe" as="span" variant="muted" class="ml-1"> (tú) </Text>
+              <Text v-if="isMe" as="span" variant="muted" class="ml-1">
+                (tú)
+              </Text>
             </template>
 
             <template v-else> Usuario desconocido </template>
           </Text>
           <div class="flex items-center gap-2">
             <Text variant="muted-sm">{{ formattedDate }}</Text>
-            <div v-if="props.variant === 'current-user'" class="flex items-center gap-1">
+            <div
+              v-if="props.variant === 'current-user'"
+              class="flex items-center gap-1"
+            >
               <Button
                 variant="ghost"
                 size="icon-sm"
                 class="h-6 w-6 text-muted-foreground hover:text-primary"
                 @click="handleEditClick"
                 :disabled="
-                  updateReviewMutation.isPending.value || deleteReviewMutation.isPending.value
+                  updateReviewMutation.isPending.value ||
+                  deleteReviewMutation.isPending.value
                 "
               >
                 <Pencil class="h-4 w-4" />
@@ -177,7 +204,8 @@ const handleDeleteClick = () => {
                 class="h-6 w-6 text-muted-foreground hover:text-destructive"
                 @click="handleDeleteClick"
                 :disabled="
-                  updateReviewMutation.isPending.value || deleteReviewMutation.isPending.value
+                  updateReviewMutation.isPending.value ||
+                  deleteReviewMutation.isPending.value
                 "
               >
                 <Trash2 class="h-4 w-4" />
@@ -268,7 +296,10 @@ const handleDeleteClick = () => {
           >
             Cancelar
           </Button>
-          <Button @click="handleSaveEdit" :disabled="updateReviewMutation.isPending.value">
+          <Button
+            @click="handleSaveEdit"
+            :disabled="updateReviewMutation.isPending.value"
+          >
             <Spinner v-if="updateReviewMutation.isPending.value" />
             Guardar cambios
           </Button>

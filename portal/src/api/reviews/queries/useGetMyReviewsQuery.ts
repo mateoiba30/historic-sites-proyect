@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/vue-query'
+
 import { reviewsApi } from '@/api'
 import { getCurrentUserQueryKey } from '@/api/auth'
 import { useAuthStore } from '@/stores'

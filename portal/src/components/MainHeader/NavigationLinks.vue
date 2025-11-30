@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import { markRaw } from 'vue'
-import {
-  NavigationMenu,
-  NavigationMenuList,
-  NavigationMenuItem,
-  NavigationMenuLink,
-} from '../ui/navigation-menu'
 
 import { RouterLink } from 'vue-router'
+
+import {
+  NavigationMenu,
+  NavigationMenuItem,
+  NavigationMenuLink,
+  NavigationMenuList,
+} from '@/components/ui/navigation-menu'
 
 const links = [
   { to: 'home', value: 'Inicio' },

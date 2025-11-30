@@ -1,7 +1,9 @@
 import { computed, watch } from 'vue'
+
 import { defineStore } from 'pinia'
-import { useGetUserQuery, useLogoutMutation } from '@/api/auth'
 import { useRouter } from 'vue-router'
+
+import { useGetUserQuery, useLogoutMutation } from '@/api/auth'
 
 export const useAuthStore = defineStore('auth', () => {
   const router = useRouter()

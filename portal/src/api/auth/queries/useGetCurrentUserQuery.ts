@@ -1,6 +1,8 @@
 import type { AxiosError } from 'axios'
-import { authApi } from '@/api'
+
 import { useQuery } from '@tanstack/vue-query'
+
+import { authApi } from '@/api'
 
 // `getCurrentUserQueryKey` se usa para invalidar y eliminar la caché de todas
 // las queries que dependen del usuario actual. El problema es que al hacer eso

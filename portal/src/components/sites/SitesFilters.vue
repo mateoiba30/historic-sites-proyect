@@ -11,7 +11,9 @@
         />
       </div>
 
-      <Button @click="filters.applyFilters()" variant="default" size="default"> Buscar </Button>
+      <Button @click="filters.applyFilters()" variant="default" size="default">
+        Buscar
+      </Button>
     </div>
 
     <!-- Selectores -->
@@ -24,7 +26,9 @@
           class="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs transition-[color,box-shadow] outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-50"
         >
           <option :value="null">Todas</option>
-          <option v-for="prov in provinces" :key="prov.id" :value="prov.id">{{ prov.name }}</option>
+          <option v-for="prov in provinces" :key="prov.id" :value="prov.id">
+            {{ prov.name }}
+          </option>
         </select>
       </div>
 
@@ -46,7 +50,9 @@
           class="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs transition-[color,box-shadow] outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-50"
         >
           <option :value="null">Todos</option>
-          <option v-for="tag in tags" :key="tag.id" :value="tag.id">{{ tag.name }}</option>
+          <option v-for="tag in tags" :key="tag.id" :value="tag.id">
+            {{ tag.name }}
+          </option>
         </select>
       </div>
 
@@ -61,12 +67,18 @@
           />
           <Text
             variant="muted-sm"
-            :class="authStore.isAuthenticated ? '' : 'opacity-50 cursor-not-allowed'"
+            :class="
+              authStore.isAuthenticated ? '' : 'opacity-50 cursor-not-allowed'
+            "
           >
             Solo favoritos
           </Text>
         </div>
-        <Text v-if="!authStore.isAuthenticated" variant="muted-sm" class="text-xs italic">
+        <Text
+          v-if="!authStore.isAuthenticated"
+          variant="muted-sm"
+          class="text-xs italic"
+        >
           Inicia sesión para usar esta función
         </Text>
       </div>
@@ -123,7 +135,10 @@
         class="w-full px-4 py-3 flex items-center justify-between bg-muted/30 hover:bg-muted/50 transition-colors"
       >
         <Text variant="p" class="font-medium">Mapa de ubicación</Text>
-        <ChevronDown v-if="!isMapExpanded" class="w-5 h-5 text-muted-foreground" />
+        <ChevronDown
+          v-if="!isMapExpanded"
+          class="w-5 h-5 text-muted-foreground"
+        />
         <ChevronUp v-else class="w-5 h-5 text-muted-foreground" />
       </button>
 
@@ -134,20 +149,25 @@
         >
           <Text variant="muted-sm" class="text-blue-800 dark:text-blue-200">
             <template v-if="selectedLat !== null && selectedLon !== null">
-              Selecciona una ubicación en el mapa y ajusta el radio de búsqueda. El radio por
-              defecto es <strong>10 km</strong>.
+              Selecciona una ubicación en el mapa y ajusta el radio de búsqueda.
+              El radio por defecto es <strong>10 km</strong>.
             </template>
             <template v-else>
-              Haz clic en el mapa para seleccionar una ubicación. Se aplicará un radio de búsqueda
-              por defecto de <strong>10 km</strong>.
+              Haz clic en el mapa para seleccionar una ubicación. Se aplicará un
+              radio de búsqueda por defecto de <strong>10 km</strong>.
             </template>
           </Text>
         </div>
 
         <!-- Control de radio -->
-        <div v-if="selectedLat !== null && selectedLon !== null" class="flex items-end gap-3">
+        <div
+          v-if="selectedLat !== null && selectedLon !== null"
+          class="flex items-end gap-3"
+        >
           <div class="flex-1 min-w-[150px]">
-            <Text variant="muted-sm" class="block mb-2">Radio de búsqueda (km)</Text>
+            <Text variant="muted-sm" class="block mb-2"
+              >Radio de búsqueda (km)</Text
+            >
             <Input
               v-model.number="selectedRadius"
               type="number"
@@ -155,11 +175,17 @@
               max="100"
               step="1"
               placeholder="10"
-              :class="radiusError ? 'border-red-500 focus-visible:border-red-500' : ''"
+              :class="
+                radiusError ? 'border-red-500 focus-visible:border-red-500' : ''
+              "
               @keyup.enter="handleRadiusEnter"
               @blur="validateRadius"
             />
-            <Text v-if="radiusError" variant="muted-sm" class="text-red-500 mt-1">
+            <Text
+              v-if="radiusError"
+              variant="muted-sm"
+              class="text-red-500 mt-1"
+            >
               {{ radiusError }}
             </Text>
           </div>
@@ -190,17 +216,21 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch, nextTick } from 'vue'
+import type { Site } from '@/api/_generated'
+
+import { computed, nextTick, ref, watch } from 'vue'
+
 import { ChevronDown, ChevronUp } from 'lucide-vue-next'
-import { useSitesFilters } from '@/composables/useSitesFilters'
+
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+
 import { useGetAllProvincesQuery } from '@/api/provinces/queries'
 import { useGetAllTagsQuery } from '@/api/tags/queries'
-import { useAuthStore } from '@/stores'
-import { Input } from '@/components/ui/input'
-import { Button } from '@/components/ui/button'
-import Text from '@/components/Text.vue'
 import SiteMap from '@/components/sites/SiteMap.vue'
-import type { Site } from '@/api/_generated'
+import Text from '@/components/Text.vue'
+import { useSitesFilters } from '@/composables/useSitesFilters'
+import { useAuthStore } from '@/stores'
 
 const props = defineProps<{
   sites?: Site[]
@@ -225,7 +255,11 @@ const mapSites = ref<Site[]>([])
 // Filtrar sitios que tienen coordenadas válidas para mostrar en el mapa
 const sitesWithCoordinates = computed(() => {
   return mapSites.value.filter(
-    (site) => site.lat != null && site.lon != null && !isNaN(site.lat) && !isNaN(site.lon),
+    (site) =>
+      site.lat != null &&
+      site.lon != null &&
+      !isNaN(site.lat) &&
+      !isNaN(site.lon),
   )
 })
 
@@ -257,7 +291,8 @@ const selectedRadius = computed({
       return
     }
 
-    const numValue = typeof value === 'number' ? value : parseFloat(String(value))
+    const numValue =
+      typeof value === 'number' ? value : parseFloat(String(value))
     if (!isNaN(numValue) && numValue > 0) {
       // Validar que no exceda el máximo
       if (numValue > MAX_RADIUS) {

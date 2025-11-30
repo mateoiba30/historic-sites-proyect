@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import Text from '@/components/Text.vue'
 import type { Site } from '@/api/_generated'
-import StatusBadge from './StatusBadge.vue'
+
+import Text from '@/components/Text.vue'
 import FavoriteBtn from './FavoriteBtn.vue'
+import StatusBadge from './StatusBadge.vue'
 
 defineProps<{
   site: Site
@@ -18,6 +19,8 @@ defineProps<{
   </div>
   <div class="flex items-center gap-2 flex-wrap-reverse">
     <StatusBadge :status="site.conservation_status" />
-    <Text variant="muted" class="inline"> {{ site.city }}, {{ site.province }} </Text>
+    <Text variant="muted" class="inline">
+      {{ site.city }}, {{ site.province }}
+    </Text>
   </div>
 </template>

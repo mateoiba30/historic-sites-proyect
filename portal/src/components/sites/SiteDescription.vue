@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+
 import { Button } from '@/components/ui/button'
+
 import Text from '@/components/Text.vue'
 
 interface Props {
@@ -28,7 +30,11 @@ const showFullDescription = ref(false)
         class="p-0 h-auto text-sm text-primary/50"
         @click="showFullDescription = !showFullDescription"
       >
-        {{ showFullDescription ? 'Ver descripción breve' : 'Ver descripción completa' }}
+        {{
+          showFullDescription
+            ? 'Ver descripción breve'
+            : 'Ver descripción completa'
+        }}
       </Button>
     </div>
   </section>

@@ -8,8 +8,10 @@ const props = defineProps<{
 }>()
 
 const statusClasses: Record<FullReviewStatusEnum, string> = {
-  APPROVED: 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border-emerald-500/50',
-  PENDING: 'bg-amber-500/20 text-amber-700 dark:text-amber-400 border-amber-500/50',
+  APPROVED:
+    'bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border-emerald-500/50',
+  PENDING:
+    'bg-amber-500/20 text-amber-700 dark:text-amber-400 border-amber-500/50',
   REJECTED: 'bg-red-500/20 text-red-700 dark:text-red-400 border-red-500/50',
 }
 

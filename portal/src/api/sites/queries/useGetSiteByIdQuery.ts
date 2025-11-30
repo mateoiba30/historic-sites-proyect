@@ -1,7 +1,9 @@
 import type { MaybeRefOrGetter } from 'vue'
 
 import { computed, toValue } from 'vue'
+
 import { useQuery } from '@tanstack/vue-query'
+
 import { sitesApi } from '@/api'
 import { useFingerprint } from '@/composables/useFingerprint'
 

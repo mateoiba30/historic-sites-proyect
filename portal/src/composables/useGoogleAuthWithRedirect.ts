@@ -1,4 +1,5 @@
 import { useRoute } from 'vue-router'
+
 import { GOOGLE_LOGIN_URL } from '@/api/auth'
 
 export function loginWithRedirectTo(path: string) {

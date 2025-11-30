@@ -9,7 +9,8 @@ import {
 
 const configuration = new Configuration({
   basePath:
-    import.meta.env.VITE_API_BASE_URL ?? 'https://admin-grupo27.proyecto2025.linti.unlp.edu.ar',
+    import.meta.env.VITE_API_BASE_URL ??
+    'https://admin-grupo27.proyecto2025.linti.unlp.edu.ar',
   baseOptions: {
     withCredentials: true,
   },

@@ -1,7 +1,12 @@
 <script setup lang="ts">
-import { RouterLink, type RouterLinkProps } from 'vue-router'
-import Text from './Text.vue'
-import SiteCard from './SiteCard.vue'
+import type { SitesListResponse } from '@/api/_generated'
+import type { UseQueryReturnType } from '@tanstack/vue-query'
+import type { RouterLinkProps } from 'vue-router'
+
+import { RouterLink } from 'vue-router'
+
+import { ChevronRight } from 'lucide-vue-next'
+
 import { Button } from '@/components/ui/button/index'
 import {
   Carousel,
@@ -10,9 +15,9 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from '@/components/ui/carousel/index'
-import type { UseQueryReturnType } from '@tanstack/vue-query'
-import type { SitesListResponse } from '@/api/_generated'
-import { ChevronRight } from 'lucide-vue-next'
+
+import SiteCard from './SiteCard.vue'
+import Text from './Text.vue'
 
 const props = withDefaults(
   defineProps<{
@@ -22,7 +27,8 @@ const props = withDefaults(
     emptyMessage?: string
   }>(),
   {
-    emptyMessage: 'Lo sentimos! Aún no hay sitios disponibles para esta categoría.',
+    emptyMessage:
+      'Lo sentimos! Aún no hay sitios disponibles para esta categoría.',
   },
 )
 
@@ -46,7 +52,10 @@ const { data, isLoading, isError } = props.sites
       ></div>
     </div>
 
-    <Carousel v-else-if="data?.data && data.data.length > 0" class="w-full mb-24">
+    <Carousel
+      v-else-if="data?.data && data.data.length > 0"
+      class="w-full mb-24"
+    >
       <CarouselContent class="-ml-4">
         <CarouselItem
           v-for="site in data.data"

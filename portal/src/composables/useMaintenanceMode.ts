@@ -1,4 +1,5 @@
 import { computed } from 'vue'
+
 import { useQuery } from '@tanstack/vue-query'
 
 interface MaintenanceFlagResponse {
@@ -9,32 +10,40 @@ interface MaintenanceFlagResponse {
 }
 
 const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL ?? 'https://admin-grupo27.proyecto2025.linti.unlp.edu.ar'
+  import.meta.env.VITE_API_BASE_URL ??
+  'https://admin-grupo27.proyecto2025.linti.unlp.edu.ar'
 
 export function useMaintenanceMode() {
   const queryKey = ['maintenance-mode'] as const
 
-  const { data, isLoading, error, refetch } = useQuery<MaintenanceFlagResponse>({
-    queryKey,
-    queryFn: async () => {
-      const response = await fetch(`${API_BASE_URL}/api/feature-flags/portal-maintenance`, {
-        credentials: 'include',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      })
+  const { data, isLoading, error, refetch } = useQuery<MaintenanceFlagResponse>(
+    {
+      queryKey,
+      queryFn: async () => {
+        const response = await fetch(
+          `${API_BASE_URL}/api/feature-flags/portal-maintenance`,
+          {
+            credentials: 'include',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+          },
+        )
 
-      if (!response.ok) {
-        throw new Error(`Failed to fetch maintenance status: ${response.statusText}`)
-      }
+        if (!response.ok) {
+          throw new Error(
+            `Failed to fetch maintenance status: ${response.statusText}`,
+          )
+        }
 
-      return response.json() as Promise<MaintenanceFlagResponse>
+        return response.json() as Promise<MaintenanceFlagResponse>
+      },
+      // Refrescar cada 30 segundos para detectar cambios en tiempo real
+      refetchInterval: 30000,
+      // Mantener los datos en caché mientras la app está activa
+      staleTime: 0,
     },
-    // Refrescar cada 30 segundos para detectar cambios en tiempo real
-    refetchInterval: 30000,
-    // Mantener los datos en caché mientras la app está activa
-    staleTime: 0,
-  })
+  )
 
   const isMaintenanceMode = computed(() => {
     return data.value?.is_active ?? false

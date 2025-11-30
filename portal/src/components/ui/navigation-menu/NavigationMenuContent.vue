@@ -1,11 +1,18 @@
 <script setup lang="ts">
-import type { NavigationMenuContentEmits, NavigationMenuContentProps } from 'reka-ui'
+import type {
+  NavigationMenuContentEmits,
+  NavigationMenuContentProps,
+} from 'reka-ui'
 import type { HTMLAttributes } from 'vue'
+
 import { reactiveOmit } from '@vueuse/core'
 import { NavigationMenuContent, useForwardPropsEmits } from 'reka-ui'
+
 import { cn } from '@/lib/utils'
 
-const props = defineProps<NavigationMenuContentProps & { class?: HTMLAttributes['class'] }>()
+const props = defineProps<
+  NavigationMenuContentProps & { class?: HTMLAttributes['class'] }
+>()
 const emits = defineEmits<NavigationMenuContentEmits>()
 
 const delegatedProps = reactiveOmit(props, 'class')

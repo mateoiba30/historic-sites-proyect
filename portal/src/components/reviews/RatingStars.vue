@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { Star } from 'lucide-vue-next'
 import { computed } from 'vue'
+
+import { Star } from 'lucide-vue-next'
 
 const props = withDefaults(
   defineProps<{
@@ -28,11 +29,22 @@ const starSizeClass = computed(() => {
 <template>
   <div class="relative max-w-fit overflow-hidden">
     <div class="flex space-x-0.5">
-      <Star v-for="i in 5" :key="i" :class="[starSizeClass, 'text-primary/20']" />
+      <Star
+        v-for="i in 5"
+        :key="i"
+        :class="[starSizeClass, 'text-primary/20']"
+      />
     </div>
-    <div :class="`absolute top-0 overflow-hidden`" :style="`width: ${(rating * 100) / 5}%`">
+    <div
+      :class="`absolute top-0 overflow-hidden`"
+      :style="`width: ${(rating * 100) / 5}%`"
+    >
       <div class="flex space-x-0.5 w-max">
-        <Star v-for="i in 5" :key="i" :class="[starSizeClass, 'fill-amber-500 text-amber-500']" />
+        <Star
+          v-for="i in 5"
+          :key="i"
+          :class="[starSizeClass, 'fill-amber-500 text-amber-500']"
+        />
       </div>
     </div>
   </div>

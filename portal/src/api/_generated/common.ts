@@ -12,9 +12,10 @@
  * Do not edit the class manually.
  */
 
-import type { Configuration } from './configuration'
-import type { RequestArgs } from './base'
 import type { AxiosInstance, AxiosResponse } from 'axios'
+import type { RequestArgs } from './base'
+import type { Configuration } from './configuration'
+
 import { RequiredError } from './base'
 
 export const DUMMY_BASE_URL = 'https://example.com'
@@ -50,13 +51,22 @@ export const setApiKeyToObject = async function (
   }
 }
 
-export const setBasicAuthToObject = function (object: any, configuration?: Configuration) {
+export const setBasicAuthToObject = function (
+  object: any,
+  configuration?: Configuration,
+) {
   if (configuration && (configuration.username || configuration.password)) {
-    object['auth'] = { username: configuration.username, password: configuration.password }
+    object['auth'] = {
+      username: configuration.username,
+      password: configuration.password,
+    }
   }
 }
 
-export const setBearerAuthToObject = async function (object: any, configuration?: Configuration) {
+export const setBearerAuthToObject = async function (
+  object: any,
+  configuration?: Configuration,
+) {
   if (configuration && configuration.accessToken) {
     const accessToken =
       typeof configuration.accessToken === 'function'
@@ -89,7 +99,9 @@ function setFlattenedQueryParams(
   if (parameter == null) return
   if (typeof parameter === 'object') {
     if (Array.isArray(parameter)) {
-      ;(parameter as any[]).forEach((item) => setFlattenedQueryParams(urlSearchParams, item, key))
+      ;(parameter as any[]).forEach((item) =>
+        setFlattenedQueryParams(urlSearchParams, item, key),
+      )
     } else {
       Object.keys(parameter).forEach((currentKey) =>
         setFlattenedQueryParams(
@@ -124,7 +136,9 @@ export const serializeDataIfNeeded = function (
     nonString && configuration && configuration.isJsonMime
       ? configuration.isJsonMime(requestOptions.headers['Content-Type'])
       : nonString
-  return needsSerialization ? JSON.stringify(value !== undefined ? value : {}) : value || ''
+  return needsSerialization
+    ? JSON.stringify(value !== undefined ? value : {})
+    : value || ''
 }
 
 export const toPathString = function (url: URL) {
@@ -143,7 +157,9 @@ export const createRequestFunction = function (
   ) => {
     const axiosRequestArgs = {
       ...axiosArgs.options,
-      url: (axios.defaults.baseURL ? '' : (configuration?.basePath ?? basePath)) + axiosArgs.url,
+      url:
+        (axios.defaults.baseURL ? '' : (configuration?.basePath ?? basePath)) +
+        axiosArgs.url,
     }
     return axios.request<T, R>(axiosRequestArgs)
   }

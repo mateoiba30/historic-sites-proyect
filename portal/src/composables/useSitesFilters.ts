@@ -1,6 +1,11 @@
-import { ref, computed } from 'vue'
-import { useQueryParams, queryParsers } from '@/composables/useQueryParams'
-import type { ApiSitesApiGetAllSitesRequest, GetAllSitesOrderByEnum } from '@/api/_generated'
+import type {
+  ApiSitesApiGetAllSitesRequest,
+  GetAllSitesOrderByEnum,
+} from '@/api/_generated'
+
+import { computed, ref } from 'vue'
+
+import { queryParsers, useQueryParams } from '@/composables/useQueryParams'
 
 export interface SitesFiltersForm {
   search: string
@@ -46,14 +51,18 @@ export function useSitesFilters() {
   })
 
   const formValues = ref<SitesFiltersForm>({ ...queryParams.state.value })
-  const appliedFilters = computed(() => queryParams.state.value as SitesFiltersForm)
+  const appliedFilters = computed(
+    () => queryParams.state.value as SitesFiltersForm,
+  )
 
   const hasUnappliedChanges = computed(
-    () => JSON.stringify(formValues.value) !== JSON.stringify(appliedFilters.value),
+    () =>
+      JSON.stringify(formValues.value) !== JSON.stringify(appliedFilters.value),
   )
 
   const hasActiveFilters = computed(
-    () => JSON.stringify(appliedFilters.value) !== JSON.stringify(defaultFilters),
+    () =>
+      JSON.stringify(appliedFilters.value) !== JSON.stringify(defaultFilters),
   )
 
   // ------------- 👇 ACA ESTABA EL PROBLEMA REAL 👇 -------------
@@ -91,7 +100,10 @@ export function useSitesFilters() {
     formValues.value = { ...appliedFilters.value }
   }
 
-  function updateField<K extends keyof SitesFiltersForm>(field: K, value: SitesFiltersForm[K]) {
+  function updateField<K extends keyof SitesFiltersForm>(
+    field: K,
+    value: SitesFiltersForm[K],
+  ) {
     formValues.value[field] = value
   }
 

@@ -1,21 +1,26 @@
 <script setup lang="ts">
+import { useRoute, useRouter } from 'vue-router'
+
 import { ChevronLeft } from 'lucide-vue-next'
-import { useRouter, useRoute } from 'vue-router'
-import SiteGallery from '@/components/SiteGallery.vue'
-import SiteHeader from '@/components/sites/SiteHeader.vue'
-import SiteDescription from '@/components/sites/SiteDescription.vue'
-import SiteTags from '@/components/sites/SiteTags.vue'
-import SiteMap from '@/components/sites/SiteMap.vue'
-import SiteReviews from '@/components/reviews/SiteReviews.vue'
-import Text from '@/components/Text.vue'
-import { useGetSiteById } from '@/api/sites/queries/useGetSiteByIdQuery'
-import { useRouteParams } from '@/composables/useRouteParams'
-import SimpleLoader from '@/components/SimpleLoader.vue'
+
 import { Button } from '@/components/ui/button'
+
+import { useGetSiteById } from '@/api/sites/queries/useGetSiteByIdQuery'
+import SiteReviews from '@/components/reviews/SiteReviews.vue'
+import SimpleLoader from '@/components/SimpleLoader.vue'
+import SiteGallery from '@/components/SiteGallery.vue'
+import SiteDescription from '@/components/sites/SiteDescription.vue'
+import SiteHeader from '@/components/sites/SiteHeader.vue'
+import SiteMap from '@/components/sites/SiteMap.vue'
+import SiteTags from '@/components/sites/SiteTags.vue'
+import Text from '@/components/Text.vue'
+import { useRouteParams } from '@/composables/useRouteParams'
 
 const router = useRouter()
 const route = useRoute()
-const siteId = useRouteParams('siteId', '-1', { transform: (v) => parseInt(v, 10) })
+const siteId = useRouteParams('siteId', '-1', {
+  transform: (v) => parseInt(v, 10),
+})
 
 const { data, isLoading, error, isError } = useGetSiteById(siteId.value)
 
