@@ -53,8 +53,8 @@ watch(
   { deep: true },
 )
 
-const totalItems = computed(() => (sitesQuery.data as any)?.value?.meta?.total ?? 0)
-const perPageValue = computed(() => (sitesQuery.data as any)?.value?.meta?.per_page ?? perPage)
+const totalItems = computed(() => (sitesQuery.data)?.value?.meta?.total ?? 0)
+const perPageValue = computed(() => (sitesQuery.data)?.value?.meta?.per_page ?? perPage)
 const totalPages = computed(() =>
   perPageValue.value > 0 ? Math.max(1, Math.ceil(totalItems.value / perPageValue.value)) : 1,
 )

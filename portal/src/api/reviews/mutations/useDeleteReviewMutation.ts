@@ -12,7 +12,7 @@ export function useDeleteReviewMutation() {
       await reviewsApi.deleteReview(deleteReviewRequest)
     },
 
-    onSuccess(_, deleteReviewRequest) {
+    onSuccess() {
       // Invalidar la query de mis reseñas para refrescar la lista
       queryClient.invalidateQueries({ queryKey: getMyReviewsQueryKey() })
       toast.success('Reseña eliminada con éxito')
