@@ -23,7 +23,7 @@ const goBack = () => {
   // Navegar al listado preservando los query params actuales
   router.push({
     name: 'sites.index',
-    query: route.query
+    query: route.query,
   })
 }
 </script>
@@ -32,12 +32,7 @@ const goBack = () => {
   <div class="container mx-auto px-4 py-6">
     <div class="max-w-6xl mx-auto">
       <!-- Botón Volver -->
-      <Button
-        variant="ghost"
-        size="sm"
-        class="mb-4 -ml-2"
-        @click="goBack"
-      >
+      <Button variant="ghost" size="sm" class="mb-4 -ml-2" @click="goBack">
         <ChevronLeft class="w-4 h-4 mr-1" />
         Volver al listado
       </Button>
@@ -67,8 +62,8 @@ const goBack = () => {
         <SiteTags :tags="data.tags" />
 
         <SiteMap
-          :lat="data.lat" 
-          :lon="data.lon" 
+          :lat="data.lat"
+          :lon="data.lon"
           :name="data.name"
           :short-description="data.short_description"
         />

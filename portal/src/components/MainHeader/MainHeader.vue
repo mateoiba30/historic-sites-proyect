@@ -9,7 +9,6 @@ import NavUser from './NavUser.vue'
 import { useGoogleAuthWithRedirect } from '@/composables/useGoogleAuthWithRedirect'
 import { useAuthStore } from '@/stores'
 
-
 const authStore = useAuthStore()
 
 const { loginWithRedirectToCurrentPath } = useGoogleAuthWithRedirect()

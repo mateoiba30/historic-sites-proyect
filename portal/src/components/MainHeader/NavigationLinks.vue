@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { markRaw } from 'vue';
+import { markRaw } from 'vue'
 import {
   NavigationMenu,
   NavigationMenuList,
@@ -11,7 +11,7 @@ import { RouterLink } from 'vue-router'
 
 const links = [
   { to: 'home', value: 'Inicio' },
-  { to: 'sites.index', value: 'Sitios' }
+  { to: 'sites.index', value: 'Sitios' },
 ]
 </script>
 

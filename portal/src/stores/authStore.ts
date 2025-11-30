@@ -19,7 +19,7 @@ export const useAuthStore = defineStore('auth', () => {
   // 4. Observadores para manejo de rutas/seguridad (Opcional)
   watch(isAuthenticated, (isAuth) => {
     if (!isAuth && router.currentRoute.value.meta.requiresAuth) {
-        void router.push({ name: 'home' })
+      void router.push({ name: 'home' })
     }
   })
 

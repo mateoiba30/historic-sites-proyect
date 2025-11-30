@@ -1,6 +1,5 @@
 <template>
   <div class="flex flex-col gap-6 mb-8 sites-filters">
-
     <!-- Buscador -->
     <div class="flex items-end gap-3 w-full">
       <div class="flex-1 min-w-[200px]">
@@ -12,18 +11,11 @@
         />
       </div>
 
-      <Button
-        @click="filters.applyFilters()"
-        variant="default"
-        size="default"
-      >
-        Buscar
-      </Button>
+      <Button @click="filters.applyFilters()" variant="default" size="default"> Buscar </Button>
     </div>
 
     <!-- Selectores -->
     <div class="flex flex-wrap items-end gap-4">
-
       <!-- Provincia -->
       <div class="min-w-[180px] flex-1">
         <Text variant="muted-sm" class="block mb-2">Provincia</Text>
@@ -101,7 +93,12 @@
         type="button"
         variant="outline"
         size="default"
-        @click="() => { filters.resetFilters(); filters.applyFilters(); }"
+        @click="
+          () => {
+            filters.resetFilters()
+            filters.applyFilters()
+          }
+        "
         :disabled="!filters.hasActiveFilters.value"
       >
         Limpiar
@@ -131,21 +128,22 @@
       </button>
 
       <!-- Contenido del mapa -->
-      <div
-        v-if="isMapExpanded"
-        class="p-4 space-y-3"
-      >
-        <div class="px-2 py-2 rounded-md bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800">
+      <div v-if="isMapExpanded" class="p-4 space-y-3">
+        <div
+          class="px-2 py-2 rounded-md bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800"
+        >
           <Text variant="muted-sm" class="text-blue-800 dark:text-blue-200">
             <template v-if="selectedLat !== null && selectedLon !== null">
-              Selecciona una ubicación en el mapa y ajusta el radio de búsqueda. El radio por defecto es <strong>10 km</strong>.
+              Selecciona una ubicación en el mapa y ajusta el radio de búsqueda. El radio por
+              defecto es <strong>10 km</strong>.
             </template>
             <template v-else>
-              Haz clic en el mapa para seleccionar una ubicación. Se aplicará un radio de búsqueda por defecto de <strong>10 km</strong>.
+              Haz clic en el mapa para seleccionar una ubicación. Se aplicará un radio de búsqueda
+              por defecto de <strong>10 km</strong>.
             </template>
           </Text>
         </div>
-        
+
         <!-- Control de radio -->
         <div v-if="selectedLat !== null && selectedLon !== null" class="flex items-end gap-3">
           <div class="flex-1 min-w-[150px]">
@@ -174,7 +172,7 @@
             Aplicar radio
           </Button>
         </div>
-        
+
         <SiteMap
           ref="mapRef"
           :lat="selectedLat"
@@ -227,11 +225,7 @@ const mapSites = ref<Site[]>([])
 // Filtrar sitios que tienen coordenadas válidas para mostrar en el mapa
 const sitesWithCoordinates = computed(() => {
   return mapSites.value.filter(
-    (site) =>
-      site.lat != null &&
-      site.lon != null &&
-      !isNaN(site.lat) &&
-      !isNaN(site.lon)
+    (site) => site.lat != null && site.lon != null && !isNaN(site.lat) && !isNaN(site.lon),
   )
 })
 
@@ -246,12 +240,12 @@ const radiusError = ref<string | null>(null)
 // Si no hay coordenadas seleccionadas, usar null para que el mapa no muestre marcador
 const selectedLat = computed({
   get: () => filters.formValues.value.lat ?? null,
-  set: (value) => filters.updateField('lat', value)
+  set: (value) => filters.updateField('lat', value),
 })
 
 const selectedLon = computed({
   get: () => filters.formValues.value.lon ?? null,
-  set: (value) => filters.updateField('lon', value)
+  set: (value) => filters.updateField('lon', value),
 })
 
 const selectedRadius = computed({
@@ -262,7 +256,7 @@ const selectedRadius = computed({
       radiusError.value = null
       return
     }
-    
+
     const numValue = typeof value === 'number' ? value : parseFloat(String(value))
     if (!isNaN(numValue) && numValue > 0) {
       // Validar que no exceda el máximo
@@ -277,7 +271,7 @@ const selectedRadius = computed({
         filters.updateField('radius', numValue)
       }
     }
-  }
+  },
 })
 
 const validateRadius = () => {
@@ -286,7 +280,7 @@ const validateRadius = () => {
     radiusError.value = null
     return
   }
-  
+
   if (radius > MAX_RADIUS) {
     radiusError.value = `El radio máximo permitido es ${MAX_RADIUS} km`
     filters.updateField('radius', MAX_RADIUS)
@@ -314,7 +308,6 @@ const handleLocationChange = (location: { lat: number; lon: number }) => {
   }
 }
 
-
 // Watch para detectar cuando se aplican filtros (cambios reales en appliedFilters)
 watch(
   () => filters.appliedFilters.value,
@@ -329,15 +322,15 @@ watch(
       orderBy: newFilters.orderBy,
       lat: newFilters.lat,
       lon: newFilters.lon,
-      radius: newFilters.radius
+      radius: newFilters.radius,
     })
-    
+
     // Solo actualizar si los filtros realmente cambiaron
     if (filtersKey !== previousAppliedFilters.value) {
       previousAppliedFilters.value = filtersKey
       // Marcar que necesitamos actualizar cuando props.sites cambie
       needsMapUpdate.value = true
-      
+
       // Hacer zoom por defecto cuando se aplican filtros
       if (mapRef.value) {
         nextTick(() => {
@@ -346,7 +339,7 @@ watch(
       }
     }
   },
-  { deep: true, immediate: true }
+  { deep: true, immediate: true },
 )
 
 // Watch para actualizar los sitios del mapa cuando cambian props.sites
@@ -359,7 +352,7 @@ watch(
     mapSites.value = [...(newSites || [])]
     needsMapUpdate.value = false
   },
-  { immediate: true }
+  { immediate: true },
 )
 
 // Desmarcar favoritos automáticamente cuando el usuario cierra sesión
@@ -370,13 +363,6 @@ watch(
       filters.formValues.value.favorites = false
       filters.applyFilters()
     }
-  }
+  },
 )
 </script>
-
-
-
-
-
-
-

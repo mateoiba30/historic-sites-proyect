@@ -14,20 +14,20 @@ const props = withDefaults(
     variant?: 'compact' | 'detailed'
   }>(),
   {
-    variant: 'compact'
-  }
+    variant: 'compact',
+  },
 )
 
 const conservationStatusLabels: Record<string, string> = {
   GOOD: 'Bueno',
   REGULAR: 'Regular',
-  POOR: 'Malo'
+  POOR: 'Malo',
 }
 
 const conservationStatusColors: Record<string, string> = {
   GOOD: 'bg-green-600 text-white',
   REGULAR: 'bg-yellow-500 text-gray-900',
-  POOR: 'bg-red-600 text-white'
+  POOR: 'bg-red-600 text-white',
 }
 
 const displayedTags = computed(() => props.site.tags.slice(0, 5))
@@ -38,7 +38,7 @@ const displayedTags = computed(() => props.site.tags.slice(0, 5))
     :to="{
       name: 'sites.show',
       params: { siteId: String(props.site.id) },
-      query: route.query
+      query: route.query,
     }"
     :aria-label="`Ver sitio '${site.name}'`"
   >
@@ -59,7 +59,9 @@ const displayedTags = computed(() => props.site.tags.slice(0, 5))
           {{ site.name }}
         </CardTitle>
 
-        <Text variant="muted-sm" class="block mb-2.5 truncate"> {{ site.city }}, {{ site.province }} </Text>
+        <Text variant="muted-sm" class="block mb-2.5 truncate">
+          {{ site.city }}, {{ site.province }}
+        </Text>
 
         <!-- Estado de conservación (solo en variant detailed) -->
         <div v-if="variant === 'detailed'" class="mb-2">
@@ -72,7 +74,10 @@ const displayedTags = computed(() => props.site.tags.slice(0, 5))
         </div>
 
         <!-- Tags (solo en variant detailed, máximo 5) -->
-        <div v-if="variant === 'detailed' && displayedTags.length > 0" class="flex flex-wrap gap-1 mb-2.5">
+        <div
+          v-if="variant === 'detailed' && displayedTags.length > 0"
+          class="flex flex-wrap gap-1 mb-2.5"
+        >
           <span
             v-for="tag in displayedTags"
             :key="tag.slug"

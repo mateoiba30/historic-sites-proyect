@@ -1,7 +1,15 @@
-import { ApiAuthApi, ApiProvincesApi, ApiReviewsApi, ApiSitesApi, ApiTagsApi, Configuration } from './_generated'
+import {
+  ApiAuthApi,
+  ApiProvincesApi,
+  ApiReviewsApi,
+  ApiSitesApi,
+  ApiTagsApi,
+  Configuration,
+} from './_generated'
 
 const configuration = new Configuration({
-  basePath: import.meta.env.VITE_API_BASE_URL ?? 'https://admin-grupo27.proyecto2025.linti.unlp.edu.ar',
+  basePath:
+    import.meta.env.VITE_API_BASE_URL ?? 'https://admin-grupo27.proyecto2025.linti.unlp.edu.ar',
   baseOptions: {
     withCredentials: true,
   },

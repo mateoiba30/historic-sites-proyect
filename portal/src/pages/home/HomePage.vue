@@ -52,7 +52,7 @@ const favorites = useGetFavoriteSitesQuery({ perPage: 10, page: 1 })
         v-if="authStore.isAuthenticated"
         title="Favoritos"
         :sites="favorites"
-        :view-all-route="{ name: 'sites.index', query: { favorites: 'true'} }"
+        :view-all-route="{ name: 'sites.index', query: { favorites: 'true' } }"
       />
       <section v-else-if="!authStore.isFetchingUser" class="mb-10">
         <Text variant="h3" class="mb-4 text-2xl font-semibold"> Tus favoritos </Text>

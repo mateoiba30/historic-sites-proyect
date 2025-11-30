@@ -22,7 +22,11 @@ const statusTranslations: Record<FullReviewStatusEnum, string> = {
 
 <template>
   <span
-    :class="['px-1.5 py-0.5 rounded-sm text-xs font-medium border', statusClasses[status], props.class]"
+    :class="[
+      'px-1.5 py-0.5 rounded-sm text-xs font-medium border',
+      statusClasses[status],
+      props.class,
+    ]"
   >
     {{ statusTranslations[status] }}
   </span>

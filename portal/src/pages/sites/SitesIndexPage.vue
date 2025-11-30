@@ -2,7 +2,6 @@
   <div class="w-full">
     <div class="flex justify-center w-full">
       <div class="flex flex-col items-center space-y-4 w-full max-w-6xl mt-4 px-4">
-
         <!-- FILTROS -->
         <SitesFilters :sites="mapSites" />
 
@@ -37,12 +36,11 @@ const perPage = 24
 // PARAMS PARA API: partimos de filters.apiParams y sobreescribimos page/per_page
 const queryParamsWithPagination = computed(() => {
   return {
-    ...filters.apiParams.value,   // ya trae name_or_description, orderBy, city, tags, etc.
+    ...filters.apiParams.value, // ya trae name_or_description, orderBy, city, tags, etc.
     page: currentPage.value,
-    per_page: perPage
+    per_page: perPage,
   }
 })
-
 
 // QUERY: PASAMOS EL COMPUTED DIRECTAMENTE
 const sitesQuery = useGetAllSitesQuery(queryParamsWithPagination)
@@ -52,13 +50,13 @@ watch(
   () => {
     currentPage.value = 1
   },
-  { deep: true }
+  { deep: true },
 )
 
 const totalItems = computed(() => (sitesQuery.data as any)?.value?.meta?.total ?? 0)
 const perPageValue = computed(() => (sitesQuery.data as any)?.value?.meta?.per_page ?? perPage)
 const totalPages = computed(() =>
-  perPageValue.value > 0 ? Math.max(1, Math.ceil(totalItems.value / perPageValue.value)) : 1
+  perPageValue.value > 0 ? Math.max(1, Math.ceil(totalItems.value / perPageValue.value)) : 1,
 )
 
 // Sitios para el mapa: solo los 24 sitios de la página actual (paginados)
@@ -73,6 +71,4 @@ function goToPage(page: number) {
   currentPage.value = p
   window.scrollTo({ top: 0, behavior: 'smooth' })
 }
-
 </script>
-

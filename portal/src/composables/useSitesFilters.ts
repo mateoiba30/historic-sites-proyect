@@ -23,7 +23,7 @@ const defaultFilters: SitesFiltersForm = {
   orderBy: 'latest',
   lat: null,
   lon: null,
-  radius: null
+  radius: null,
 }
 
 // Schema URL
@@ -36,32 +36,32 @@ const filtersSchema = {
   orderBy: queryParsers.string(),
   lat: queryParsers.float(),
   lon: queryParsers.float(),
-  radius: queryParsers.float()
+  radius: queryParsers.float(),
 }
 
 export function useSitesFilters() {
   const queryParams = useQueryParams(filtersSchema, defaultFilters, {
     autoSync: false,
-    replaceHistory: false
+    replaceHistory: false,
   })
 
   const formValues = ref<SitesFiltersForm>({ ...queryParams.state.value })
   const appliedFilters = computed(() => queryParams.state.value as SitesFiltersForm)
 
   const hasUnappliedChanges = computed(
-    () => JSON.stringify(formValues.value) !== JSON.stringify(appliedFilters.value)
+    () => JSON.stringify(formValues.value) !== JSON.stringify(appliedFilters.value),
   )
 
   const hasActiveFilters = computed(
-    () => JSON.stringify(appliedFilters.value) !== JSON.stringify(defaultFilters)
+    () => JSON.stringify(appliedFilters.value) !== JSON.stringify(defaultFilters),
   )
 
   // ------------- 👇 ACA ESTABA EL PROBLEMA REAL 👇 -------------
   const apiParams = computed<ApiSitesApiGetAllSitesRequest>(() => {
-  const f = appliedFilters.value
+    const f = appliedFilters.value
 
     return {
-      nameOrDescription: f.search?.trim() || undefined,   // <-- CORRECTO
+      nameOrDescription: f.search?.trim() || undefined, // <-- CORRECTO
       city: f.city?.trim() || undefined,
       province: f.province ?? undefined,
       tags: f.tags ? [f.tags] : undefined,
@@ -71,7 +71,7 @@ export function useSitesFilters() {
       lon: f.lon ?? undefined,
       radius: f.radius ?? undefined,
       page: 1,
-      perPage: 24
+      perPage: 24,
     }
   })
 
@@ -91,10 +91,7 @@ export function useSitesFilters() {
     formValues.value = { ...appliedFilters.value }
   }
 
-  function updateField<K extends keyof SitesFiltersForm>(
-    field: K,
-    value: SitesFiltersForm[K]
-  ) {
+  function updateField<K extends keyof SitesFiltersForm>(field: K, value: SitesFiltersForm[K]) {
     formValues.value[field] = value
   }
 
@@ -107,8 +104,6 @@ export function useSitesFilters() {
     applyFilters,
     resetFilters,
     cancelChanges,
-    updateField
+    updateField,
   }
 }
-
-

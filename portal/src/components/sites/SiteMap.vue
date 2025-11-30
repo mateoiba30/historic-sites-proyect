@@ -24,7 +24,7 @@ interface Props {
 }
 
 const props = withDefaults(defineProps<Props>(), {
-  interactive: false
+  interactive: false,
 })
 
 const emit = defineEmits<{
@@ -80,8 +80,8 @@ const hasCoordinates = computed(
 const nearbySitesKey = computed(() => {
   if (!props.nearbySites || props.nearbySites.length === 0) return ''
   return props.nearbySites
-    .filter(site => site.lat != null && site.lon != null && !isNaN(site.lat) && !isNaN(site.lon))
-    .map(site => `${site.id}:${site.lat}:${site.lon}`)
+    .filter((site) => site.lat != null && site.lon != null && !isNaN(site.lat) && !isNaN(site.lon))
+    .map((site) => `${site.id}:${site.lat}:${site.lon}`)
     .sort()
     .join('|')
 })
@@ -121,7 +121,7 @@ const removeRadiusCircle = () => {
 }
 
 const removeNearbyMarkers = () => {
-  nearbyMarkers.value.forEach(marker => marker.remove())
+  nearbyMarkers.value.forEach((marker) => marker.remove())
   nearbyMarkers.value = []
   markersBySiteId.value.clear()
 }
@@ -232,17 +232,25 @@ const renderNearbyMarkers = () => {
   // Obtener IDs de sitios actuales
   const currentSiteIds = new Set(
     props.nearbySites
-      .filter(site => site.lat != null && site.lon != null && !isNaN(site.lat) && !isNaN(site.lon))
-      .map(site => site.id)
+      .filter(
+        (site) => site.lat != null && site.lon != null && !isNaN(site.lat) && !isNaN(site.lon),
+      )
+      .map((site) => site.id),
   )
 
   // Si hay un cambio significativo en los sitios (muchos nuevos o eliminados), resetear el estado
   const existingSiteIds = new Set(markersBySiteId.value.keys())
-  const addedSites = currentSiteIds.size - Array.from(currentSiteIds).filter(id => existingSiteIds.has(id)).length
-  const removedSites = existingSiteIds.size - Array.from(existingSiteIds).filter(id => currentSiteIds.has(id)).length
-  
+  const addedSites =
+    currentSiteIds.size - Array.from(currentSiteIds).filter((id) => existingSiteIds.has(id)).length
+  const removedSites =
+    existingSiteIds.size - Array.from(existingSiteIds).filter((id) => currentSiteIds.has(id)).length
+
   // Si hay muchos cambios, resetear el estado para permitir ajuste automático
-  if (addedSites > 3 || removedSites > 3 || (markersBySiteId.value.size === 0 && currentSiteIds.size > 0)) {
+  if (
+    addedSites > 3 ||
+    removedSites > 3 ||
+    (markersBySiteId.value.size === 0 && currentSiteIds.size > 0)
+  ) {
     hasUserMovedMap.value = false
   }
 
@@ -254,12 +262,12 @@ const renderNearbyMarkers = () => {
       markersToRemove.push(siteId)
     }
   })
-  markersToRemove.forEach(siteId => {
+  markersToRemove.forEach((siteId) => {
     markersBySiteId.value.delete(siteId)
   })
 
   // Crear o actualizar marcadores para cada sitio
-  props.nearbySites.forEach(site => {
+  props.nearbySites.forEach((site) => {
     if (site.lat != null && site.lon != null && !isNaN(site.lat) && !isNaN(site.lon)) {
       const existingMarker = markersBySiteId.value.get(site.id)
       const coordinates: L.LatLngTuple = [site.lat, site.lon]
@@ -267,7 +275,10 @@ const renderNearbyMarkers = () => {
       if (existingMarker) {
         // Si el marcador ya existe, solo actualizar su posición si cambió
         const currentPos = existingMarker.getLatLng()
-        if (Math.abs(currentPos.lat - site.lat) > 0.0001 || Math.abs(currentPos.lng - site.lon) > 0.0001) {
+        if (
+          Math.abs(currentPos.lat - site.lat) > 0.0001 ||
+          Math.abs(currentPos.lng - site.lon) > 0.0001
+        ) {
           existingMarker.setLatLng(coordinates)
         }
       } else {
@@ -287,7 +298,7 @@ const renderNearbyMarkers = () => {
             direction: 'top',
             opacity: 0.9,
             sticky: true,
-          }
+          },
         )
 
         // Agregar evento de click para navegar al sitio
@@ -302,7 +313,7 @@ const renderNearbyMarkers = () => {
 
   // Actualizar el array de marcadores para mantener compatibilidad
   nearbyMarkers.value = Array.from(markersBySiteId.value.values())
-  
+
   // Ajustar la vista solo si el usuario no ha movido el mapa manualmente
   // o si es la primera vez que se renderizan los marcadores
   if (!hasUserMovedMap.value || nearbyMarkers.value.length === 0) {
@@ -318,7 +329,7 @@ const renderNearbyMarkers = () => {
 
 const adjustMapBounds = () => {
   if (!mapInstance.value) return
-  
+
   const bounds: L.LatLngBounds = L.latLngBounds([])
   let hasBounds = false
 
@@ -335,7 +346,7 @@ const adjustMapBounds = () => {
   }
 
   // Agregar todos los marcadores de sitios cercanos
-  nearbyMarkers.value.forEach(marker => {
+  nearbyMarkers.value.forEach((marker) => {
     bounds.extend(marker.getLatLng())
     hasBounds = true
   })
@@ -354,7 +365,12 @@ const adjustMapBounds = () => {
     // Si no hay marcadores y es interactivo sin coordenadas, mostrar vista por defecto
     const defaultCoordinates: L.LatLngTuple = [DEFAULT_LAT, DEFAULT_LON]
     mapInstance.value.setView(defaultCoordinates, DEFAULT_ZOOM)
-  } else if (!hasCoordinates.value && nearbyMarkers.value.length === 0 && props.nearbySites && props.nearbySites.length > 0) {
+  } else if (
+    !hasCoordinates.value &&
+    nearbyMarkers.value.length === 0 &&
+    props.nearbySites &&
+    props.nearbySites.length > 0
+  ) {
     // Si hay sitios cercanos pero aún no se han renderizado los marcadores, esperar un momento
     // Esto se manejará en renderNearbyMarkers
   }
@@ -365,12 +381,17 @@ const initializeMap = () => {
 
   // Si es interactivo, siempre mostrar el mapa (incluso sin coordenadas)
   // Si no es interactivo, mostrar si hay coordenadas o si hay sitios cercanos
-  if (!props.interactive && !hasCoordinates.value && (!props.nearbySites || props.nearbySites.length === 0)) return
+  if (
+    !props.interactive &&
+    !hasCoordinates.value &&
+    (!props.nearbySites || props.nearbySites.length === 0)
+  )
+    return
 
   if (!mapInstance.value) {
     // Resetear el estado cuando se inicializa el mapa
     hasUserMovedMap.value = false
-    
+
     mapInstance.value = L.map(mapContainerRef.value, {
       zoomControl: true,
       scrollWheelZoom: props.interactive,
@@ -420,7 +441,7 @@ const initializeMap = () => {
   renderMarker()
   renderRadiusCircle()
   renderNearbyMarkers()
-  
+
   // Ajustar la vista solo si no hay marcador interactivo o si es la primera vez
   // No ajustar cuando el usuario mueve el marcador interactivo
   if (!props.interactive || !markerInstance.value) {
@@ -447,7 +468,7 @@ const scheduleMapUpdate = () => {
 
 const resetToDefaultZoom = () => {
   if (!mapInstance.value) return
-  
+
   // Cuando se busca, siempre hacer zoom 14
   if (hasCoordinates.value) {
     // Si hay coordenadas, hacer zoom 14 en esa ubicación
@@ -458,13 +479,13 @@ const resetToDefaultZoom = () => {
     const defaultCoordinates: L.LatLngTuple = [DEFAULT_LAT, DEFAULT_LON]
     mapInstance.value.setView(defaultCoordinates, DEFAULT_ZOOM)
   }
-  
+
   // Resetear el flag para permitir ajustes automáticos futuros
   hasUserMovedMap.value = false
 }
 
 defineExpose({
-  resetToDefaultZoom
+  resetToDefaultZoom,
 })
 
 // ============================================================================
@@ -474,7 +495,11 @@ defineExpose({
 onMounted(() => {
   // Si es interactivo, siempre inicializar el mapa
   // Si no es interactivo, inicializar si hay coordenadas o sitios cercanos
-  if (props.interactive || hasCoordinates.value || (props.nearbySites && props.nearbySites.length > 0)) {
+  if (
+    props.interactive ||
+    hasCoordinates.value ||
+    (props.nearbySites && props.nearbySites.length > 0)
+  ) {
     scheduleMapUpdate()
   }
   window.addEventListener('resize', scheduleMapUpdate)
@@ -493,7 +518,11 @@ watch(
   () => [props.lat, props.lon],
   () => {
     // Si no es interactivo y no hay coordenadas ni sitios cercanos, destruir el mapa
-    if (!props.interactive && !hasCoordinates.value && (!props.nearbySites || props.nearbySites.length === 0)) {
+    if (
+      !props.interactive &&
+      !hasCoordinates.value &&
+      (!props.nearbySites || props.nearbySites.length === 0)
+    ) {
       teardownMap()
       return
     }
@@ -517,7 +546,7 @@ watch(
     if (mapInstance.value) {
       renderNearbyMarkers()
     }
-  }
+  },
 )
 </script>
 
@@ -538,13 +567,9 @@ watch(
           <template v-if="hasCoordinates">
             Haz clic en el mapa para mover el marcador. También puedes arrastrarlo.
           </template>
-          <template v-else>
-            Haz clic en el mapa para seleccionar una ubicación.
-          </template>
+          <template v-else> Haz clic en el mapa para seleccionar una ubicación. </template>
         </template>
-        <template v-else>
-          Ubicación aproximada dentro de la localidad mostrada.
-        </template>
+        <template v-else> Ubicación aproximada dentro de la localidad mostrada. </template>
       </Text>
     </template>
     <div v-else class="text-center py-8">

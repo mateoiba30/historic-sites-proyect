@@ -8,7 +8,8 @@ interface MaintenanceFlagResponse {
   updated_at: string | null
 }
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'https://admin-grupo27.proyecto2025.linti.unlp.edu.ar'
+const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL ?? 'https://admin-grupo27.proyecto2025.linti.unlp.edu.ar'
 
 export function useMaintenanceMode() {
   const queryKey = ['maintenance-mode'] as const
@@ -16,15 +17,12 @@ export function useMaintenanceMode() {
   const { data, isLoading, error, refetch } = useQuery<MaintenanceFlagResponse>({
     queryKey,
     queryFn: async () => {
-      const response = await fetch(
-        `${API_BASE_URL}/api/feature-flags/portal-maintenance`,
-        {
-          credentials: 'include',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-        }
-      )
+      const response = await fetch(`${API_BASE_URL}/api/feature-flags/portal-maintenance`, {
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      })
 
       if (!response.ok) {
         throw new Error(`Failed to fetch maintenance status: ${response.statusText}`)
@@ -43,7 +41,10 @@ export function useMaintenanceMode() {
   })
 
   const maintenanceMessage = computed(() => {
-    return data.value?.maintenance_message ?? 'El portal está en mantenimiento. Por favor, intente nuevamente más tarde.'
+    return (
+      data.value?.maintenance_message ??
+      'El portal está en mantenimiento. Por favor, intente nuevamente más tarde.'
+    )
   })
 
   return {
@@ -54,4 +55,3 @@ export function useMaintenanceMode() {
     refetch,
   }
 }
-

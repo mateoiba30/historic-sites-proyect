@@ -18,11 +18,8 @@ const { data, isLoading, isError } = props.sites
 
 <template>
   <div class="w-full">
-
     <!-- Loading -->
-    <div v-if="isLoading" class="text-center py-8 text-gray-500">
-      Cargando sitios...
-    </div>
+    <div v-if="isLoading" class="text-center py-8 text-gray-500">Cargando sitios...</div>
 
     <!-- Error -->
     <div v-else-if="isError" class="text-center py-8 text-red-600 bg-red-50 rounded">
@@ -30,19 +27,19 @@ const { data, isLoading, isError } = props.sites
     </div>
 
     <!-- GRID -->
-    <div v-else-if="data?.data && data.data.length > 0" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+    <div
+      v-else-if="data?.data && data.data.length > 0"
+      class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"
+    >
       <SiteCard v-for="site in data.data" :key="site.id" :site="site" variant="detailed" />
     </div>
 
     <!-- NO RESULTS -->
-    <div v-else class="text-center py-10 text-gray-500">
-      No se encontraron sitios históricos.
-    </div>
+    <div v-else class="text-center py-10 text-gray-500">No se encontraron sitios históricos.</div>
 
     <!-- PAGINACIÓN -->
     <div v-if="data?.meta" class="mt-8 mb-12">
       <Pagination :pagination="data.meta" @prev="props.onPrevPage" @next="props.onNextPage" />
     </div>
-
   </div>
 </template>

@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import type { Site } from '@/api/_generated'
-import { useAddSiteToFavoritesMutation, useCheckIfSiteIsFavoriteQuery, useRemoveSiteFromFavoritesMutation } from '@/api/sites'
+import {
+  useAddSiteToFavoritesMutation,
+  useCheckIfSiteIsFavoriteQuery,
+  useRemoveSiteFromFavoritesMutation,
+} from '@/api/sites'
 import { Button } from '@/components/ui/button'
 import { Heart } from 'lucide-vue-next'
 import { Spinner } from '../ui/spinner'
@@ -18,7 +22,6 @@ const addStiteToFavoritesMutation = useAddSiteToFavoritesMutation()
 const removeSiteFromFavoritesMutation = useRemoveSiteFromFavoritesMutation()
 
 const { loginWithRedirectToCurrentPath } = useGoogleAuthWithRedirect()
-
 
 const isFavorite = computed(() => isEnabled.value && !isLoading.value && data.value === true)
 

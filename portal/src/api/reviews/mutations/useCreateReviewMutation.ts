@@ -22,6 +22,6 @@ export function useCreateReviewMutation() {
       toast.error('Ocurrió un error al crear la reseña', {
         description: error.message,
       })
-    }
+    },
   })
 }

@@ -25,9 +25,12 @@ const authStore = useAuthStore()
 
 const mode = useColorMode()
 
-const full_name = computed(() => `${authStore.currentUser?.first_name} ${authStore.currentUser?.last_name}`)
+const full_name = computed(
+  () => `${authStore.currentUser?.first_name} ${authStore.currentUser?.last_name}`,
+)
 const initials = computed(
-  () => `${authStore.currentUser?.first_name.charAt(0)}${authStore.currentUser?.last_name.charAt(0)}`,
+  () =>
+    `${authStore.currentUser?.first_name.charAt(0)}${authStore.currentUser?.last_name.charAt(0)}`,
 )
 </script>
 

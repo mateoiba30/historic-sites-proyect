@@ -23,7 +23,7 @@ const props = withDefaults(
   }>(),
   {
     emptyMessage: 'Lo sentimos! Aún no hay sitios disponibles para esta categoría.',
-  }
+  },
 )
 
 const { data, isLoading, isError } = props.sites
@@ -33,11 +33,7 @@ const { data, isLoading, isError } = props.sites
   <section class="mb-10">
     <div class="flex justify-between items-center mb-4">
       <Text variant="h3">{{ title }}</Text>
-      <Button
-        :as="RouterLink"
-        :to="viewAllRoute"
-        variant="ghost"
-      >
+      <Button :as="RouterLink" :to="viewAllRoute" variant="ghost">
         Ver todos <ChevronRight />
       </Button>
     </div>
@@ -65,7 +61,10 @@ const { data, isLoading, isError } = props.sites
       <CarouselNext />
     </Carousel>
 
-    <div v-else-if="data?.data && data.data.length === 0" class="border rounded-xl px-6 py-8 bg-card text-center mt-5 mb-10">
+    <div
+      v-else-if="data?.data && data.data.length === 0"
+      class="border rounded-xl px-6 py-8 bg-card text-center mt-5 mb-10"
+    >
       <Text variant="muted">{{ emptyMessage }}</Text>
     </div>
 

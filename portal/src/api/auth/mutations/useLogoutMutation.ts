@@ -25,6 +25,6 @@ export function useLogoutMutation() {
       toast.error('Ocurrió un error al cerrar sesión', {
         description: error.message,
       })
-    }
+    },
   })
 }

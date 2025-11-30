@@ -40,7 +40,6 @@ const props = withDefaults(defineProps<Props>(), {
   variant: 'partial',
 })
 
-
 const authStore = useAuthStore()
 
 const author = computed(() => {
@@ -165,7 +164,9 @@ const handleDeleteClick = () => {
                 size="icon-sm"
                 class="h-6 w-6 text-muted-foreground hover:text-primary"
                 @click="handleEditClick"
-                :disabled="updateReviewMutation.isPending.value || deleteReviewMutation.isPending.value"
+                :disabled="
+                  updateReviewMutation.isPending.value || deleteReviewMutation.isPending.value
+                "
               >
                 <Pencil class="h-4 w-4" />
               </Button>
@@ -174,7 +175,9 @@ const handleDeleteClick = () => {
                 size="icon-sm"
                 class="h-6 w-6 text-muted-foreground hover:text-destructive"
                 @click="handleDeleteClick"
-                :disabled="updateReviewMutation.isPending.value || deleteReviewMutation.isPending.value"
+                :disabled="
+                  updateReviewMutation.isPending.value || deleteReviewMutation.isPending.value
+                "
               >
                 <Trash2 class="h-4 w-4" />
               </Button>
@@ -250,10 +253,7 @@ const handleDeleteClick = () => {
           >
             Cancelar
           </Button>
-          <Button
-            @click="handleSaveEdit"
-            :disabled="updateReviewMutation.isPending.value"
-          >
+          <Button @click="handleSaveEdit" :disabled="updateReviewMutation.isPending.value">
             <Spinner v-if="updateReviewMutation.isPending.value" />
             Guardar cambios
           </Button>
